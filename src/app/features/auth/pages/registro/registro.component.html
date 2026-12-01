@@ -1,166 +1,135 @@
-<section class="login-wrapper">
-  <div class="card border border-white shadow-lg rounded-4 login-card">
-    <div class="card-body p-4 p-md-5">
-      <h3 class="mb-3 text-center fw-bold">Registrarse</h3>
-      <!-- Error -->
+<div class="grid min-h-dvh bg-white lg:grid-cols-[1fr_1.1fr]">
+  <!-- Panel de marca (escritorio) -->
+  <aside class="relative hidden overflow-hidden bg-cementerio-oscuro lg:block">
+    <img src="assets/fondoia.webp" alt="" class="absolute inset-0 size-full object-cover opacity-60 mix-blend-luminosity" />
+    <div class="absolute inset-0 bg-gradient-to-t from-cementerio-oscuro via-cementerio-oscuro/40 to-transparent"></div>
+    <div class="relative flex h-full flex-col justify-end p-12 text-white">
+      <p class="text-xs font-semibold tracking-[0.2em] text-white/60 uppercase">Crea tu cuenta</p>
+      <h2 class="mt-3 max-w-md text-3xl leading-tight font-semibold">
+        Realiza tus trámites desde casa y recibe avisos de su estado.
+      </h2>
+    </div>
+  </aside>
+
+  <main class="flex flex-col px-6 py-8 sm:px-12">
+    <a routerLink="/login" class="btn btn-ghost btn-sm self-start">
+      <i class="bi bi-arrow-left"></i> Iniciar sesión
+    </a>
+
+    <div class="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center py-8">
+      <h1 class="text-2xl font-semibold tracking-tight text-stone-900">Crear cuenta</h1>
+      <p class="mt-1 text-sm text-stone-500">Completa tus datos para registrarte.</p>
+
       @if (errorMessage()) {
-        <ngb-alert type="danger" (closed)="errorMessage.set('')" class="mb-3">
-          {{ errorMessage() }}
-        </ngb-alert>
+        <div class="alert alert-danger mt-6">
+          <i class="bi bi-exclamation-circle"></i>
+          <span class="flex-1">{{ errorMessage() }}</span>
+          <button type="button" class="btn-close -my-1 -mr-1 size-6" aria-label="Cerrar" (click)="errorMessage.set('')">
+            <i class="bi bi-x-lg text-xs"></i>
+          </button>
+        </div>
       }
 
-      <form [formGroup]="registroForm" (ngSubmit)="onSubmit()" class="mt-4">
-        <!-- Nombre -->
-        <div class="mb-3 form-floating">
-          <input type="text" class="form-control" id="nombre" formControlName="nombre" placeholder="Nombre Completo" />
-          <label for="nombre">Nombre Completo</label>
-          @if (
-            registroForm.get('nombre')?.invalid &&
-            registroForm.get('nombre')?.touched
-            ) {
-            <div class="text-danger mt-1">
-              Solo se permiten letras y espacios.
-            </div>
-          }
-        </div>
-        <!-- Cedula -->
-        <div class="mb-3 form-floating">
-          <input type="text" class="form-control" id="cedula" formControlName="cedula" placeholder="Cédula"
-            maxlength="10" inputmode="numeric" (input)="onlyNumbers($event)" />
-          <label for="cedula">Cédula</label>
-          @if (
-            registroForm.get('cedula')?.invalid &&
-            registroForm.get('cedula')?.touched
-            ) {
-            <div class="text-danger mt-1">
-              La cédula debe contener exactamente 10 dígitos.
-            </div>
-          }
-        </div>
-        <!-- Correo -->
-        <div class="mb-3 form-floating">
-          <input type="email" class="form-control" id="correo" formControlName="correo"
-            placeholder="Correo electrónico" />
-          <label for="correo">Correo electrónico</label>
-          @if (
-            registroForm.get('correo')?.invalid &&
-            registroForm.get('correo')?.touched
-            ) {
-            <div class="text-danger mt-1">
-              Introduce un correo electrónico válido.
-            </div>
-          }
-        </div>
-        <!-- Contraseña -->
-        <div class="mb-3 position-relative form-floating">
-          <input [type]="showPassword() ? 'text' : 'password'" class="form-control" id="contrasena"
-            formControlName="contrasena" placeholder="Contraseña" />
-          <label for="contrasena">Contraseña</label>
-          <button type="button" class="toggle-password btn btn-link position-absolute end-5 top-5 h-100"
-            (click)="togglePasswordVisibility()">
-            <i class="bi" [ngClass]="showPassword() ? 'bi-eye-slash' : 'bi-eye'">
-            </i>
-          </button>
-          @if (
-            registroForm.get('contrasena')?.invalid &&
-            registroForm.get('contrasena')?.touched
-            ) {
-            <div class="text-danger mt-1">
-              La contraseña es obligatoria.
-            </div>
+      <form [formGroup]="registroForm" (ngSubmit)="onSubmit()" class="mt-6 grid gap-5 sm:grid-cols-2" novalidate>
+        <div class="sm:col-span-2">
+          <label for="nombre" class="label">Nombre completo</label>
+          <input id="nombre" type="text" class="input" formControlName="nombre" placeholder="Nombres y apellidos" autocomplete="name" />
+          @if (registroForm.get('nombre')?.invalid && registroForm.get('nombre')?.touched) {
+            <p class="help-error">Solo se permiten letras y espacios.</p>
           }
         </div>
 
-        <!-- Género -->
-        <div class="mb-3 form-floating">
-          <select class="form-select" id="genero" formControlName="genero">
-            <option value="" disabled selected></option>
+        <div>
+          <label for="cedula" class="label">Cédula</label>
+          <input id="cedula" type="text" class="input" formControlName="cedula" placeholder="10 dígitos" maxlength="10" inputmode="numeric" (input)="onlyNumbers($event)" />
+          @if (registroForm.get('cedula')?.invalid && registroForm.get('cedula')?.touched) {
+            <p class="help-error">La cédula debe tener exactamente 10 dígitos.</p>
+          }
+        </div>
+
+        <div>
+          <label for="fechaNacimiento" class="label">Fecha de nacimiento</label>
+          <input id="fechaNacimiento" type="date" class="input" formControlName="fechaNacimiento" />
+          @if (registroForm.get('fechaNacimiento')?.invalid && registroForm.get('fechaNacimiento')?.touched) {
+            <p class="help-error">Selecciona tu fecha de nacimiento.</p>
+          }
+        </div>
+
+        <div class="sm:col-span-2">
+          <label for="correo" class="label">Correo electrónico</label>
+          <input id="correo" type="email" class="input" formControlName="correo" placeholder="nombre@correo.com" autocomplete="email" />
+          @if (registroForm.get('correo')?.invalid && registroForm.get('correo')?.touched) {
+            <p class="help-error">Introduce un correo electrónico válido.</p>
+          }
+        </div>
+
+        <div>
+          <label for="contrasena" class="label">Contraseña</label>
+          <div class="relative">
+            <input id="contrasena" [type]="showPassword() ? 'text' : 'password'" class="input pr-11" formControlName="contrasena" placeholder="Mínimo 6 caracteres" autocomplete="new-password" />
+            <button
+              type="button"
+              class="absolute top-1/2 right-2 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-stone-400 transition hover:bg-stone-100 hover:text-stone-700"
+              [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              (click)="togglePasswordVisibility()"
+            >
+              <i class="bi" [class.bi-eye-slash]="showPassword()" [class.bi-eye]="!showPassword()"></i>
+            </button>
+          </div>
+          @if (registroForm.get('contrasena')?.invalid && registroForm.get('contrasena')?.touched) {
+            <p class="help-error">La contraseña es obligatoria.</p>
+          }
+        </div>
+
+        <div>
+          <label for="genero" class="label">Género</label>
+          <select id="genero" class="select" formControlName="genero">
+            <option value="" disabled>Selecciona</option>
             <option value="masculino">Masculino</option>
             <option value="femenino">Femenino</option>
             <option value="otro">Otro</option>
           </select>
-
-          <label for="genero">Género</label>
-          @if (
-            registroForm.get('genero')?.invalid &&
-            registroForm.get('genero')?.touched
-            ) {
-            <div class="text-danger mt-1">
-              Selecciona un género.
-            </div>
+          @if (registroForm.get('genero')?.invalid && registroForm.get('genero')?.touched) {
+            <p class="help-error">Selecciona un género.</p>
           }
         </div>
 
-        <!-- Fecha nacimiento -->
-        <div class="mb-3 form-floating">
-          <input type="date" class="form-control" id="fechaNacimiento" formControlName="fechaNacimiento"
-            placeholder="Fecha de nacimiento" />
-          <label for="fechaNacimiento">
-            Fecha de nacimiento
+        <div class="sm:col-span-2">
+          <label class="flex cursor-pointer items-start gap-2.5 text-sm text-stone-600">
+            <input type="checkbox" class="checkbox mt-0.5" formControlName="acceptTerms" />
+            <span>
+              Acepto los
+              <a href="assets/politicas.html" target="_blank" rel="noopener" class="font-medium text-cementerio hover:underline">Términos y condiciones</a>
+            </span>
           </label>
-          @if (
-            registroForm.get('fechaNacimiento')?.invalid &&
-            registroForm.get('fechaNacimiento')?.touched
-            ) {
-            <div class="text-danger mt-1">
-              Selecciona tu fecha de nacimiento.
-            </div>
+          @if (registroForm.get('acceptTerms')?.invalid && registroForm.get('acceptTerms')?.touched) {
+            <p class="help-error">Debes aceptar los términos y condiciones.</p>
           }
         </div>
 
-        <!-- Terminos -->
-        <div class="form-check mb-3">
-          <input class="form-check-input" type="checkbox" id="acceptTerms" formControlName="acceptTerms" />
-          <label class="form-check-label" for="acceptTerms">
-            Acepto los
-            <a href="../../assets/politicas.html" target="_blank">
-              Términos y Condiciones
-            </a>
-          </label>
-
-          @if (
-            registroForm.get('acceptTerms')?.invalid &&
-            registroForm.get('acceptTerms')?.touched
-            ) {
-            <div class="text-danger mt-1">
-              Debes aceptar los términos y condiciones.
-            </div>
-          }
-        </div>
-        <!-- Éxito -->
         @if (successMessage()) {
-          <ngb-alert type="success" class="mb-3">
-            <div class="d-flex align-items-center">
-              <i class="bi bi-check-circle-fill me-2 fs-5"></i>
-              <div>
-                <strong>Cuenta creada correctamente.</strong>
-                <div>Serás redirigido al inicio de sesión en unos segundos.</div>
-              </div>
+          <div class="alert alert-success sm:col-span-2">
+            <i class="bi bi-check-circle-fill text-base"></i>
+            <div>
+              <p class="font-semibold">Cuenta creada correctamente.</p>
+              <p>Serás redirigido al inicio de sesión en unos segundos.</p>
             </div>
-          </ngb-alert>
+          </div>
         }
 
-        <!-- Botón -->
-        <div class="d-grid">
-          <button class="btn btn-primary btn-lg" type="submit" [disabled]="registroForm.invalid || loading()">
-            @if (!loading()) {
-              Registrarse
-            }
-            @if (loading()) {
-              <span class="spinner-border spinner-border-sm me-2" role="status">
-              </span>
-              Creando cuenta...
-            }
-          </button>
-        </div>
+        <button class="btn btn-primary btn-lg w-full sm:col-span-2" type="submit" [disabled]="registroForm.invalid || loading()">
+          @if (loading()) {
+            <span class="spinner size-4"></span> Creando cuenta…
+          } @else {
+            Crear cuenta
+          }
+        </button>
       </form>
 
-      <div class="mt-3 text-center">
+      <p class="mt-8 text-center text-sm text-stone-500">
         ¿Ya tienes cuenta?
-        <a [routerLink]="['/login']" class="text-decoration-none fw-bold text-white">
-          Inicia sesión
-        </a>
-      </div>
+        <a routerLink="/login" class="font-semibold text-cementerio hover:underline">Inicia sesión</a>
+      </p>
     </div>
-  </div>
-</section>
+  </main>
+</div>

@@ -23,18 +23,6 @@ export class CementeriosComponent implements OnInit {
 
   private authService = inject(AuthService);
 
-  getAccentoCard(index: number): string {
-    const colores = [
-      'rgba(59, 130, 246, 0.35)', // Azul
-      'rgba(20, 184, 166, 0.35)', // Turquesa
-      'rgba(30, 64, 175, 0.35)', // Azul Oscuro
-      'rgba(180, 83, 9, 0.35)', // Ámbar/Dorado
-      'rgba(16, 185, 129, 0.35)', // Verde Esmeralda
-      'rgba(124, 58, 237, 0.35)', // Violeta
-      'rgba(217, 119, 6, 0.35)', // Dorado
-    ];
-    return colores[index % colores.length];
-  }
 
   ngOnInit(): void {
     // Si ya hay cementerio seleccionado y sesión iniciada, ir directo al mapa
@@ -45,6 +33,13 @@ export class CementeriosComponent implements OnInit {
       return;
     }
 
+    this.recargar();
+  }
+
+  // Carga (o vuelve a cargar tras un error) la lista de cementerios
+  recargar(): void {
+    this.cargando.set(true);
+    this.error.set(false);
     this.cementerioService.getCementerios().subscribe({
       next: (data) => {
         this.cementerios.set(data);
@@ -55,10 +50,6 @@ export class CementeriosComponent implements OnInit {
         this.cargando.set(false);
       },
     });
-  }
-  recargar() {
-    // Tu lógica para recargar los cementerios
-    this.cementerioService.getCementerios(); // o el método que uses para cargar
   }
 
   seleccionar(cementerio: Cementerio): void {

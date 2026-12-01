@@ -1,51 +1,32 @@
-<div class="modal-header border-0 pb-0">
-  <h5 class="modal-title fw-semibold">
-    <i class="bi bi-person-square me-2"></i>Fallecidos
-  </h5>
-  <button
-    type="button"
-    class="btn-close ms-auto"
-    aria-label="Cerrar"
-    (click)="activeModal.dismiss()"
-  ></button>
+<div class="modal-header">
+  <div>
+    <h2 class="modal-title"><i class="bi bi-person-square text-cementerio"></i> Fallecidos</h2>
+    <p class="mt-0.5 text-sm text-stone-500">Selecciona la operación a realizar.</p>
+  </div>
+  <button type="button" class="btn-close" aria-label="Cerrar" (click)="activeModal.dismiss()"><i class="bi bi-x-lg"></i></button>
 </div>
+<div class="modal-body space-y-2">
+  <button type="button" class="group flex w-full cursor-pointer items-center gap-4 rounded-xl border border-stone-200 p-4 text-left transition hover:border-cementerio/40 hover:bg-cementerio/5" (click)="abrirModalAnadir()">
+    <span class="stat-icon size-11 text-lg"><i class="bi bi-person-plus"></i></span>
+    <span class="flex-1">
+      <span class="block font-semibold text-stone-900">Inhumar fallecido</span>
+      <span class="block text-sm text-stone-500">Registra un fallecido y asígnalo a un espacio.</span>
+    </span>
+    <i class="bi bi-chevron-right text-stone-300 transition group-hover:translate-x-0.5 group-hover:text-cementerio"></i>
+  </button>
+  <button type="button" class="group flex w-full cursor-pointer items-center gap-4 rounded-xl border border-stone-200 p-4 text-left transition hover:border-amber-300 hover:bg-amber-50/50" (click)="abrirModalEditar()">
+    <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-lg text-amber-600"><i class="bi bi-arrow-left-right"></i></span>
+    <span class="flex-1">
+      <span class="block font-semibold text-stone-900">Exhumar fallecido</span>
+      <span class="block text-sm text-stone-500">Cambia de espacio o registra un traslado.</span>
+    </span>
+    <i class="bi bi-chevron-right text-stone-300 transition group-hover:translate-x-0.5 group-hover:text-amber-600"></i>
+  </button>
 
-<div class="modal-body">
-  <div class="modal-footer mb-2 gap-2 justify-content-center">
-    <button
-      type="button"
-      class="btn btn-outline-success fw-bold bi-plus-square-dotted w-50"
-      (click)="abrirModalAnadir()"
-      >
-      Inhumar Fallecido
-    </button>
-  </div>
-  <div class="modal-footer mb-2 gap-2 justify-content-center">
-    <button
-      type="button"
-      class="btn btn-outline-success fw-bold w-50 bi-pencil-square"
-      (click)="abrirModalEditar()"
-      >
-      Exhumar fallecido
-    </button>
-  </div>
-  <div class="modal-footer mb-2 gap-2 justify-content-end">
-    <button
-      type="button"
-      class="btn btn-danger fw-semibold"
-      (click)="activeModal.dismiss()"
-      >
-      Cerrar
-    </button>
-  </div>
-
-  <!-- Error si no hay resultados -->
   @if (mensajeError && !cargando) {
-    <div
-      class="alert alert-danger d-flex align-items-center p-2 my-2"
-      >
-      <i class="bi bi-exclamation-triangle-fill me-2"></i>
-      <div class="small">{{ mensajeError }}</div>
-    </div>
+    <div class="alert alert-danger"><i class="bi bi-exclamation-triangle-fill"></i>{{ mensajeError }}</div>
   }
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="activeModal.dismiss()">Cerrar</button>
 </div>

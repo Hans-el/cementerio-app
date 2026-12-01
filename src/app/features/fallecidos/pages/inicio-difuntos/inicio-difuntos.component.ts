@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, Subscription, debounceTime } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ModalService } from '../../../../core/modal/modal.service';
 import { GestionDifuntosComponent } from '../../components/gestion-difuntos/gestion-difuntos.component';
 import { EditarDifuntoComponent } from '../../components/editar-difunto/editar-difunto.component';
 import { FallecidoService } from '../../services/fallecido.service';
@@ -17,7 +17,7 @@ import Swal from 'sweetalert2';
     styleUrls: ['./inicio-difuntos.component.css']
 })
 export class InicioDifuntosComponent implements OnInit {
-  private modalService = inject(NgbModal);
+  private modalService = inject(ModalService);
   private fallecidoService = inject(FallecidoService);
 
   difuntos = signal<any[]>([]);
@@ -128,17 +128,9 @@ export class InicioDifuntosComponent implements OnInit {
   //Modal para añadir difunto, se abre al hacer click en el botón "Añadir Difunto"
   abrirModalAnadirDifunto() {
     const modalRef = this.modalService.open(GestionDifuntosComponent);
-    modalRef.componentInstance.guardar.subscribe((nuevoDifunto: any) => {
-      this.fallecidoService.crearFallecido(nuevoDifunto).subscribe({
-        next: (response) => {
-          Swal.fire('Éxito', 'Difunto registrado correctamente', 'success');
-          this.cargarDifuntos();
-        },
-        error: () => {
-          Swal.fire('Error', 'Error al registrar el difunto', 'error');
-        },
-      });
-    });
+    // El alta la hace AnadirDifunto (abierto desde este menú); al cerrar el menú se recarga la lista.
+    // Antes se usaba un output "guardar" inexistente que lanzaba un TypeError.
+    modalRef.result.finally(() => this.cargarDifuntos()).catch(() => {});
   }
 
   //Modal para editar difunto, se abre al hacer click en el botón "Editar" de cada fila

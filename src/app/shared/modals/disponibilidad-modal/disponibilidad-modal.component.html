@@ -1,123 +1,80 @@
-<div class="modal-header border-0 mb-3">
-  <h5 class="modal-title fw-semibold">
-    <i class="bi bi-columns-gap me-2 text-success"></i>
-    Disponibilidad de Bloques
-  </h5>
-  <button type="button" class="btn-close" aria-label="Cerrar" (click)="activeModal.dismiss()"></button>
+<div class="modal-header">
+  <div>
+    <h2 class="modal-title"><i class="bi bi-cart3 text-cementerio"></i> Disponibilidad de bloques</h2>
+    <p class="mt-0.5 text-sm text-stone-500">Bloques disponibles para la compra.</p>
+  </div>
+  <button type="button" class="btn-close" aria-label="Cerrar" (click)="activeModal.dismiss()"><i class="bi bi-x-lg"></i></button>
 </div>
 
-<div class="modal-body pt-0">
-  <!-- SECCIÓN ADMIN -->
+<div class="modal-body space-y-6">
   @if (userRole() === 'admin' || userRole() === 'superadmin') {
-    <div class="mb-4">
-      <p class="fw-semibold text-muted mb-2">
-        Seleccione el bloque para poner en disponibilidad de compra:
-      </p>
-      <div class="row">
-        <div class="col-md-4 mb-3">
-          <label for="sector" class="form-label">Sector</label>
-          <select id="sector" class="form-select" [(ngModel)]="selectedSector" (change)="onSectorChange()">
-            <option value="" selected>Seleccione un sector</option>
+    <section class="rounded-2xl border border-stone-200 p-4">
+      <p class="mb-3 text-sm font-semibold text-stone-800">Poner un bloque en venta</p>
+      <div class="grid gap-3 sm:grid-cols-3">
+        <div>
+          <label for="d-sector" class="label">Sector</label>
+          <select id="d-sector" class="select" [(ngModel)]="selectedSector" (change)="onSectorChange()">
+            <option value="">Seleccione…</option>
             @for (sector of sectores(); track sector.id_sector) {
-              <option [value]="sector.id_sector">
-                {{ sector.codigo }}
-              </option>
+              <option [value]="sector.id_sector">{{ sector.codigo }}</option>
             }
           </select>
         </div>
-        <div class="col-md-4 mb-3">
-          <label for="manzana" class="form-label">Manzana</label>
-          <select id="manzana" class="form-select" [(ngModel)]="selectedManzana" (change)="onManzanaChange()"
-            [disabled]="!selectedSector">
-            <option value="" selected>Seleccione una manzana</option>
+        <div>
+          <label for="d-manzana" class="label">Manzana</label>
+          <select id="d-manzana" class="select" [(ngModel)]="selectedManzana" (change)="onManzanaChange()" [disabled]="!selectedSector">
+            <option value="">Seleccione…</option>
             @for (manzana of manzanas(); track manzana.id_manzana) {
-              <option [value]="manzana.id_manzana">
-                {{ manzana.numero_manzana }}
-              </option>
+              <option [value]="manzana.id_manzana">{{ manzana.numero_manzana }}</option>
             }
           </select>
         </div>
-        <div class="col-md-4 mb-3">
-          <label for="bloque" class="form-label">Bloque</label>
-          <select id="bloque" class="form-select" [(ngModel)]="selectedBloque" [disabled]="!selectedManzana()">
-            <option value="" selected>Seleccione un bloque</option>
+        <div>
+          <label for="d-bloque" class="label">Bloque</label>
+          <select id="d-bloque" class="select" [(ngModel)]="selectedBloque" [disabled]="!selectedManzana()">
+            <option value="">Seleccione…</option>
             @for (bloque of bloques(); track bloque.id_bloque) {
-              <option [value]="bloque.id_bloque">
-                {{ bloque.numero_bloque }}
-              </option>
+              <option [value]="bloque.id_bloque">{{ bloque.numero_bloque }}</option>
             }
           </select>
         </div>
       </div>
       @if (selectedBloque()) {
-        <div class="d-flex justify-content-end">
-          <button class="btn btn-success fw-semibold w-100" (click)="ponerEnVenta()">
-            <i class="bi bi-tag me-1"></i>
-            Poner en venta
-          </button>
-        </div>
+        <button type="button" class="btn btn-primary mt-4 w-full" (click)="ponerEnVenta()"><i class="bi bi-tag"></i> Poner en venta</button>
       }
-    </div>
+    </section>
   }
 
-  <!-- SECCIÓN LISTADO DE BLOQUES EN VENTA PA ADMIN Y USUARIOS NORMALES-->
-  <!-- LISTADO DE BLOQUES -->
-  <p class="fw-semibold text-muted mb-3">Bloques actualmente disponibles</p>
-
-  <div class="row">
+  <div class="grid gap-4 sm:grid-cols-2">
     @for (espacio of espaciosDisponibles(); track espacio.id_bloque_venta) {
-      <div class="col-md-6 mb-3">
-        <div class="card h-100 shadow-sm border-1px rounded">
-          <div class="card-body">
-            <h6 class="fw-semibold mb-2">
-              Bloque:
-              {{ formatoDosDigitos(espacio.sector) }}.
-              {{ formatoDosDigitos(espacio.manzana) }}.
-              {{ formatoDosDigitos(espacio.bloque) }}
-            </h6>
-            <!-- Imagen del bloque -->
-            <div class="text-center my-3">
-              @if (espacio.imagenUrl) {
-                <img [src]="espacio.imagenUrl" class="img-fluid rounded" alt="Imagen del bloque"
-                  style="max-height: 150px" />
-              }
-              @if (!espacio.imagenUrl) {
-                <div class="py-3 text-muted">
-                  <i class="bi bi-image fs-2 d-block mb-2"></i>
-                  <small>Sin imagen disponible</small>
-                </div>
-              }
-            </div>
-            <!-- Descripción del bloque -->
-            <p class="text-muted small">Detalles</p>
-            <p class="text-muted small">
-              {{ espacio.descripcion }}
-            </p>
-            <!-- Botones de acción -->
-            <div class="d-flex justify-content-between">
-              <button class="btn btn-outline-success fw-bold btn-sm w-50 me-2" (click)="localizarEnMapa(espacio)">
-                Localizar
-              </button>
-              <button class="btn btn-outline-warning fw-bold btn-sm w-50 me-2"
-                (click)="visualizarImagen(espacio.imagenUrl)">
-                Visualizar
-              </button>
-              @if (userRole() === 'admin' || userRole() === 'superadmin') {
-                <button
-                  class="btn btn-outline-danger fw-bold btn-sm w-50" (click)="borrarBloqueEnVenta(espacio.id_bloque_venta)">
-                  Borrar
-                </button>
-              }
-            </div>
+      <article class="overflow-hidden rounded-2xl border border-stone-200">
+        <div class="relative aspect-video bg-stone-100">
+          @if (espacio.imagenUrl) {
+            <img [src]="espacio.imagenUrl" class="size-full object-cover" alt="Imagen del bloque" loading="lazy" />
+          } @else {
+            <div class="flex size-full flex-col items-center justify-center gap-1 text-xs text-stone-400"><i class="bi bi-image text-2xl"></i>Sin imagen disponible</div>
+          }
+          <span class="absolute top-2.5 left-2.5 rounded-lg bg-stone-900/80 px-2 py-0.5 font-mono text-xs font-semibold text-white">
+            {{ formatoDosDigitos(espacio.sector) }}.{{ formatoDosDigitos(espacio.manzana) }}.{{ formatoDosDigitos(espacio.bloque) }}
+          </span>
+        </div>
+        <div class="p-4">
+          <p class="line-clamp-2 text-sm text-stone-500">{{ espacio.descripcion || 'Sin descripción' }}</p>
+          <div class="mt-3 flex gap-2">
+            <button type="button" class="btn btn-secondary btn-sm flex-1" (click)="localizarEnMapa(espacio)"><i class="bi bi-geo-alt"></i> Localizar</button>
+            <button type="button" class="btn btn-secondary btn-sm flex-1" (click)="visualizarImagen(espacio.imagenUrl)"><i class="bi bi-image"></i> Ver</button>
+            @if (userRole() === 'admin' || userRole() === 'superadmin') {
+              <button type="button" class="btn btn-danger btn-icon btn-sm" aria-label="Retirar de venta" (click)="borrarBloqueEnVenta(espacio.id_bloque_venta)"><i class="bi bi-trash"></i></button>
+            }
           </div>
         </div>
-      </div>
+      </article>
+    } @empty {
+      <div class="empty-state sm:col-span-2"><i class="bi bi-inbox"></i>No hay bloques disponibles en este momento.</div>
     }
   </div>
 </div>
 
-<div class="modal-footer border-0">
-  <button type="button" class="btn btn-danger fw-semibold" (click)="activeModal.dismiss()">
-    Cerrar
-  </button>
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="activeModal.dismiss()">Cerrar</button>
 </div>

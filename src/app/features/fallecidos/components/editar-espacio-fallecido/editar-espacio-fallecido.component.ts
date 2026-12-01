@@ -3,7 +3,7 @@ import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/cor
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subject, debounceTime, distinctUntilChanged, switchMap } from 'rxjs';
-import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { ModalActivo } from '../../../../core/modal/modal.service';
 import { SectoresService } from '../../../espacios/services/sectores.service';
 import { ManzanasService } from '../../../espacios/services/manzanas.service';
 import { BloquesService } from '../../../espacios/services/bloques.service';
@@ -24,7 +24,7 @@ import { FallecidoBusqueda } from '../../models/fallecido.models';
     styleUrl: './editar-espacio-fallecido.component.css'
 })
 export class EditarEspacioFallecidoComponent {
-  activeModal = inject(NgbActiveModal);
+  activeModal = inject(ModalActivo);
   private fallecidoService = inject(FallecidoService);
   private sectoresService = inject(SectoresService);
   private manzanasService = inject(ManzanasService);

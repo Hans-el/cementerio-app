@@ -1,160 +1,312 @@
-/* Bootstrap y Bootstrap Icons se cargan una sola vez desde angular.json ("styles").
-   La fuente Inter se carga desde index.html (con preconnect) para no bloquear el renderizado. */
+/* ─────────────────────────────────────────────────────────────────────────────
+   Sistema de diseño — Tailwind CSS v4
+   - El color de marca es --color-cementerio: CementerioService.aplicarTema() lo
+     cambia en tiempo de ejecución según el cementerio activo, así que clases como
+     bg-cementerio, text-cementerio o ring-cementerio/30 se adaptan solas.
+   - Los iconos siguen siendo Bootstrap Icons (fuente independiente de Bootstrap).
+   ───────────────────────────────────────────────────────────────────────────── */
+@import 'tailwindcss';
+@import '@angular/cdk/overlay-prebuilt.css';
 
-/* 
-   PALETA GLOBAL DEL SISTEMA (ajustar según la institución)
-*/
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-:root {
-  /* Verde principal — basado en el sidebar */
-  --color-primary: #16470f;
-  --color-primary-hover: #1d5a14;
-  --color-primary-dark: #0b170b;
+  /* Marca (valor por defecto; se sobrescribe por cementerio) */
+  --color-cementerio: #16470f;
+  --color-cementerio-oscuro: color-mix(in oklab, var(--color-cementerio) 70%, black);
+  --color-cementerio-claro: color-mix(in oklab, var(--color-cementerio) 8%, white);
 
-  /* Verdes secundarios */
-  --color-secondary: #163212;
-  --color-secondary-hover: #30422e;
-
-  /* Estados */
-  --color-danger: #dc2626;
-  --color-danger-bg: #fef2f2;
-
-  /* Bordes y fondos */
-  --color-border: #e5e7eb;
-  --color-border-strong: #d1d5db;
-  --color-bg-hover: #f3f4f6;
-
-  /* Acento */
-  --color-accent: #30422e;
-  --color-accent-hover: #3d5639;
-
-  /* Bordes redondeados */
-  --radius-md: 8px;
+  /* Superficies */
+  --color-fondo: #f6f7f5;
 }
 
-/* 
-   SISTEMA DE BOTONES GLOBAL
- */
-
-.btn-app {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  border: none;
-  border-radius: var(--radius-md);
-  padding: 9px 18px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background 0.15s ease,
-    transform 0.1s ease,
-    box-shadow 0.15s ease;
-  white-space: nowrap;
-  text-decoration: none;
-  line-height: 1.4;
-}
-.btn-app:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-  pointer-events: none;
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    @apply bg-fondo font-sans text-stone-800;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-cementerio;
+  }
+  ::selection {
+    @apply bg-cementerio/20;
+  }
 }
 
+@layer components {
+  /* ── Página ─────────────────────────────────────────────── */
+  .page {
+    @apply mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8;
+  }
+  .page-header {
+    @apply mb-6 flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between;
+  }
+  .page-title {
+    @apply flex items-center gap-3 text-2xl font-semibold tracking-tight text-stone-900;
+  }
+  .page-title > i {
+    @apply flex size-10 items-center justify-center rounded-xl bg-cementerio/10 text-lg text-cementerio;
+  }
+  .page-subtitle {
+    @apply mt-1 text-sm text-stone-500;
+  }
+  .chip-fecha {
+    @apply inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-600 shadow-xs;
+  }
 
-/* 
-   PRIMARY
-   Acción principal
-*/
-.btn-app-primary {
-  background: var(--color-primary);
-  color: white;
-}
-.btn-app-primary:hover:not(:disabled) {
-  background: var(--color-primary-hover);
-  transform: translateY(-1px);
+  /* ── Tarjetas ───────────────────────────────────────────── */
+  .card {
+    @apply rounded-2xl border border-stone-200/80 bg-white shadow-xs;
+  }
+  .card-header {
+    @apply flex items-center justify-between gap-3 border-b border-stone-100 px-5 py-4;
+  }
+  .card-title {
+    @apply flex items-center gap-2 text-base font-semibold text-stone-900;
+  }
+  .card-body {
+    @apply p-5;
+  }
+  .stat-card {
+    @apply flex items-center gap-4 rounded-2xl border border-stone-200/80 bg-white p-5 shadow-xs;
+  }
+  .stat-icon {
+    @apply flex size-12 shrink-0 items-center justify-center rounded-xl bg-cementerio/10 text-xl text-cementerio;
+  }
+  .stat-label {
+    @apply text-xs font-medium tracking-wide text-stone-500 uppercase;
+  }
+  .stat-value {
+    @apply text-2xl font-semibold text-stone-900 tabular-nums;
+  }
+
+  /* ── Botones ────────────────────────────────────────────── */
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition select-none disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-sm {
+    @apply rounded-lg px-3 py-1.5 text-xs;
+  }
+  .btn-lg {
+    @apply px-6 py-3 text-base;
+  }
+  .btn-icon {
+    @apply size-9 rounded-lg p-0;
+  }
+  .btn-primary {
+    @apply bg-cementerio text-white shadow-sm hover:bg-cementerio-oscuro active:scale-[0.98];
+  }
+  .btn-secondary {
+    @apply border border-stone-200 bg-white text-stone-700 shadow-xs hover:border-stone-300 hover:bg-stone-50;
+  }
+  .btn-outline {
+    @apply border border-cementerio/40 bg-transparent text-cementerio hover:bg-cementerio/5;
+  }
+  .btn-ghost {
+    @apply bg-transparent text-stone-600 hover:bg-stone-100 hover:text-stone-900;
+  }
+  .btn-danger {
+    @apply border border-red-200 bg-red-50 text-red-700 hover:bg-red-100;
+  }
+  .btn-danger-solid {
+    @apply bg-red-600 text-white shadow-sm hover:bg-red-700;
+  }
+  .btn-success {
+    @apply bg-emerald-600 text-white shadow-sm hover:bg-emerald-700;
+  }
+
+  /* ── Formularios ────────────────────────────────────────── */
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-stone-700;
+  }
+  .input,
+  .select,
+  .textarea {
+    @apply block w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-stone-800 shadow-xs transition placeholder:text-stone-400 focus:border-cementerio focus:ring-4 focus:ring-cementerio/15 focus:outline-none disabled:cursor-not-allowed disabled:bg-stone-50 disabled:text-stone-400;
+  }
+  .select {
+    @apply cursor-pointer appearance-none bg-[url("data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3e%3cpath%20fill='none'%20stroke='%2378716c'%20stroke-linecap='round'%20stroke-linejoin='round'%20stroke-width='2'%20d='m2%205%206%206%206-6'/%3e%3c/svg%3e")] bg-[length:14px_14px] bg-[right_0.85rem_center] bg-no-repeat pr-10;
+  }
+  .textarea {
+    @apply min-h-24 resize-y;
+  }
+  .input-icon {
+    @apply relative;
+  }
+  .input-icon > i {
+    @apply pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-stone-400;
+  }
+  .input-icon > .input {
+    @apply pl-10;
+  }
+  .input.ng-invalid.ng-touched,
+  .select.ng-invalid.ng-touched {
+    @apply border-red-300 focus:border-red-500 focus:ring-red-500/15;
+  }
+  .help-error {
+    @apply mt-1 text-xs text-red-600;
+  }
+  .checkbox {
+    @apply size-4 cursor-pointer rounded border-stone-300 accent-cementerio;
+  }
+
+  /* ── Badges ─────────────────────────────────────────────── */
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap;
+  }
+  .badge-brand {
+    @apply bg-cementerio/10 text-cementerio;
+  }
+  .badge-success {
+    @apply bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/15;
+  }
+  .badge-warning {
+    @apply bg-amber-50 text-amber-700 ring-1 ring-amber-600/20;
+  }
+  .badge-danger {
+    @apply bg-red-50 text-red-700 ring-1 ring-red-600/15;
+  }
+  .badge-info {
+    @apply bg-sky-50 text-sky-700 ring-1 ring-sky-600/15;
+  }
+  .badge-neutral {
+    @apply bg-stone-100 text-stone-600;
+  }
+  .codigo {
+    @apply inline-flex rounded-lg bg-cementerio/10 px-2.5 py-1 font-mono text-xs font-semibold text-cementerio;
+  }
+
+  /* ── Tablas ─────────────────────────────────────────────── */
+  .table-wrap {
+    @apply overflow-x-auto;
+  }
+  .table-app {
+    @apply w-full text-left text-sm;
+  }
+  .table-app thead th {
+    @apply border-b border-stone-200 bg-stone-50/70 px-4 py-3 text-xs font-semibold tracking-wide whitespace-nowrap text-stone-500 uppercase;
+  }
+  .table-app tbody td {
+    @apply border-b border-stone-100 px-4 py-3 align-middle text-stone-700;
+  }
+  .table-app tbody tr {
+    @apply transition-colors hover:bg-stone-50/80;
+  }
+  .table-app tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  /* ── Pestañas ───────────────────────────────────────────── */
+  .tabs {
+    @apply inline-flex gap-1 rounded-xl bg-stone-100 p-1;
+  }
+  .tab {
+    @apply inline-flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-stone-600 transition hover:text-stone-900;
+  }
+  .tab-activo {
+    @apply bg-white text-cementerio shadow-sm;
+  }
+
+  /* ── Alertas ────────────────────────────────────────────── */
+  .alert {
+    @apply flex items-start gap-3 rounded-xl border px-4 py-3 text-sm;
+  }
+  .alert-danger {
+    @apply border-red-200 bg-red-50 text-red-800;
+  }
+  .alert-success {
+    @apply border-emerald-200 bg-emerald-50 text-emerald-800;
+  }
+  .alert-warning {
+    @apply border-amber-200 bg-amber-50 text-amber-800;
+  }
+  .alert-info {
+    @apply border-sky-200 bg-sky-50 text-sky-800;
+  }
+
+  /* ── Estados ────────────────────────────────────────────── */
+  .spinner {
+    @apply inline-block size-5 animate-spin rounded-full border-2 border-current border-r-transparent;
+  }
+  .empty-state {
+    @apply flex flex-col items-center justify-center gap-2 px-6 py-14 text-center text-sm text-stone-500;
+  }
+  .empty-state > i {
+    @apply mb-2 flex size-14 items-center justify-center rounded-2xl bg-stone-100 text-2xl text-stone-400;
+  }
+  .skeleton {
+    @apply animate-pulse rounded-lg bg-stone-200/70;
+  }
+
+  /* ── Paginación ─────────────────────────────────────────── */
+  .pagination {
+    @apply flex items-center gap-1;
+  }
+  .page-btn {
+    @apply inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-sm font-medium text-stone-600 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .page-btn-activo {
+    @apply bg-cementerio text-white hover:bg-cementerio;
+  }
+
+  /* ── Modales (CDK Dialog) ───────────────────────────────── */
+  .modal-backdrop {
+    @apply bg-stone-950/45 backdrop-blur-[2px];
+  }
+  .modal-panel .cdk-dialog-container {
+    @apply flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl outline-none;
+    animation: modal-entrada 160ms ease-out;
+  }
+  .modal-header {
+    @apply flex items-start justify-between gap-4 border-b border-stone-100 px-6 py-4;
+  }
+  .modal-title {
+    @apply flex items-center gap-2 text-lg font-semibold text-stone-900;
+  }
+  .modal-body {
+    @apply overflow-y-auto px-6 py-5;
+  }
+  .modal-footer {
+    @apply flex flex-wrap items-center justify-end gap-2 border-t border-stone-100 bg-stone-50/60 px-6 py-4;
+  }
+  .btn-close {
+    @apply inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-stone-400 transition hover:bg-stone-100 hover:text-stone-700;
+  }
 }
 
-
-/* 
-   SECONDARY
-   Acción alternativa
- */
-.btn-app-secondary {
-  background: #f9fafb;
-  color: var(--color-primary);
-  border: 1px solid var(--color-border);
-}
-.btn-app-secondary:hover:not(:disabled) {
-  background: #f0f5ef;
-  border-color: var(--color-primary);
+@keyframes modal-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-
-/* 
-   OUTLINE
-*/
-.btn-app-outline {
-  background: transparent;
-  color: var(--color-primary);
-  border: 1px solid var(--color-primary);
+/* ── SweetAlert2: integrado con el diseño ─────────────────── */
+.swal2-popup {
+  border-radius: 1rem !important;
+  font-family: var(--font-sans) !important;
 }
-.btn-app-outline:hover:not(:disabled) {
-  background: var(--color-primary);
-  color: white;
+.swal2-styled.swal2-confirm,
+.swal2-styled.swal2-cancel,
+.swal2-styled.swal2-deny {
+  border-radius: 0.75rem !important;
 }
-
-
-/* 
-   DANGER
-*/
-.btn-app-danger {
-  background: var(--color-danger-bg);
-  color: var(--color-danger);
-  border: 1px solid #fecaca;
-}
-.btn-app-danger:hover:not(:disabled) {
-  background: #fee2e2;
-}
-.btn-app-danger-solid {
-  background: #dc2626;
-  color: white;
-}
-.btn-app-danger-solid:hover:not(:disabled) {
-  background: #b91c1c;
+.swal2-styled:focus {
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-cementerio) 25%, transparent) !important;
 }
 
-
-/* 
-   ACCENT
-   Verde secundario del sidebar
-*/
-.btn-app-accent {
-  background: var(--color-secondary);
-  color: white;
-}
-.btn-app-accent:hover:not(:disabled) {
-  background: var(--color-secondary-hover);
-}
-
-
-/* 
-   TAMAÑOS
-*/
-
-.btn-app-sm {
-  padding: 6px 12px;
-  font-size: 12.5px;
-}
-.btn-app-lg {
-  padding: 12px 24px;
-  font-size: 15px;
-}
-
-
-/* 
-   ANCHO COMPLETO
- */
-.btn-app-block {
-  width: 100%;
+@keyframes progreso {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
 }

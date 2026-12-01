@@ -1,97 +1,30 @@
-<div class="modal-header border-0">
-  <h5 class="modal-title fw-semibold">
-    <i class="bi bi-pencil-square me-2 text-primary"></i>
-    Editar difunto
-  </h5>
-  <button
-    type="button"
-    class="btn-close"
-    aria-label="Cerrar"
-    (click)="activeModal.dismiss()"
-  ></button>
+<div class="modal-header">
+  <h2 class="modal-title"><i class="bi bi-pencil-square text-cementerio"></i> Editar fallecido</h2>
+  <button type="button" class="btn-close" aria-label="Cerrar" (click)="activeModal.dismiss()"><i class="bi bi-x-lg"></i></button>
 </div>
-
-<div class="modal-body pt-0">
-  <form>
-    <!-- DATOS PERSONALES -->
-    <p class="fw-semibold text-muted mb-2">Datos del difunto</p>
-
-    <div class="mb-3">
-      <label class="form-label">Nombre completo</label>
-      <input
-        type="text"
-        class="form-control"
-        [(ngModel)]="fallecido.nombre_completo"
-        name="nombre_completo"
-        placeholder="Ej: Juan Pérez"
-        required
-      />
-    </div>
-
-    <!-- FECHAS -->
-    <p class="fw-semibold text-muted mt-3 mb-2">Fechas</p>
-
-    <div class="row">
-      <div class="col-md-4 mb-3">
-        <label class="form-label">Fecha de fallecimiento</label>
-        <input
-          type="date"
-          class="form-control"
-          [(ngModel)]="fallecido.fecha_fallecimiento"
-          name="fecha_fallecimiento"
-        />
-      </div>
-
-      <div class="col-md-4 mb-3">
-        <label class="form-label">Fecha de inhumación</label>
-        <input
-          type="date"
-          class="form-control"
-          [(ngModel)]="fallecido.fecha_inhumacion"
-          name="fecha_inhumacion"
-        />
-      </div>
-
-      <div class="col-md-4 mb-3">
-        <label class="form-label">Fecha de exhumación</label>
-        <input
-          type="date"
-          class="form-control"
-          [(ngModel)]="fallecido.fecha_exhumacion"
-          name="fecha_exhumacion"
-        />
-      </div>
-    </div>
-
-    <!-- OBSERVACIONES -->
-    <div class="mb-3">
-      <label class="form-label">Observaciones</label>
-      <textarea
-        class="form-control"
-        rows="3"
-        placeholder="Notas adicionales (opcional)"
-        [(ngModel)]="fallecido.observaciones"
-        name="observaciones"
-      ></textarea>
-    </div>
-  </form>
-</div>
-
-<div class="modal-footer border-0">
-  <button
-    type="button"
-    class="btn btn-danger fw-semibold"
-    (click)="activeModal.dismiss()"
-  >
-    Cancelar
-  </button>
-
-  <button
-    type="button"
-    class="btn btn-success fw-semibold"
-    (click)="guardarCambios()"
-  >
-    <i class="bi bi-save me-1"></i>
-    Guardar cambios
-  </button>
+<form class="modal-body grid gap-4 sm:grid-cols-3" (submit)="$event.preventDefault()">
+  <div class="sm:col-span-3">
+    <label class="label" for="e-nombre">Nombre completo</label>
+    <input id="e-nombre" type="text" class="input" [(ngModel)]="fallecido.nombre_completo" name="nombre_completo" placeholder="Ej: Juan Pérez" required />
+  </div>
+  <div>
+    <label class="label" for="e-fall">Fallecimiento</label>
+    <input id="e-fall" type="date" class="input" [(ngModel)]="fallecido.fecha_fallecimiento" name="fecha_fallecimiento" />
+  </div>
+  <div>
+    <label class="label" for="e-inh">Inhumación</label>
+    <input id="e-inh" type="date" class="input" [(ngModel)]="fallecido.fecha_inhumacion" name="fecha_inhumacion" />
+  </div>
+  <div>
+    <label class="label" for="e-exh">Exhumación</label>
+    <input id="e-exh" type="date" class="input" [(ngModel)]="fallecido.fecha_exhumacion" name="fecha_exhumacion" />
+  </div>
+  <div class="sm:col-span-3">
+    <label class="label" for="e-obs">Observaciones</label>
+    <textarea id="e-obs" class="textarea" rows="3" placeholder="Notas adicionales (opcional)" [(ngModel)]="fallecido.observaciones" name="observaciones"></textarea>
+  </div>
+</form>
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="activeModal.dismiss()">Cancelar</button>
+  <button type="button" class="btn btn-primary" (click)="guardarCambios()"><i class="bi bi-check-lg"></i> Guardar cambios</button>
 </div>

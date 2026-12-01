@@ -1,3 +1,4 @@
+import { DecimalPipe } from '@angular/common';
 import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 
 import {
@@ -13,7 +14,7 @@ import Swal from 'sweetalert2';
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'app-superadmin',
-    imports: [FormsModule, ReactiveFormsModule],
+    imports: [FormsModule, ReactiveFormsModule, DecimalPipe],
     templateUrl: './superadmin.component.html',
     styleUrl: './superadmin.component.css'
 })

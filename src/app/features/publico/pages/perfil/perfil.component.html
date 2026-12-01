@@ -1,231 +1,172 @@
-<div class="perfil-wrapper">
-  <div class="perfil-container">
-
-    <!-- ══ HEADER ════════════════════════════════════════════ -->
-    <div class="perfil-header">
-      <div class="perfil-avatar">
-        <span>{{ inicialesNombre }}</span>
+<div class="page max-w-4xl">
+  <!-- Encabezado -->
+  <header class="card mb-6 flex flex-col gap-5 p-6 sm:flex-row sm:items-center">
+    <div class="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-cementerio text-xl font-semibold text-white">
+      {{ inicialesNombre }}
+    </div>
+    <div class="min-w-0">
+      <h1 class="truncate text-xl font-semibold text-stone-900">{{ datosForm.get('nombre')?.value || 'Mi perfil' }}</h1>
+      <div class="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-stone-500">
+        <span class="badge badge-brand">{{ rolLabel }}</span>
+        @if (cementerioActivo(); as cem) {
+          <span class="inline-flex items-center gap-1.5"><i class="bi bi-building"></i>{{ cem.nombre }}</span>
+        }
       </div>
-      <div class="perfil-header-info">
-        <h2 class="perfil-nombre">{{ datosForm.get('nombre')?.value || 'Mi perfil' }}</h2>
-        <div class="perfil-meta">
-          <span class="perfil-rol">{{ rolLabel }}</span>
-          <span class="perfil-sep">·</span>
-          @if (cementerioActivo()) {
-            <span class="perfil-cementerio">
-              <i class="bi bi-building me-1"></i>{{ cementerioActivo()!.nombre }}
-            </span>
+    </div>
+  </header>
+
+  <div class="tabs mb-5">
+    <button type="button" class="tab" [class.tab-activo]="tabActivo() === 'datos'" (click)="tabActivo.set('datos')">
+      <i class="bi bi-person"></i> Datos personales
+    </button>
+    <button type="button" class="tab" [class.tab-activo]="tabActivo() === 'contrasena'" (click)="tabActivo.set('contrasena')">
+      <i class="bi bi-shield-lock"></i> Contraseña
+    </button>
+  </div>
+
+  @if (cargando()) {
+    <div class="card space-y-4 p-6">
+      <div class="skeleton h-5 w-48"></div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="skeleton h-11"></div>
+        <div class="skeleton h-11"></div>
+        <div class="skeleton h-11"></div>
+        <div class="skeleton h-11"></div>
+      </div>
+    </div>
+  }
+
+  @if (!cargando() && tabActivo() === 'datos') {
+    <form class="card" [formGroup]="datosForm" (ngSubmit)="guardarDatos()">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title"><i class="bi bi-person-badge text-cementerio"></i> Información personal</h2>
+          <p class="mt-0.5 text-sm text-stone-500">Actualiza tus datos de contacto y emergencia.</p>
+        </div>
+      </div>
+      <div class="card-body grid gap-5 sm:grid-cols-2">
+        <div class="sm:col-span-2">
+          <label class="label" for="p-nombre">Nombre completo *</label>
+          <input id="p-nombre" type="text" formControlName="nombre" class="input" placeholder="Tu nombre completo" />
+          @if (campo('nombre')?.invalid && campo('nombre')?.touched) {
+            <p class="help-error">El nombre es obligatorio.</p>
           }
         </div>
-      </div>
-    </div>
-
-    <!-- ══ TABS ══════════════════════════════════════════════ -->
-    <div class="perfil-tabs">
-      <button class="perfil-tab" [class.activo]="tabActivo() === 'datos'" (click)="tabActivo.set('datos')">
-        <i class="bi bi-person"></i> Datos personales
-      </button>
-      <button class="perfil-tab" [class.activo]="tabActivo() === 'contrasena'" (click)="tabActivo.set('contrasena')">
-        <i class="bi bi-shield-lock"></i> Contraseña
-      </button>
-    </div>
-
-    <!-- ══ CARGANDO ══════════════════════════════════════════ -->
-    @if (cargando()) {
-      <div class="perfil-loading">
-        <div class="spinner-border spinner-border-sm text-success"></div>
-        <span>Cargando perfil...</span>
-      </div>
-    }
-
-    <!-- ══ TAB: DATOS PERSONALES ═════════════════════════════ -->
-    @if (!cargando() && tabActivo() === 'datos') {
-      <div class="perfil-card">
-        <div class="perfil-card-header">
-          <h5><i class="bi bi-person-badge me-2"></i>Información personal</h5>
-          <p>Actualiza tus datos de contacto y emergencia.</p>
+        <div>
+          <label class="label" for="p-cedula">Cédula *</label>
+          <input id="p-cedula" type="text" formControlName="cedula" class="input" placeholder="0000000000" maxlength="10" />
+          @if (campo('cedula')?.invalid && campo('cedula')?.touched) {
+            <p class="help-error">Ingresa una cédula válida de 10 dígitos.</p>
+          }
         </div>
-        <form [formGroup]="datosForm" (ngSubmit)="guardarDatos()">
-          <div class="perfil-grid">
-            <!-- Nombre -->
-            <div class="campo-wrap full">
-              <label class="campo-label">Nombre completo <span class="req">*</span></label>
-              <input type="text" formControlName="nombre" class="campo-input"
-                [class.error]="campo('nombre')?.invalid && campo('nombre')?.touched"
-                placeholder="Tu nombre completo" />
-              @if (campo('nombre')?.invalid && campo('nombre')?.touched) {
-                <span class="campo-error">
-                  El nombre es obligatorio.
-                </span>
-              }
-            </div>
-            <!-- Cédula -->
-            <div class="campo-wrap">
-              <label class="campo-label">Cédula <span class="req">*</span></label>
-              <input type="text" formControlName="cedula" class="campo-input"
-                [class.error]="campo('cedula')?.invalid && campo('cedula')?.touched"
-                placeholder="0000000000" maxlength="10" />
-              @if (campo('cedula')?.invalid && campo('cedula')?.touched) {
-                <span class="campo-error">
-                  Ingresa una cédula válida de 10 dígitos.
-                </span>
-              }
-            </div>
-            <!-- Correo -->
-            <div class="campo-wrap">
-              <label class="campo-label">Correo electrónico <span class="req">*</span></label>
-              <input type="email" formControlName="correo" class="campo-input"
-                [class.error]="campo('correo')?.invalid && campo('correo')?.touched"
-                placeholder="correo@ejemplo.com" />
-              @if (campo('correo')?.invalid && campo('correo')?.touched) {
-                <span class="campo-error">
-                  Ingresa un correo válido.
-                </span>
-              }
-            </div>
-            <!-- Teléfono -->
-            <div class="campo-wrap">
-              <label class="campo-label">Teléfono</label>
-              <input type="tel" formControlName="telefono" class="campo-input" placeholder="0999999999" />
-            </div>
-            <!-- Dirección -->
-            <div class="campo-wrap full">
-              <label class="campo-label">Dirección</label>
-              <input type="text" formControlName="direccion" class="campo-input" placeholder="Tu dirección" />
-            </div>
-          </div>
-          <!-- Separador contacto emergencia -->
-          <div class="seccion-separador">
-            <span>Contacto de emergencia</span>
-          </div>
-          <div class="perfil-grid">
-            <div class="campo-wrap">
-              <label class="campo-label">Nombre</label>
-              <input type="text" formControlName="contactoEmergencia" class="campo-input"
-                placeholder="Nombre del contacto" />
-            </div>
-            <div class="campo-wrap">
-              <label class="campo-label">Teléfono</label>
-              <input type="tel" formControlName="telefonoEmergencia" class="campo-input"
-                placeholder="0999999999" />
-            </div>
-          </div>
-          <!-- Acción -->
-          <div class="perfil-accion">
-            <button type="submit" class="btn-guardar" [disabled]="guardando()">
-              @if (guardando()) {
-                <span class="spinner-border spinner-border-sm me-2"></span>
-              }
-              @if (!guardando()) {
-                <i class="bi bi-check-lg me-2"></i>
-              }
-              {{ guardando() ? 'Guardando...' : 'Guardar cambios' }}
+        <div>
+          <label class="label" for="p-correo">Correo electrónico *</label>
+          <input id="p-correo" type="email" formControlName="correo" class="input" placeholder="correo@ejemplo.com" />
+          @if (campo('correo')?.invalid && campo('correo')?.touched) {
+            <p class="help-error">Ingresa un correo válido.</p>
+          }
+        </div>
+        <div>
+          <label class="label" for="p-telefono">Teléfono</label>
+          <input id="p-telefono" type="tel" formControlName="telefono" class="input" placeholder="0999999999" />
+        </div>
+        <div>
+          <label class="label" for="p-direccion">Dirección</label>
+          <input id="p-direccion" type="text" formControlName="direccion" class="input" placeholder="Tu dirección" />
+        </div>
+
+        <div class="flex items-center gap-3 pt-2 sm:col-span-2">
+          <span class="text-xs font-semibold tracking-wide text-stone-400 uppercase">Contacto de emergencia</span>
+          <span class="h-px flex-1 bg-stone-200"></span>
+        </div>
+        <div>
+          <label class="label" for="p-ce">Nombre</label>
+          <input id="p-ce" type="text" formControlName="contactoEmergencia" class="input" placeholder="Nombre del contacto" />
+        </div>
+        <div>
+          <label class="label" for="p-te">Teléfono</label>
+          <input id="p-te" type="tel" formControlName="telefonoEmergencia" class="input" placeholder="0999999999" />
+        </div>
+      </div>
+      <div class="modal-footer rounded-b-2xl">
+        <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+          @if (guardando()) {
+            <span class="spinner size-4"></span> Guardando…
+          } @else {
+            <i class="bi bi-check-lg"></i> Guardar cambios
+          }
+        </button>
+      </div>
+    </form>
+  }
+
+  @if (!cargando() && tabActivo() === 'contrasena') {
+    <form class="card" [formGroup]="contrasenaForm" (ngSubmit)="cambiarContrasena()">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title"><i class="bi bi-shield-lock text-cementerio"></i> Cambiar contraseña</h2>
+          <p class="mt-0.5 text-sm text-stone-500">Usa una contraseña segura de al menos 6 caracteres.</p>
+        </div>
+      </div>
+      <div class="card-body max-w-md space-y-5">
+        <div>
+          <label class="label" for="p-actual">Contraseña actual *</label>
+          <div class="relative">
+            <input id="p-actual" [type]="verActual() ? 'text' : 'password'" formControlName="contrasenaActual" class="input pr-11" placeholder="Tu contraseña actual" autocomplete="current-password" />
+            <button type="button" class="absolute top-1/2 right-2 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-stone-400 hover:bg-stone-100" (click)="verActual.set(!verActual())" aria-label="Mostrar u ocultar">
+              <i class="bi" [class.bi-eye-slash]="verActual()" [class.bi-eye]="!verActual()"></i>
             </button>
           </div>
-        </form>
-      </div>
-    }
-
-    <!-- ══ TAB: CONTRASEÑA ════════════════════════════════════ -->
-    @if (!cargando() && tabActivo() === 'contrasena') {
-      <div class="perfil-card">
-        <div class="perfil-card-header">
-          <h5><i class="bi bi-shield-lock me-2"></i>Cambiar contraseña</h5>
-          <p>Usa una contraseña segura de al menos 6 caracteres.</p>
+          @if (campoClave('contrasenaActual')?.invalid && campoClave('contrasenaActual')?.touched) {
+            <p class="help-error">Ingresa tu contraseña actual.</p>
+          }
         </div>
-        <form [formGroup]="contrasenaForm" (ngSubmit)="cambiarContrasena()">
-          <div class="perfil-grid-single">
-            <!-- Contraseña actual -->
-            <div class="campo-wrap full">
-              <label class="campo-label">Contraseña actual <span class="req">*</span></label>
-              <div class="campo-password">
-                <input [type]="verActual() ? 'text' : 'password'" formControlName="contrasenaActual"
-                  class="campo-input"
-                  [class.error]="campoClave('contrasenaActual')?.invalid && campoClave('contrasenaActual')?.touched"
-                  placeholder="Tu contraseña actual" />
-                <button type="button" class="toggle-ver" (click)="verActual.set(!verActual())">
-                  <i class="bi" [class]="verActual() ? 'bi-eye-slash' : 'bi-eye'"></i>
-                </button>
-              </div>
-              @if (campoClave('contrasenaActual')?.invalid && campoClave('contrasenaActual')?.touched) {
-                <span class="campo-error"
-                  >
-                  Ingresa tu contraseña actual.
-                </span>
-              }
-            </div>
-            <!-- Nueva contraseña -->
-            <div class="campo-wrap full">
-              <label class="campo-label">Nueva contraseña <span class="req">*</span></label>
-              <div class="campo-password">
-                <input [type]="verNueva() ? 'text' : 'password'" formControlName="contrasenaNueva"
-                  class="campo-input"
-                  [class.error]="campoClave('contrasenaNueva')?.invalid && campoClave('contrasenaNueva')?.touched"
-                  placeholder="Mínimo 6 caracteres" />
-                <button type="button" class="toggle-ver" (click)="verNueva.set(!verNueva())">
-                  <i class="bi" [class]="verNueva() ? 'bi-eye-slash' : 'bi-eye'"></i>
-                </button>
-              </div>
-              @if (campoClave('contrasenaNueva')?.invalid && campoClave('contrasenaNueva')?.touched) {
-                <span class="campo-error"
-                  >
-                  Mínimo 6 caracteres.
-                </span>
-              }
-            </div>
-            <!-- Confirmar contraseña -->
-            <div class="campo-wrap full">
-              <label class="campo-label">Confirmar nueva contraseña <span class="req">*</span></label>
-              <div class="campo-password">
-                <input [type]="verConfirm() ? 'text' : 'password'" formControlName="confirmarContrasena"
-                  class="campo-input"
-                  [class.error]="(campoClave('confirmarContrasena')?.touched && contrasenaForm.errors?.['noCoinciden'])"
-                  placeholder="Repite la nueva contraseña" />
-                <button type="button" class="toggle-ver" (click)="verConfirm.set(!verConfirm())">
-                  <i class="bi" [class]="verConfirm() ? 'bi-eye-slash' : 'bi-eye'"></i>
-                </button>
-              </div>
-              @if (campoClave('confirmarContrasena')?.touched && contrasenaForm.errors?.['noCoinciden']) {
-                <span class="campo-error"
-                  >
-                  Las contraseñas no coinciden.
-                </span>
-              }
-            </div>
-            <!-- Indicador de seguridad -->
-            @if (campoClave('contrasenaNueva')?.value) {
-              <div class="campo-wrap full">
-                <div class="seguridad-wrap">
-                  <div class="seguridad-barra">
-                    <div class="seguridad-fill" [style.width]="seguridadPorcentaje + '%'"
-                      [class]="seguridadClase">
-                    </div>
-                  </div>
-                  <span class="seguridad-label" [class]="seguridadClase">{{ seguridadTexto }}</span>
-                </div>
-              </div>
-            }
-          </div>
-          <!-- Aviso de seguridad -->
-          <div class="info-aviso">
-            <i class="bi bi-info-circle-fill"></i>
-            <span>Al cambiar tu contraseña, deberás iniciar sesión nuevamente en otros dispositivos.</span>
-          </div>
-          <!-- Acción -->
-          <div class="perfil-accion">
-            <button type="submit" class="btn-guardar" [disabled]="cambiando() || contrasenaForm.invalid">
-              @if (cambiando()) {
-                <span class="spinner-border spinner-border-sm me-2"></span>
-              }
-              @if (!cambiando()) {
-                <i class="bi bi-shield-check me-2"></i>
-              }
-              {{ cambiando() ? 'Actualizando...' : 'Actualizar contraseña' }}
+        <div>
+          <label class="label" for="p-nueva">Nueva contraseña *</label>
+          <div class="relative">
+            <input id="p-nueva" [type]="verNueva() ? 'text' : 'password'" formControlName="contrasenaNueva" class="input pr-11" placeholder="Mínimo 6 caracteres" autocomplete="new-password" />
+            <button type="button" class="absolute top-1/2 right-2 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-stone-400 hover:bg-stone-100" (click)="verNueva.set(!verNueva())" aria-label="Mostrar u ocultar">
+              <i class="bi" [class.bi-eye-slash]="verNueva()" [class.bi-eye]="!verNueva()"></i>
             </button>
           </div>
-        </form>
+          @if (campoClave('contrasenaNueva')?.invalid && campoClave('contrasenaNueva')?.touched) {
+            <p class="help-error">Mínimo 6 caracteres.</p>
+          }
+          @if (campoClave('contrasenaNueva')?.value) {
+            <div class="mt-2.5 flex items-center gap-3">
+              <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-stone-100">
+                <div class="h-full rounded-full transition-all {{ seguridadClase }}" [style.width.%]="seguridadPorcentaje"></div>
+              </div>
+              <span class="w-12 text-right text-xs font-semibold {{ seguridadClase }} !bg-transparent">{{ seguridadTexto }}</span>
+            </div>
+          }
+        </div>
+        <div>
+          <label class="label" for="p-confirmar">Confirmar nueva contraseña *</label>
+          <div class="relative">
+            <input id="p-confirmar" [type]="verConfirm() ? 'text' : 'password'" formControlName="confirmarContrasena" class="input pr-11" placeholder="Repite la nueva contraseña" autocomplete="new-password" />
+            <button type="button" class="absolute top-1/2 right-2 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-stone-400 hover:bg-stone-100" (click)="verConfirm.set(!verConfirm())" aria-label="Mostrar u ocultar">
+              <i class="bi" [class.bi-eye-slash]="verConfirm()" [class.bi-eye]="!verConfirm()"></i>
+            </button>
+          </div>
+          @if (campoClave('confirmarContrasena')?.touched && contrasenaForm.errors?.['noCoinciden']) {
+            <p class="help-error">Las contraseñas no coinciden.</p>
+          }
+        </div>
+        <div class="alert alert-info">
+          <i class="bi bi-info-circle-fill"></i>
+          Al cambiar tu contraseña, deberás iniciar sesión nuevamente en otros dispositivos.
+        </div>
       </div>
-    }
-
-  </div>
+      <div class="modal-footer rounded-b-2xl">
+        <button type="submit" class="btn btn-primary" [disabled]="cambiando() || contrasenaForm.invalid">
+          @if (cambiando()) {
+            <span class="spinner size-4"></span> Actualizando…
+          } @else {
+            <i class="bi bi-shield-check"></i> Actualizar contraseña
+          }
+        </button>
+      </div>
+    </form>
+  }
 </div>

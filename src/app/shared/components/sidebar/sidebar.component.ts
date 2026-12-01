@@ -8,8 +8,7 @@ import {
 } from '@angular/router';
 import Swal from 'sweetalert2';
 
-import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ModalService } from '../../../core/modal/modal.service';
 import { AuthService } from '../../../features/auth/services/auth.service';
 import { LocalizarModalComponent } from '../../modals/localizar-modal/localizar-modal.component';
 import { DisponibilidadModalComponent } from '../../modals/disponibilidad-modal/disponibilidad-modal.component';
@@ -20,17 +19,25 @@ import { Cementerio } from '../../../features/publico/models/cementerio.model';
 import { PushService } from '../../../core/services/push.service';
 import { TramiteService } from '../../../features/tramites/services/tramite.service';
 
+interface ItemNav {
+  ruta?: string;
+  accion?: 'localizar';
+  icono: string;
+  texto: string;
+  contador?: boolean;
+}
+
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'app-sidebar',
-    imports: [RouterLink, RouterLinkActive, NgbDropdownModule],
+    imports: [RouterLink, RouterLinkActive],
     templateUrl: './sidebar.component.html',
     styleUrls: ['./sidebar.component.css']
 })
 export class SidebarComponent implements OnInit, OnDestroy {
   private authService = inject(AuthService);
   private router = inject(Router);
-  private modalService = inject(NgbModal);
+  private modalService = inject(ModalService);
   private elementRef = inject(ElementRef);
   private cementerioService = inject(CementerioService);
   private tramiteService = inject(TramiteService);
@@ -46,7 +53,26 @@ export class SidebarComponent implements OnInit, OnDestroy {
   // Cementerio activo como signal: se actualiza solo y se desuscribe al destruir el componente
   cementerioActivo = toSignal(inject(CementerioService).getCementerioActivo(), { initialValue: null });
 
-  private intervaloPendientes: any = null;
+  private intervaloPendientes: ReturnType<typeof setInterval> | null = null;
+
+  // Menú del perfil (antes ngbDropdown)
+  menuPerfilAbierto = signal(false);
+
+  // Navegación: se pinta con @for para no repetir el mismo bloque de HTML
+  readonly navPrincipal: ItemNav[] = [
+    { ruta: '/mapa', icono: 'bi-map', texto: 'Mapa' },
+    { accion: 'localizar', icono: 'bi-pin-map', texto: 'Localizar' },
+    { ruta: '/adquisicion', icono: 'bi-cart3', texto: 'Adquisición' },
+    { ruta: '/tramites', icono: 'bi-file-earmark-text', texto: 'Trámites' },
+    { ruta: '/contacto', icono: 'bi-telephone', texto: 'Contacto' },
+  ];
+  readonly navGestion: ItemNav[] = [
+    { ruta: '/dashboard', icono: 'bi-speedometer2', texto: 'Dashboard' },
+    { ruta: '/bloques', icono: 'bi-grid-3x3-gap', texto: 'Bloques' },
+    { ruta: '/fallecidos', icono: 'bi-person-heart', texto: 'Fallecidos' },
+    { ruta: '/admin/solicitudes', icono: 'bi-folder2-open', texto: 'Solicitudes', contador: true },
+    { ruta: '/reportes', icono: 'bi-file-earmark-spreadsheet', texto: 'Reportes' },
+  ];
 
   // Este HostListener escucha los cambios en el tamaño de la ventana para adaptar el sidebar a dispositivos móviles
   @HostListener('window:resize')
@@ -61,6 +87,9 @@ export class SidebarComponent implements OnInit, OnDestroy {
   // Cierra el sidebar al tocar fuera de él en móvil
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
+    if (this.menuPerfilAbierto() && !(event.target as HTMLElement).closest('.menu-perfil')) {
+      this.menuPerfilAbierto.set(false);
+    }
     if (!this.isMobile() || this.isCollapsed()) return;
 
     const clickDentroSidebar = this.elementRef.nativeElement.contains(
@@ -143,6 +172,18 @@ export class SidebarComponent implements OnInit, OnDestroy {
       },
       error: () => {},
     });
+  }
+
+  ejecutar(item: ItemNav): void {
+    if (item.accion === 'localizar') this.openLocalizarModal();
+    this.cerrarEnMovil();
+  }
+
+  get etiquetaRol(): string {
+    return (
+      { admin: 'Administración', superadmin: 'Gestión administrativa', usuario: 'Consultas y servicios' }[this.userRole] ??
+      'Visitante'
+    );
   }
 
   toggleSidebar() {

@@ -1,14 +1,14 @@
 <div class="mapa-wrapper" (click)="cerrarPopup()">
   @if (cargando()) {
     <div class="mapa-loading">
-      <div class="spinner-border text-success"></div>
+      <div class="spinner size-8 text-cementerio"></div>
     </div>
   }
 
   @if (errorCarga()) {
     <div class="mapa-error">
-      <i class="bi bi-exclamation-triangle fs-2 text-warning d-block mb-2"></i>
-      <p class="text-muted small">
+      <i class="bi bi-exclamation-triangle mb-2 block text-3xl text-amber-500"></i>
+      <p class="text-sm text-stone-500">
         No se pudo cargar el mapa de este cementerio.
       </p>
     </div>
@@ -17,7 +17,7 @@
   <!-- Botón de capas — estilo Google Maps -->
   @if (!cargando() && !errorCarga()) {
     <button
-      class="btn-toggle-capa btn btn-light shadow-sm"
+      class="btn-toggle-capa btn btn-secondary shadow-md"
       (click)="$event.stopPropagation(); toggleVista()"
     [title]="
       vistaNatural() ? 'Ver mapa con manzanas' : 'Ver imagen real del cementerio'

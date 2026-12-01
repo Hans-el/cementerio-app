@@ -1,406 +1,188 @@
-<div class="container-fluid py-4 px-4">
-  <!-- HEADER -->
-  <div class="d-flex align-items-center justify-content-between mb-4">
-    <h4 class="fw-semibold text-secondary mb-0">
-      <i class="bi bi-file-earmark-bar-graph me-2 text-success"></i>
-      Generar reportes
-    </h4>
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title"><i class="bi bi-file-earmark-bar-graph"></i> Reportes</h1>
+      <p class="page-subtitle">Genera reportes en Excel y consulta la bitácora de acciones.</p>
+    </div>
+  </header>
 
-    <span class="badge bg-light text-dark px-3 py-2 rounded-pill">
-      Configuración avanzada
-    </span>
-  </div>
-
-  <!-- CARD FORMULARIO -->
-  <div class="card card-form-institucional border-0">
-    <div class="card-body p-4">
-      <form>
-        <!-- TÍTULO SECCIÓN -->
-        <div class="mb-4">
-          <h6 class="fw-semibold text-secondary mb-1">
-            Configuración del reporte
-          </h6>
-          <small class="text-muted">
-            Seleccione el tipo de reporte y los filtros opcionales.
-          </small>
-        </div>
-
-        <!-- TIPO DE REPORTE -->
-        <div class="mb-4">
-          <label
-            for="reportType"
-            class="form-label fw-semibold small text-muted"
-            >
-            Tipo de reporte
-          </label>
-
-          <select
-            id="reportType"
-            class="form-select form-control-institucional"
-            [(ngModel)]="reportType"
-            name="reportType"
-            >
-            <option value="Espacios">Bloques</option>
-            <option value="Fallecidos">Fallecidos</option>
-            <option value="Solicitudes">Solicitudes</option>
-          </select>
-        </div>
-        <!-- Extra selector por si selecciona solicitudes -->
-        @if (reportType === 'Solicitudes') {
-          <div class="row mt-3">
-            <div class="col-md-6 mb-3">
-              <label class="form-label small fw-semibold text-muted"
-                >Tipo de trámite</label
-                >
-                <select
-                  class="form-select form-control-institucional"
-                  [(ngModel)]="filtroTipoSolicitud"
-                  name="filtroTipo"
-                  >
-                  <option value="TODOS">Todos</option>
-                  <option value="inhumacion">Inhumación</option>
-                  <option value="exhumacion">Exhumación</option>
-                </select>
-              </div>
-              <div class="col-md-6 mb-3">
-                <label class="form-label small fw-semibold text-muted"
-                  >Estado</label
-                  >
-                  <select
-                    class="form-select form-control-institucional"
-                    [(ngModel)]="filtroEstadoSolicitud"
-                    name="filtroEstado"
-                    >
-                    <option value="TODOS">Todos</option>
-                    <option value="PENDIENTE">Pendientes</option>
-                    <option value="APROBADA">Aprobadas</option>
-                    <option value="RECHAZADA">Rechazadas</option>
-                  </select>
-                </div>
-              </div>
-            }
-
-            <!-- CHECK RANGO -->
-            <div class="form-check mb-3">
-              <input
-                type="checkbox"
-                class="form-check-input"
-                id="useDateRange"
-                [(ngModel)]="useDateRange"
-                name="useDateRange"
-                />
-              <label
-                class="form-check-label small fw-semibold text-muted"
-                for="useDateRange"
-                >
-                Usar rango de fechas
-              </label>
-            </div>
-
-            <!-- FECHAS -->
-            @if (useDateRange) {
-              <div class="row">
-                <div class="col-md-6 mb-4">
-                  <label
-                    for="startDate"
-                    class="form-label small fw-semibold text-muted"
-                    >
-                    Fecha inicio
-                  </label>
-                  <input
-                    type="date"
-                    id="startDate"
-                    class="form-control form-control-institucional"
-                    [(ngModel)]="startDate"
-                    name="startDate"
-                    />
-                </div>
-                <div class="col-md-6 mb-4">
-                  <label
-                    for="endDate"
-                    class="form-label small fw-semibold text-muted"
-                    >
-                    Fecha fin
-                  </label>
-                  <input
-                    type="date"
-                    id="endDate"
-                    class="form-control form-control-institucional"
-                    [(ngModel)]="endDate"
-                    name="endDate"
-                    />
-                </div>
-              </div>
-            }
-
-            <!-- BOTÓN -->
-            <div class="d-flex justify-content-end mt-4">
-              <button
-                type="button"
-                class="btn btn-institucional fw-semibold"
-                (click)="generateReport()"
-                >
-                <i class="bi bi-filetype-xlsx text me-2 fs-5"></i>
-                Generar reporte
-              </button>
-            </div>
-          </form>
+  <!-- Generar reporte -->
+  <section class="card mb-6">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title"><i class="bi bi-sliders text-cementerio"></i> Configuración del reporte</h2>
+        <p class="mt-0.5 text-sm text-stone-500">Seleccione el tipo de reporte y los filtros opcionales.</p>
+      </div>
+    </div>
+    <form class="card-body grid gap-5 md:grid-cols-2" (submit)="$event.preventDefault()">
+      <div class="md:col-span-2">
+        <label for="reportType" class="label">Tipo de reporte</label>
+        <div class="tabs">
+          @for (t of [{ v: 'Espacios', l: 'Bloques', i: 'bi-grid-3x3-gap' }, { v: 'Fallecidos', l: 'Fallecidos', i: 'bi-person-heart' }, { v: 'Solicitudes', l: 'Solicitudes', i: 'bi-folder2-open' }]; track t.v) {
+            <button type="button" class="tab" [class.tab-activo]="reportType === t.v" (click)="reportType = t.v"><i class="bi {{ t.i }}"></i>{{ t.l }}</button>
+          }
         </div>
       </div>
-      <!-- ======================== BITÁCORA ======================== -->
-      <div class="card card-form-institucional border-0 mt-4">
-        <div class="card-body p-4">
-          <div class="d-flex align-items-center justify-content-between mb-4">
-            <div>
-              <h6 class="fw-semibold text-secondary mb-1">
-                <i class="bi bi-journal-text me-2 text-success"></i>Bitácora de
-                acciones
-              </h6>
-              <small class="text-muted"
-                >Registro de cambios realizados por la administración.</small
-                >
-              </div>
-              <span class="badge bg-light text-dark px-3 py-2 rounded-pill">
-                {{ bitacoraTotal() }} registros
-              </span>
-            </div>
 
-            <!-- Filtros -->
-            <div class="row g-3 mb-4">
-              <div class="col-md-3">
-                <label class="form-label small fw-semibold text-muted">Desde</label>
-                <input
-                  type="date"
-                  class="form-control form-control-institucional"
-                  [(ngModel)]="filtrosBitacora().startDate"
-                  name="bStartDate"
-                  />
-              </div>
-              <div class="col-md-3">
-                <label class="form-label small fw-semibold text-muted">Hasta</label>
-                <input
-                  type="date"
-                  class="form-control form-control-institucional"
-                  [(ngModel)]="filtrosBitacora().endDate"
-                  name="bEndDate"
-                  />
-              </div>
-              <div class="col-md-2">
-                <label class="form-label small fw-semibold text-muted">Entidad</label>
-                <select
-                  class="form-select form-control-institucional"
-                  [(ngModel)]="filtrosBitacora().entidad"
-                  name="bEntidad"
-                  >
-                  <option value="TODOS">Todas</option>
-                  <option value="FALLECIDO">Fallecido</option>
-                  <option value="BLOQUE">Bloque</option>
-                  <!-- <option value="ESPACIO">Espacio</option> -->
-                  <option value="SOLICITUD_INHUMACION">Solicitud Inhumación</option>
-                  <option value="SOLICITUD_EXHUMACION">Solicitud Exhumación</option>
-                </select>
-              </div>
-              <div class="col-md-2">
-                <label class="form-label small fw-semibold text-muted">Acción</label>
-                <select
-                  class="form-select form-control-institucional"
-                  [(ngModel)]="filtrosBitacora().accion"
-                  name="bAccion"
-                  >
-                  <option value="TODOS">Todas</option>
-                  <option value="CREAR">Crear</option>
-                  <option value="EDITAR">Editar</option>
-                  <option value="ELIMINAR">Eliminar</option>
-                  <option value="TRASLADO">Traslado</option>
-                  <option value="CAMBIAR_ESTADO">Cambiar estado</option>
-                </select>
-              </div>
-              <div class="col-md-2 d-flex align-items-end gap-2">
-                <button
-                  class="btn btn-institucional btn-sm grow"
-                  (click)="aplicarFiltrosBitacora()"
-                  >
-                  <i class="bi bi-search me-1"></i>Filtrar
-                </button>
-                <button
-                  class="btn btn-institucional btn-sm grow"
-                  (click)="exportarBitacora()"
-                  [disabled]="!bitacora().length"
-                  >
-                  <i class="bi bi-file-earmark-excel me-1"></i>Exportar Excel
-                </button>
-                <button
-                  class="btn btn-outline-secondary btn-sm"
-                  (click)="limpiarFiltrosBitacora()"
-                  title="Limpiar"
-                  >
-                  <i class="bi bi-x-circle"></i>
-                </button>
-              </div>
-            </div>
+      @if (reportType === 'Solicitudes') {
+        <div>
+          <label class="label" for="r-tipo">Tipo de trámite</label>
+          <select id="r-tipo" class="select" [(ngModel)]="filtroTipoSolicitud" name="filtroTipo">
+            <option value="TODOS">Todos</option>
+            <option value="inhumacion">Inhumación</option>
+            <option value="exhumacion">Exhumación</option>
+          </select>
+        </div>
+        <div>
+          <label class="label" for="r-estado">Estado</label>
+          <select id="r-estado" class="select" [(ngModel)]="filtroEstadoSolicitud" name="filtroEstado">
+            <option value="TODOS">Todos</option>
+            <option value="PENDIENTE">Pendientes</option>
+            <option value="APROBADA">Aprobadas</option>
+            <option value="RECHAZADA">Rechazadas</option>
+          </select>
+        </div>
+      }
 
-            <!-- Tabla -->
-            <div class="table-responsive">
-              <table class="table table-hover align-middle mb-0">
-                <thead class="bg-light">
-                  <tr>
-                    <th class="py-3 text-muted small fw-bold">Fecha</th>
-                    <th class="py-3 text-muted small fw-bold">Usuario</th>
-                    <th class="py-3 text-muted small fw-bold">Acción</th>
-                    <th class="py-3 text-muted small fw-bold">Entidad</th>
-                    <th class="py-3 text-muted small fw-bold">Descripción</th>
-                    <th class="py-3 text-muted small fw-bold">Detalle</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @if (loadingBitacora()) {
-                    <tr>
-                      <td colspan="6" class="text-center py-4">
-                        <div
-                          class="spinner-border spinner-border-sm text-success"
-                        ></div>
-                      </td>
-                    </tr>
+      <label class="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-stone-700 md:col-span-2">
+        <input type="checkbox" class="checkbox" [(ngModel)]="useDateRange" name="useDateRange" />
+        Usar rango de fechas
+      </label>
+
+      @if (useDateRange) {
+        <div>
+          <label for="startDate" class="label">Fecha inicio</label>
+          <input type="date" id="startDate" class="input" [(ngModel)]="startDate" name="startDate" />
+        </div>
+        <div>
+          <label for="endDate" class="label">Fecha fin</label>
+          <input type="date" id="endDate" class="input" [(ngModel)]="endDate" name="endDate" />
+        </div>
+      }
+    </form>
+    <div class="modal-footer rounded-b-2xl">
+      <button type="button" class="btn btn-primary" (click)="generateReport()"><i class="bi bi-filetype-xlsx"></i> Generar reporte</button>
+    </div>
+  </section>
+
+  <!-- Bitácora -->
+  <section class="card overflow-hidden">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title"><i class="bi bi-journal-text text-cementerio"></i> Bitácora de acciones</h2>
+        <p class="mt-0.5 text-sm text-stone-500">Registro de cambios realizados por la administración.</p>
+      </div>
+      <span class="badge badge-neutral">{{ bitacoraTotal() }} registros</span>
+    </div>
+
+    <div class="grid gap-4 border-b border-stone-100 p-5 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] lg:items-end">
+      <div>
+        <label class="label" for="b-desde">Desde</label>
+        <input id="b-desde" type="date" class="input" [(ngModel)]="filtrosBitacora().startDate" name="bStartDate" />
+      </div>
+      <div>
+        <label class="label" for="b-hasta">Hasta</label>
+        <input id="b-hasta" type="date" class="input" [(ngModel)]="filtrosBitacora().endDate" name="bEndDate" />
+      </div>
+      <div>
+        <label class="label" for="b-entidad">Entidad</label>
+        <select id="b-entidad" class="select" [(ngModel)]="filtrosBitacora().entidad" name="bEntidad">
+          <option value="TODOS">Todas</option>
+          <option value="FALLECIDO">Fallecido</option>
+          <option value="BLOQUE">Bloque</option>
+          <option value="SOLICITUD_INHUMACION">Solicitud inhumación</option>
+          <option value="SOLICITUD_EXHUMACION">Solicitud exhumación</option>
+        </select>
+      </div>
+      <div>
+        <label class="label" for="b-accion">Acción</label>
+        <select id="b-accion" class="select" [(ngModel)]="filtrosBitacora().accion" name="bAccion">
+          <option value="TODOS">Todas</option>
+          <option value="CREAR">Crear</option>
+          <option value="EDITAR">Editar</option>
+          <option value="ELIMINAR">Eliminar</option>
+          <option value="TRASLADO">Traslado</option>
+          <option value="CAMBIAR_ESTADO">Cambiar estado</option>
+        </select>
+      </div>
+      <div class="flex gap-2 sm:col-span-2 lg:col-span-1">
+        <button type="button" class="btn btn-primary flex-1" (click)="aplicarFiltrosBitacora()"><i class="bi bi-search"></i> Filtrar</button>
+        <button type="button" class="btn btn-secondary" (click)="exportarBitacora()" [disabled]="!bitacora().length" title="Exportar Excel"><i class="bi bi-file-earmark-excel"></i></button>
+        <button type="button" class="btn btn-ghost" (click)="limpiarFiltrosBitacora()" title="Limpiar" aria-label="Limpiar"><i class="bi bi-x-circle"></i></button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="table-app">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Usuario</th>
+            <th>Acción</th>
+            <th>Entidad</th>
+            <th>Descripción</th>
+            <th class="text-right">Detalle</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (loadingBitacora()) {
+            @for (n of [1, 2, 3]; track n) {
+              <tr><td colspan="6"><div class="skeleton h-6"></div></td></tr>
+            }
+          } @else {
+            @for (r of bitacora(); track r.id_bitacora) {
+              <tr>
+                <td class="whitespace-nowrap text-stone-500">{{ r.fecha | date: 'dd/MM/yyyy HH:mm' }}</td>
+                <td>
+                  <p class="font-medium text-stone-800">{{ r.nombre_usuario }}</p>
+                  <p class="text-xs text-stone-400">{{ r.cedula_usuario }}</p>
+                </td>
+                <td><span class="badge {{ badgeAccion(r.accion) }}">{{ r.accion }}</span></td>
+                <td><span class="badge {{ badgeEntidad(r.entidad) }}">{{ r.entidad | titlecase }}</span></td>
+                <td class="max-w-md text-stone-600">{{ r.descripcion }}</td>
+                <td class="text-right">
+                  @if (r.valor_anterior || r.valor_nuevo) {
+                    <button type="button" class="btn btn-ghost btn-icon btn-sm" [attr.aria-expanded]="detalleAbierto() === r.id_bitacora" (click)="toggleDetalle(r.id_bitacora)" aria-label="Ver detalle">
+                      <i class="bi" [class.bi-eye]="detalleAbierto() !== r.id_bitacora" [class.bi-eye-slash]="detalleAbierto() === r.id_bitacora"></i>
+                    </button>
                   }
-
-                  @if (!loadingBitacora() && !bitacora().length) {
-                    <tr>
-                      <td colspan="6" class="text-center py-5 text-muted">
-                        <i class="bi bi-journal fs-1 d-block mb-2"></i>
-                        No hay registros con los filtros seleccionados
-                      </td>
-                    </tr>
-                  }
-
-                  @for (r of bitacora(); track r.id_bitacora) {
-                    <tr class="border-bottom">
-                      <td class="small text-muted" style="white-space: nowrap">
-                        {{ r.fecha | date: "dd/MM/yyyy HH:mm" }}
-                      </td>
-                      <td>
-                        <div class="fw-medium small">{{ r.nombre_usuario }}</div>
-                        <div class="text-muted" style="font-size: 11px">
-                          {{ r.cedula_usuario }}
+                </td>
+              </tr>
+              @if (detalleAbierto() === r.id_bitacora) {
+                <tr class="bg-stone-50 hover:bg-stone-50">
+                  <td colspan="6">
+                    <div class="grid gap-3 md:grid-cols-2">
+                      @if (r.valor_anterior) {
+                        <div>
+                          <p class="mb-1 text-xs font-semibold text-stone-500">Valor anterior</p>
+                          <pre class="max-h-40 overflow-auto rounded-lg bg-white p-3 text-xs ring-1 ring-stone-200">{{ r.valor_anterior | json }}</pre>
                         </div>
-                      </td>
-                      <td>
-                        <span
-                          class="badge rounded-pill px-2 py-1 small"
-                          [class]="badgeAccion(r.accion)"
-                          >
-                          {{ r.accion }}
-                        </span>
-                      </td>
-                      <td>
-                        <span
-                          class="badge rounded-pill px-2 py-1 small"
-                          [class]="badgeEntidad(r.entidad)"
-                          >
-                          {{ r.entidad | titlecase }}
-                        </span>
-                      </td>
-                      <td class="small">{{ r.descripcion }}</td>
-                      <td>
-                        <!-- Muestra valor anterior y nuevo en tooltip expandible -->
-                        @if (r.valor_anterior || r.valor_nuevo) {
-                          <button
-                            class="btn btn-outline-secondary btn-sm"
-                            type="button"
-                            data-bs-toggle="collapse"
-                            [attr.data-bs-target]="'#detalle-' + r.id_bitacora"
-                            >
-                            <i class="bi bi-eye"></i>
-                          </button>
-                        }
-                      </td>
-                    </tr>
-                  }
-
-                  <!-- Fila expandible con detalle -->
-                  @for (r of bitacora(); track r.id_bitacora) {
-                    <tr>
-                      <td colspan="6" class="p-0">
-                        <div class="collapse" [id]="'detalle-' + r.id_bitacora">
-                          <div class="p-3 bg-light border-bottom">
-                            <div class="row g-3">
-                              @if (r.valor_anterior) {
-                                <div class="col-md-6">
-                                  <div class="small fw-semibold text-muted mb-1">
-                                    Valor anterior
-                                  </div>
-                                  <pre
-                                    class="small bg-white p-2 rounded border mb-0"
-                          style="
-                            font-size: 11px;
-                            max-height: 120px;
-                            overflow-y: auto;
-                          "
-                                    >{{ r.valor_anterior | json }}</pre
-                                    >
-                                  </div>
-                                }
-                                @if (r.valor_nuevo) {
-                                  <div class="col-md-6">
-                                    <div class="small fw-semibold text-muted mb-1">
-                                      Valor nuevo
-                                    </div>
-                                    <pre
-                                      class="small bg-white p-2 rounded border mb-0"
-                          style="
-                            font-size: 11px;
-                            max-height: 120px;
-                            overflow-y: auto;
-                          "
-                                      >{{ r.valor_nuevo | json }}</pre
-                                      >
-                                    </div>
-                                  }
-                                </div>
-                              </div>
-                            </div>
-                          </td>
-                        </tr>
                       }
-                    </tbody>
-                  </table>
-                </div>
+                      @if (r.valor_nuevo) {
+                        <div>
+                          <p class="mb-1 text-xs font-semibold text-stone-500">Valor nuevo</p>
+                          <pre class="max-h-40 overflow-auto rounded-lg bg-white p-3 text-xs ring-1 ring-stone-200">{{ r.valor_nuevo | json }}</pre>
+                        </div>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            } @empty {
+              <tr><td colspan="6"><div class="empty-state"><i class="bi bi-journal"></i>No hay registros con los filtros seleccionados</div></td></tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
 
-                <!-- Paginación -->
-                <div class="d-flex justify-content-between align-items-center mt-4">
-                  <div class="text-muted small">
-                    Página {{ bitacoraPage() }} de {{ bitacoraTotalPages() || 1 }}
-                  </div>
-                  <nav>
-                    <ul class="pagination pagination-sm mb-0">
-                      <li class="page-item" [class.disabled]="bitacoraPage() === 1">
-                        <button
-                          class="page-link border-0 bg-light text-dark"
-                          (click)="paginaAnteriorBitacora()"
-                          >
-                          <i class="bi bi-chevron-left"></i>
-                        </button>
-                      </li>
-                      <li class="page-item">
-                        <span
-                          class="page-link border-0 bg-success text-white fw-semibold"
-                          >
-                          {{ bitacoraPage() }}
-                        </span>
-                      </li>
-                      <li
-                        class="page-item"
-                        [class.disabled]="bitacoraPage() === bitacoraTotalPages()"
-                        >
-                        <button
-                          class="page-link border-0 bg-light text-dark"
-                          (click)="siguientePaginaBitacora()"
-                          >
-                          <i class="bi bi-chevron-right"></i>
-                        </button>
-                      </li>
-                    </ul>
-                  </nav>
-                </div>
-              </div>
-            </div>
-          </div>
+    <div class="flex items-center justify-between border-t border-stone-100 px-5 py-3">
+      <p class="text-sm text-stone-500">Página {{ bitacoraPage() }} de {{ bitacoraTotalPages() || 1 }}</p>
+      <div class="pagination">
+        <button type="button" class="page-btn" [disabled]="bitacoraPage() === 1" (click)="paginaAnteriorBitacora()" aria-label="Anterior"><i class="bi bi-chevron-left"></i></button>
+        <span class="page-btn page-btn-activo">{{ bitacoraPage() }}</span>
+        <button type="button" class="page-btn" [disabled]="bitacoraPage() >= (bitacoraTotalPages() || 1)" (click)="siguientePaginaBitacora()" aria-label="Siguiente"><i class="bi bi-chevron-right"></i></button>
+      </div>
+    </div>
+  </section>
+</div>

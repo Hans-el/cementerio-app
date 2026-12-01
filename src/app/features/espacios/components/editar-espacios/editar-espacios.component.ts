@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
-import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { ModalActivo } from '../../../../core/modal/modal.service';
 import { SectoresService } from '../../services/sectores.service';
 import { ManzanasService } from '../../services/manzanas.service';
 import { BloquesService } from '../../services/bloques.service';
@@ -20,7 +20,7 @@ import { Espacio } from '../../models/espacio.model';
     styleUrl: './editar-espacios.component.css'
 })
 export class EditarEspaciosComponent implements OnInit {
-  activeModal = inject(NgbActiveModal);
+  activeModal = inject(ModalActivo);
   private sectoresService = inject(SectoresService);
   private manzanasService = inject(ManzanasService);
   private bloquesService = inject(BloquesService);

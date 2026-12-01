@@ -1,92 +1,56 @@
-<div class="modal-header border-0">
-  <h5 class="modal-title fw-semibold">
-    <i class="bi bi-grid-3x3-gap-fill me-2 text-primary"></i>
-    Añadir bloque
-  </h5>
-  <button type="button" class="btn-close" aria-label="Cerrar" (click)="activeModal.dismiss()"></button>
+<div class="modal-header">
+  <h2 class="modal-title"><i class="bi bi-bricks text-cementerio"></i> Añadir bloque</h2>
+  <button type="button" class="btn-close" aria-label="Cerrar" (click)="activeModal.dismiss()"><i class="bi bi-x-lg"></i></button>
 </div>
-
-<div class="modal-body pt-0">
-  <form>
-    <!-- UBICACIÓN -->
-    <p class="fw-semibold text-muted mb-2">Ubicación</p>
-
-    <div class="row">
-      <div class="col-md-6 mb-3">
-        <label for="sector" class="form-label">Sector</label>
-        <select class="form-select" [(ngModel)]="nuevoBloque().id_sector" name="sector" (change)="onSectorChange()"
-          required>
-          <option value="" disabled selected>Seleccione un sector</option>
-          @for (sector of sectores(); track sector.id_sector) {
-            <option [value]="sector.id_sector">
-              {{ sector.codigo }} - {{ sector.nombre }}
-            </option>
-          }
-        </select>
-      </div>
-
-      <div class="col-md-6 mb-3">
-        <label for="manzana" class="form-label">Manzana</label>
-        <select class="form-select" [(ngModel)]="nuevoBloque().id_manzana" name="manzana" (change)="onManzanaChange()"
-          [disabled]="!nuevoBloque().id_sector" required>
-          <option value="" disabled selected>Seleccione una manzana</option>
-          @for (manzana of manzanas(); track manzana.id_manzana) {
-            <option [value]="manzana.id_manzana">
-              {{ manzana.numero_manzana }}
-            </option>
-          }
-        </select>
-      </div>
+<form class="modal-body space-y-6" (submit)="$event.preventDefault()">
+  <fieldset class="grid gap-4 sm:grid-cols-2">
+    <legend class="mb-3 text-xs font-semibold tracking-wide text-stone-400 uppercase">Ubicación</legend>
+    <div>
+      <label for="nb-sector" class="label">Sector</label>
+      <select id="nb-sector" class="select" [(ngModel)]="nuevoBloque().id_sector" name="sector" (change)="onSectorChange()" required>
+        <option value="" disabled>Seleccione un sector</option>
+        @for (sector of sectores(); track sector.id_sector) {
+          <option [value]="sector.id_sector">{{ sector.codigo }} - {{ sector.nombre }}</option>
+        }
+      </select>
     </div>
-
-    <!-- DATOS DEL BLOQUE -->
-    <p class="fw-semibold text-muted mt-3 mb-2">Datos del bloque</p>
-
-    <div class="row">
-      <div class="col-md-4 mb-3">
-        <label for="numero_bloque" class="form-label">Número de bloque</label>
-        <input type="text" class="form-control" [(ngModel)]="nuevoBloque().numero_bloque" name="numero_bloque" required />
-        <small class="text-muted">Se genera automáticamente</small>
-      </div>
-
-
-
-      <div class="col-md-4 mb-3">
-        <label for="tipo_espacio" class="form-label">Tipo de espacio</label>
-        <select class="form-select" [(ngModel)]="nuevoBloque().id_tipo_espacio" (change)="onTipoEspacioChange()"
-          name="tipo_espacio" required>
-          @for (tipo of tiposEspacio; track $index) {
-            <option [value]="tipo.id_tipo_espacio">
-              {{ tipo.nombre }}
-            </option>
-          }
-        </select>
-      </div>
-      <div class="col-md-4 mb-3">
-        <label for="cantidad_espacios" class="form-label">
-          Cantidad de espacios
-        </label>
-        <input type="text" class="form-control" [(ngModel)]="nuevoBloque().cantidad_espacios" name="cantidad_espacios"
-          required />
-      </div>
+    <div>
+      <label for="nb-manzana" class="label">Manzana</label>
+      <select id="nb-manzana" class="select" [(ngModel)]="nuevoBloque().id_manzana" name="manzana" (change)="onManzanaChange()" [disabled]="!nuevoBloque().id_sector" required>
+        <option value="" disabled>Seleccione una manzana</option>
+        @for (manzana of manzanas(); track manzana.id_manzana) {
+          <option [value]="manzana.id_manzana">{{ manzana.numero_manzana }}</option>
+        }
+      </select>
     </div>
+  </fieldset>
 
-    <!-- OBSERVACIONES -->
-    <div class="mb-3">
-      <label for="observaciones" class="form-label">Observaciones</label>
-      <textarea class="form-control" rows="3" placeholder="Notas adicionales (opcional)"
-      [(ngModel)]="nuevoBloque().observaciones" name="observaciones"></textarea>
+  <fieldset class="grid gap-4 sm:grid-cols-3">
+    <legend class="mb-3 text-xs font-semibold tracking-wide text-stone-400 uppercase">Datos del bloque</legend>
+    <div>
+      <label for="nb-numero" class="label">Número de bloque</label>
+      <input id="nb-numero" type="text" class="input" [(ngModel)]="nuevoBloque().numero_bloque" name="numero_bloque" required />
+      <p class="mt-1 text-xs text-stone-400">Se genera automáticamente</p>
     </div>
-  </form>
-</div>
-
-<div class="modal-footer border-0">
-  <button type="button" class="btn btn-danger fw-semibold" (click)="activeModal.dismiss()">
-    Cancelar
-  </button>
-
-  <button type="button" class="btn btn-success fw-semibold" (click)="onSubmit()">
-    <i class="bi bi-save me-1"></i>
-    Guardar bloque
-  </button>
+    <div>
+      <label for="nb-tipo" class="label">Tipo de espacio</label>
+      <select id="nb-tipo" class="select" [(ngModel)]="nuevoBloque().id_tipo_espacio" (change)="onTipoEspacioChange()" name="tipo_espacio" required>
+        @for (tipo of tiposEspacio; track $index) {
+          <option [value]="tipo.id_tipo_espacio">{{ tipo.nombre }}</option>
+        }
+      </select>
+    </div>
+    <div>
+      <label for="nb-cantidad" class="label">Cantidad de espacios</label>
+      <input id="nb-cantidad" type="number" min="1" class="input" [(ngModel)]="nuevoBloque().cantidad_espacios" name="cantidad_espacios" required />
+    </div>
+    <div class="sm:col-span-3">
+      <label for="nb-obs" class="label">Observaciones</label>
+      <textarea id="nb-obs" class="textarea" rows="3" placeholder="Notas adicionales (opcional)" [(ngModel)]="nuevoBloque().observaciones" name="observaciones"></textarea>
+    </div>
+  </fieldset>
+</form>
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="activeModal.dismiss()">Cancelar</button>
+  <button type="button" class="btn btn-primary" (click)="onSubmit()"><i class="bi bi-check-lg"></i> Guardar bloque</button>
 </div>

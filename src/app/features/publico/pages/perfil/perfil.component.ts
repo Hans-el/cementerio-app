@@ -7,7 +7,6 @@ import {
   Validators,
 } from '@angular/forms';
 import { AuthService } from '../../../auth/services/auth.service';
-import { NgbNavModule } from '@ng-bootstrap/ng-bootstrap';
 import { PerfilService } from '../../services/perfil.service';
 import { CementerioService } from '../../../../features/auth/services/cementerio.service';
 import { Cementerio } from '../../models/cementerio.model';
@@ -16,7 +15,7 @@ import Swal from 'sweetalert2';
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'app-perfil',
-    imports: [ReactiveFormsModule, NgbNavModule],
+    imports: [ReactiveFormsModule],
     templateUrl: './perfil.component.html',
     styleUrls: ['./perfil.component.css']
 })
@@ -218,12 +217,13 @@ export class PerfilComponent implements OnInit {
     return puntos;
   }
 
+  // Colores de Tailwind para la barra y el texto del indicador de seguridad
   get seguridadClase(): string {
     const p = this.seguridadPorcentaje;
-    if (p <= 25) return 'seg-debil';
-    if (p <= 50) return 'seg-media';
-    if (p <= 75) return 'seg-buena';
-    return 'seg-fuerte';
+    if (p <= 25) return 'bg-red-500 text-red-600';
+    if (p <= 50) return 'bg-amber-500 text-amber-600';
+    if (p <= 75) return 'bg-lime-500 text-lime-700';
+    return 'bg-emerald-500 text-emerald-600';
   }
 
   get seguridadTexto(): string {

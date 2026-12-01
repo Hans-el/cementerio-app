@@ -80,6 +80,13 @@ export class DashboardComponent implements OnInit {
     const r = this.resumen();
     if (!r) return;
 
+    // Estilo de los gráficos acorde al diseño: fuente Inter y color de marca del cementerio
+    const marca =
+      getComputedStyle(document.documentElement).getPropertyValue('--color-cementerio').trim() || '#16470f';
+    Chart.defaults.font.family = 'Inter, ui-sans-serif, system-ui, sans-serif';
+    Chart.defaults.color = '#78716c';
+    Chart.defaults.borderColor = '#f5f5f4';
+
     const ctxTipos = document.getElementById(
       'chart-tipos',
     ) as HTMLCanvasElement;
@@ -93,7 +100,7 @@ export class DashboardComponent implements OnInit {
               {
                 label: 'Ocupados',
                 data: [r.bovedas_ocup, r.nichos_ocup, r.cruces_ocup],
-                backgroundColor: ['#E07B39', '#3B8BD4', '#C84B6B'],
+                backgroundColor: ['#0d9488', '#0284c7', '#e11d48'],
                 borderRadius: 4,
                 borderSkipped: false,
               },
@@ -104,7 +111,7 @@ export class DashboardComponent implements OnInit {
                   r.nichos - r.nichos_ocup,
                   r.cruces - r.cruces_ocup,
                 ],
-                backgroundColor: '#d3d1c7',
+                backgroundColor: '#e7e5e4',
                 borderRadius: 4,
                 borderSkipped: false,
               },
@@ -144,8 +151,7 @@ export class DashboardComponent implements OnInit {
             datasets: [
               {
                 data: [this.totalOcupados(), this.totalDisponibles()],
-                backgroundColor: ['#E24B4A', '#639922'],
-                borderWidth: 0,
+                backgroundColor: [marca, '#e7e5e4'],
                 hoverOffset: 4,
               },
             ],
@@ -173,13 +179,13 @@ export class DashboardComponent implements OnInit {
               {
                 label: 'Ocupados',
                 data: r.sectores.map((s) => s.ocupados),
-                backgroundColor: ['#185FA5', '#3B6D11'],
+                backgroundColor: ['#0d9488', '#0284c7'],
                 borderRadius: 4,
               },
               {
                 label: 'Disponibles',
                 data: r.sectores.map((s) => s.total - s.ocupados),
-                backgroundColor: '#d3d1c7',
+                backgroundColor: '#e7e5e4',
                 borderRadius: 4,
               },
             ],
@@ -218,11 +224,11 @@ export class DashboardComponent implements OnInit {
               {
                 label: 'Inhumaciones',
                 data: this.inhumaciones().map((i) => i.n),
-                borderColor: '#185FA5',
-                backgroundColor: 'rgba(24,95,165,0.08)',
+                borderColor: marca,
+                backgroundColor: 'rgba(120, 113, 108, 0.08)',
                 borderWidth: 2,
                 pointRadius: 3,
-                pointBackgroundColor: '#185FA5',
+                pointBackgroundColor: marca,
                 tension: 0.35,
                 fill: true,
               },

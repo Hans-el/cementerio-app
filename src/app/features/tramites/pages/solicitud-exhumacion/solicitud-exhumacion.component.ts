@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import { Component, OnInit, inject, signal, ChangeDetectionStrategy, computed } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -20,7 +21,7 @@ const DOCUMENTOS_REQUERIDOS = [
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'app-solicitud-exhumacion',
-    imports: [CommonModule, FormsModule, DatePipe],
+    imports: [CommonModule, FormsModule, DatePipe, RouterLink],
     templateUrl: './solicitud-exhumacion.component.html',
     styleUrl: './solicitud-exhumacion.component.css'
 })
@@ -242,22 +243,22 @@ export class SolicitudExhumacionComponent implements OnInit, PuedeSalir {
   badgeClass(estado: string): string {
     switch (estado) {
       case 'APROBADA':
-        return 'bg-success bg-opacity-10 text-success';
+        return 'badge-success';
       case 'RECHAZADA':
-        return 'bg-danger bg-opacity-10 text-danger';
+        return 'badge-danger';
       default:
-        return 'bg-warning bg-opacity-10 text-warning';
+        return 'badge-warning';
     }
   }
 
   badgeIcon(estado: string): string {
     switch (estado) {
       case 'APROBADA':
-        return 'bi-check-circle-fill text-success';
+        return 'bi-check-circle-fill';
       case 'RECHAZADA':
-        return 'bi-x-circle-fill text-danger';
+        return 'bi-x-circle-fill';
       default:
-        return 'bi-clock-fill text-warning';
+        return 'bi-clock-fill';
     }
   }
   tieneCambiosSinGuardar(): boolean {

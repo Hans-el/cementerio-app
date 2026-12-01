@@ -1,7 +1,7 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
-import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ModalService, ModalActivo } from '../../../../core/modal/modal.service';
 import { Fallecido } from '../../models/fallecido.models';
 import { AnadirDifuntoComponent } from '../anadir-difunto/anadir-difunto.component';
 import Swal from 'sweetalert2';
@@ -16,8 +16,8 @@ import { EditarEspacioFallecidoComponent } from '../editar-espacio-fallecido/edi
     styleUrls: ['./gestion-difuntos.component.css']
 })
 export class GestionDifuntosComponent {
-  activeModal = inject(NgbActiveModal);
-  private modalService = inject(NgbModal);
+  activeModal = inject(ModalActivo);
+  private modalService = inject(ModalService);
 
   mensajeError: string = '';
   cargando: boolean = false;
@@ -26,7 +26,9 @@ export class GestionDifuntosComponent {
       centered: true,
       size: 'lg',
     });
-    modalRef.componentInstance.guardar.subscribe((nuevo: Fallecido) => {
+    // AnadirDifunto guarda y se cierra devolviendo el fallecido creado
+    // (antes se usaba un output "guardar" que no existe y lanzaba un TypeError)
+    modalRef.result.then((nuevo: Fallecido) => {
       Swal.fire({
         icon: 'success',
         title: 'Difunto añadido',
@@ -34,7 +36,7 @@ export class GestionDifuntosComponent {
         timer: 2000,
         showConfirmButton: false,
       });
-    });
+    }).catch(() => {});
   }
 
   abrirModalEditar(): void {

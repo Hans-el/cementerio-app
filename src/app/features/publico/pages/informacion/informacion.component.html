@@ -1,184 +1,168 @@
-<div class="info-wrapper">
-
-  <!-- ══ HERO ══════════════════════════════════════════════════ -->
-  <section class="hero">
-    <div class="hero-badge">
-      <i class="bi bi-building"></i> Plataforma Municipal
-    </div>
-    <h1>Sistema de Gestión de Cementerios</h1>
-    <p>Accede a los servicios administrativos de tu cementerio de manera fácil, rápida y segura desde cualquier
-    dispositivo.</p>
-    <div class="hero-btns">
-      <a href="/informacion#como-funciona" class="btn-sec">
-        <i class="bi bi-question-circle"></i> ¿Cómo funciona?
-      </a>
-      <a href="/cementerios" class="btn-prim">
-        <i class="bi bi-grid"></i> Entrar
-      </a>
-    </div>
-  </section>
-
-  <!-- ══ BUSCADOR ══════════════════════════════════════════════ -->
-  <section class="section" id="buscador">
-    <div class="section-label">Localizar fallecidos</div>
-    <div class="section-title">¿Busca a un familiar?</div>
-    <div class="section-sub">
-      Ingrese el nombre para ver sugerencias. Para ver la ubicación exacta, debe iniciar sesión.
-    </div>
-
-    <div class="buscador-wrap">
-      <div class="search-row">
-        <input type="text" [(ngModel)]="terminoBusqueda" (ngModelChange)="onBusquedaChange()"
-          (keyup.enter)="buscar()" placeholder="Ingrese el nombre del fallecido..." autocomplete="off" />
-        <button (click)="buscar()">
-          <i class="bi bi-search"></i> Buscar
+<div class="min-h-dvh bg-fondo">
+  <!-- Hero -->
+  <section class="relative overflow-hidden bg-cementerio-oscuro text-white">
+    <img src="assets/fondoia.webp" alt="" class="absolute inset-0 size-full object-cover opacity-25 mix-blend-luminosity" />
+    <div class="relative mx-auto max-w-5xl px-6 py-20 text-center sm:py-24">
+      <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium ring-1 ring-white/20">
+        <i class="bi bi-building"></i> Plataforma municipal
+      </span>
+      <h1 class="mx-auto mt-5 max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">Sistema de Gestión de Cementerios</h1>
+      <p class="mx-auto mt-4 max-w-xl text-base text-white/70">
+        Accede a los servicios administrativos de tu cementerio de manera fácil, rápida y segura desde cualquier dispositivo.
+      </p>
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        <a routerLink="/cementerios" class="btn btn-lg bg-white text-stone-900 hover:bg-stone-100"><i class="bi bi-grid"></i> Entrar</a>
+        <button type="button" class="btn btn-lg bg-white/10 text-white ring-1 ring-white/25 hover:bg-white/15" (click)="irA('como-funciona')">
+          <i class="bi bi-question-circle"></i> ¿Cómo funciona?
         </button>
       </div>
+    </div>
+  </section>
 
-      <!-- Sugerencias -->
-      @if (mostrarSugerencias()) {
-        <div class="sugerencias-wrap">
-          <p class="sug-label">Sugerencias</p>
-          <div class="sugerencias">
-            @for (s of sugerencias(); track $index) {
-              <span class="sug-chip" (click)="seleccionarSugerencia(s)">
-                {{ s }}
+  <div class="mx-auto max-w-5xl space-y-20 px-6 py-16">
+    <!-- Buscador -->
+    <section id="buscador" class="mx-auto max-w-2xl text-center">
+      <p class="text-sm font-semibold text-cementerio">Localizar fallecidos</p>
+      <h2 class="mt-2 text-3xl font-semibold tracking-tight text-stone-900">¿Busca a un familiar?</h2>
+      <p class="mt-3 text-stone-500">Ingrese el nombre para ver sugerencias. Para ver la ubicación exacta, debe iniciar sesión.</p>
+
+      <div class="card mt-8 p-3 text-left">
+        <div class="flex gap-2">
+          <div class="input-icon flex-1">
+            <i class="bi bi-search"></i>
+            <input
+              type="text"
+              class="input border-0 shadow-none focus:ring-0"
+              [(ngModel)]="terminoBusqueda"
+              (ngModelChange)="onBusquedaChange()"
+              (keyup.enter)="buscar()"
+              placeholder="Nombre del fallecido…"
+              autocomplete="off"
+            />
+          </div>
+          <button type="button" class="btn btn-primary" (click)="buscar()">Buscar</button>
+        </div>
+
+        @if (mostrarSugerencias()) {
+          <div class="border-t border-stone-100 px-2 pt-3 pb-1">
+            <p class="text-xs font-medium text-stone-400">Sugerencias</p>
+            <div class="mt-2 flex flex-wrap gap-2">
+              @for (s of sugerencias(); track $index) {
+                <button type="button" class="badge badge-neutral cursor-pointer px-3 py-1.5 text-sm font-medium hover:bg-stone-200" (click)="seleccionarSugerencia(s)">
+                  {{ s }}
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        @if (mostrarResultadoBloqueado()) {
+          <div class="alert alert-warning mx-1 mt-3 mb-1">
+            <i class="bi bi-lock-fill"></i>
+            <span>
+              Para ver la <strong>ubicación exacta</strong> de este fallecido, debe iniciar sesión en su cementerio.
+              <button type="button" class="cursor-pointer font-semibold underline" (click)="irALogin()">Iniciar sesión</button>
+            </span>
+          </div>
+        }
+      </div>
+      <p class="mt-3 text-xs text-stone-400"><i class="bi bi-info-circle"></i> Esta búsqueda es solo orientativa. El acceso completo requiere registro.</p>
+    </section>
+
+    <!-- Servicios -->
+    <section id="servicios">
+      <div class="text-center">
+        <p class="text-sm font-semibold text-cementerio">Lo que ofrecemos</p>
+        <h2 class="mt-2 text-3xl font-semibold tracking-tight text-stone-900">Servicios disponibles</h2>
+        <p class="mt-3 text-stone-500">Todos los trámites y consultas que puede realizar desde esta plataforma.</p>
+      </div>
+      <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        @for (s of servicios; track s.key) {
+          <button type="button" class="card group cursor-pointer p-6 text-left transition hover:-translate-y-0.5 hover:shadow-md" (click)="abrirModal(s.key)">
+            <div class="flex items-center justify-between">
+              <span class="stat-icon"><i class="bi {{ s.icono }}"></i></span>
+              <span class="badge" [class.badge-success]="s.esLibre" [class.badge-info]="!s.esLibre">
+                <i class="bi {{ s.tipoIcono }}"></i> {{ s.tipo }}
               </span>
+            </div>
+            <h3 class="mt-5 font-semibold text-stone-900">{{ s.titulo }}</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-stone-500">{{ s.descripcion }}</p>
+            <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-cementerio">
+              {{ s.tag }} <i class="bi bi-arrow-right transition group-hover:translate-x-0.5"></i>
+            </span>
+          </button>
+        }
+      </div>
+    </section>
+
+    <!-- Cómo funciona -->
+    <section id="como-funciona" class="scroll-mt-8">
+      <div class="text-center">
+        <p class="text-sm font-semibold text-cementerio">Guía de uso</p>
+        <h2 class="mt-2 text-3xl font-semibold tracking-tight text-stone-900">¿Cómo funciona?</h2>
+        <p class="mt-3 text-stone-500">Siga estos pasos para acceder a todos los servicios del sistema.</p>
+      </div>
+      <ol class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        @for (p of pasos; track p.num) {
+          <li class="card p-6">
+            <span class="flex size-9 items-center justify-center rounded-full bg-cementerio text-sm font-semibold text-white">{{ p.num }}</span>
+            <h3 class="mt-4 font-semibold text-stone-900">{{ p.titulo }}</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-stone-500">{{ p.desc }}</p>
+          </li>
+        }
+      </ol>
+      <div class="mt-10 text-center">
+        <a routerLink="/cementerios" class="btn btn-primary btn-lg"><i class="bi bi-person-plus"></i> Seleccionar cementerio y registrarme</a>
+        <p class="mt-3 text-sm text-stone-500">Empieza a usar todos los servicios.</p>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="mx-auto max-w-3xl">
+      <div class="text-center">
+        <p class="text-sm font-semibold text-cementerio">Preguntas frecuentes</p>
+        <h2 class="mt-2 text-3xl font-semibold tracking-tight text-stone-900">Dudas comunes</h2>
+      </div>
+      <div class="card mt-10 divide-y divide-stone-100">
+        @for (f of faqs; track $index; let i = $index) {
+          <div>
+            <button
+              type="button"
+              class="flex w-full cursor-pointer items-center justify-between gap-4 px-6 py-4 text-left font-medium text-stone-900"
+              [attr.aria-expanded]="faqAbierto() === i"
+              (click)="toggleFaq(i)"
+            >
+              {{ f.pregunta }}
+              <i class="bi bi-chevron-down text-stone-400 transition" [class.rotate-180]="faqAbierto() === i"></i>
+            </button>
+            @if (faqAbierto() === i) {
+              <p class="px-6 pb-5 text-sm leading-relaxed text-stone-500">{{ f.respuesta }}</p>
             }
           </div>
-        </div>
-      }
-
-      <!-- Resultado bloqueado -->
-      @if (mostrarResultadoBloqueado()) {
-        <div class="resultado-bloqueado">
-          <i class="bi bi-lock-fill"></i>
-          <span>
-            Para ver la <strong>ubicación exacta</strong> de este fallecido,
-            debe iniciar sesión en su cementerio.
-            <a (click)="irALogin()" class="link-login">Iniciar sesión</a>
-          </span>
-        </div>
-      }
-
-      <p class="search-hint">
-        <i class="bi bi-info-circle"></i>
-        Esta búsqueda es solo orientativa. El acceso completo requiere registro.
-      </p>
-    </div>
-  </section>
-
-  <div class="divider"></div>
-
-  <!-- ══ SERVICIOS ═════════════════════════════════════════════ -->
-  <section class="section" id="servicios">
-    <div class="section-label">Lo que ofrecemos</div>
-    <div class="section-title">Servicios disponibles</div>
-    <div class="section-sub">Todos los trámites y consultas que puede realizar desde esta plataforma.</div>
-
-    <div class="services-grid">
-      @for (s of servicios; track $index) {
-        <div class="service-card" (click)="abrirModal(s.key)">
-          <div class="service-icon">
-            <i class="bi" [class]="s.icono"></i>
-          </div>
-          <div class="tipo-tag">
-            <i class="bi" [class]="s.tipoIcono"></i> {{ s.tipo }}
-          </div>
-          <h3>{{ s.titulo }}</h3>
-          <p>{{ s.descripcion }}</p>
-          <span class="service-tag" [class]="s.tagClase">
-            <i class="bi" [class]="s.tagIcono"></i> {{ s.tag }}
-          </span>
-        </div>
-      }
-    </div>
-  </section>
-
-  <div class="divider"></div>
-
-  <!-- ══ CÓMO FUNCIONA ═════════════════════════════════════════ -->
-  <section class="section" id="como-funciona">
-    <div class="section-label">Guía de uso</div>
-    <div class="section-title">¿Cómo funciona?</div>
-    <div class="section-sub">Siga estos pasos para acceder a todos los servicios del sistema.</div>
-
-    <div class="pasos-grid">
-      @for (p of pasos; track $index) {
-        <div class="paso-card">
-          <div class="paso-num">PASO {{ p.num }}</div>
-          <h4>{{ p.titulo }}</h4>
-          <p>{{ p.desc }}</p>
-        </div>
-      }
-    </div>
-  </section>
-  <!-- ponemos el boton de registrarse para hacerlo más facil -->
-  <div class="text-center mt-4">
-    <a [routerLink]="['/cementerios']" class="btn btn-success mb-3">
-      <i class="bi bi-person-plus"></i> Seleccionar cementerio y registrarme
-    </a>
-    <h6 class="text-muted mb-3">Empieza a usar todos los servicios. </h6>
+        }
+      </div>
+    </section>
   </div>
 
-  <div class="divider"></div>
-
-
-
-  <!-- ══ FAQ ═══════════════════════════════════════════════════ -->
-  <section class="section">
-    <div class="section-label">Preguntas frecuentes</div>
-    <div class="section-title">Dudas comunes</div>
-
-    <div class="faq-list">
-      @for (f of faqs; track $index; let i = $index) {
-        <div class="faq-item" (click)="toggleFaq(i)">
-          <div class="faq-q">
-            <span>{{ f.pregunta }}</span>
-            <i class="bi" [class]="faqAbierto() === i ? 'bi-dash' : 'bi-plus'"></i>
-          </div>
-          <div class="faq-a" [class.open]="faqAbierto() === i">
-            {{ f.respuesta }}
-          </div>
-        </div>
-      }
-    </div>
-  </section>
-
-  <!-- ══ FOOTER ════════════════════════════════════════════════ -->
-  <footer class="footer-info">
-    <p>© {{ anioActual }} · Sistema de Gestión de Cementerios</p>
+  <footer class="border-t border-stone-200 py-8 text-center text-xs text-stone-400">
+    © {{ anioActual }} · Sistema de Gestión de Cementerios
   </footer>
-
 </div>
 
-<!-- ══ MODAL REUTILIZABLE ═══════════════════════════════════════ -->
-<div class="modal-overlay" [class.show]="modalVisible()" (click)="cerrarModal()">
-  <div class="modal-box" (click)="$event.stopPropagation()">
-
-    <div class="modal-icono">
-      <i class="bi" [class]="modalConfig().icono"></i>
+<!-- Modal informativo de cada servicio -->
+@if (modalVisible()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/45 p-4 backdrop-blur-[2px]" (click)="cerrarModal()">
+    <div class="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-2xl" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <span class="stat-icon mx-auto"><i class="bi {{ modalConfig().icono }}"></i></span>
+      <h3 class="mt-4 text-lg font-semibold text-stone-900">{{ modalConfig().titulo }}</h3>
+      <p class="mt-2 text-sm text-stone-500">{{ modalConfig().descripcion }}</p>
+      <div class="mt-6 flex flex-col gap-2">
+        @if (!modalConfig().esLibre) {
+          <button type="button" class="btn btn-primary" (click)="irALogin()"><i class="bi bi-box-arrow-in-right"></i> Iniciar sesión</button>
+          <a class="btn btn-secondary" [routerLink]="cementerioActivo() ? '/registro' : '/cementerios'"><i class="bi bi-person-plus"></i> Registrarse</a>
+        }
+        <button type="button" class="btn btn-ghost" (click)="cerrarModal()">Cerrar</button>
+      </div>
     </div>
-
-    <h3>{{ modalConfig().titulo }}</h3>
-    <p>{{ modalConfig().descripcion }}</p>
-
-    <div class="modal-btns">
-      @if (!modalConfig().esLibre) {
-        <button class="btn-modal-prim" (click)="irALogin()">
-          <i class="bi bi-box-arrow-in-right"></i> Iniciar sesión
-        </button>
-      }
-      @if (!modalConfig().esLibre) {
-        <button class="btn-modal-sec"
-          [routerLink]="cementerioActivo() ? '/registro' : '/cementerios'">
-          <i class="bi bi-person-plus"></i> Registrarse
-        </button>
-      }
-      <button class="btn-modal-cancel" (click)="cerrarModal()">
-        Cerrar
-      </button>
-    </div>
-
   </div>
-</div>
+}

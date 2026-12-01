@@ -7,7 +7,6 @@ import {
 } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import Swal from 'sweetalert2';
-import { NgbAlertModule } from '@ng-bootstrap/ng-bootstrap';
 import { CommonModule } from '@angular/common';
 import { CementerioService } from '../../services/cementerio.service';
 import { Cementerio } from '../../../publico/models/cementerio.model';
@@ -16,7 +15,7 @@ import { AuthService } from '../../services/auth.service';
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'app-login',
-    imports: [CommonModule, ReactiveFormsModule, NgbAlertModule, RouterModule],
+    imports: [CommonModule, ReactiveFormsModule, RouterModule],
     templateUrl: './login.component.html',
     styleUrls: ['./login.component.css']
 })

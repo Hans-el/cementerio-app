@@ -112,35 +112,31 @@ export class ReportesComponent {
   badgeAccion(accion: string): string {
     switch (accion) {
       case 'CREAR':
-        return 'bg-success bg-opacity-10 text-success';
+        return 'badge-success';
       case 'EDITAR':
-        return 'bg-warning bg-opacity-10 text-warning';
+        return 'badge-warning';
       case 'ELIMINAR':
-        return 'bg-danger bg-opacity-10 text-danger';
+        return 'badge-danger';
       case 'CAMBIAR_ESTADO':
-        return 'bg-warning bg-opacity-10 text-warning';
+        return 'badge-warning';
       case 'TRASLADO':
-        return 'bg-danger bg-opacity-10 text-danger';
+        return 'badge-danger';
       default:
-        return 'bg-secondary bg-opacity-10 text-secondary';
+        return 'badge-neutral';
     }
   }
 
   badgeEntidad(entidad: string): string {
-    switch (entidad) {
-      case 'FALLECIDO':
-        return 'bg-secondary bg-opacity-10 text-secondary';
-      case 'BLOQUE':
-        return 'bg-secondary bg-opacity-10 text-secondary';
-      case 'ESPACIO':
-        return 'bg-secondary bg-opacity-10 text-secondary';
-      case 'SOLICITUD_INHUMACION':
-        return 'bg-secondary bg-opacity-10 text-secondary';
-      case 'SOLICITUD_EXHUMACION':
-        return 'bg-secondary bg-opacity-10 text-secondary';
-      default:
-        return 'bg-secondary bg-opacity-10 text-secondary';
-    }
+    if (entidad.startsWith('SOLICITUD')) return 'badge-info';
+    if (entidad === 'FALLECIDO') return 'badge-brand';
+    return 'badge-neutral';
+  }
+
+  // Detalle desplegable de un registro de la bitácora
+  // (antes usaba data-bs-toggle de Bootstrap, cuyo JS nunca se cargó y no abría nada)
+  detalleAbierto = signal<number | null>(null);
+  toggleDetalle(id: number): void {
+    this.detalleAbierto.update((actual) => (actual === id ? null : id));
   }
 
   generateReport(): void {

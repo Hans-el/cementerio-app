@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
-import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { ModalActivo } from '../../../../core/modal/modal.service';
 import Swal from 'sweetalert2';
 import { SectoresService } from '../../../espacios/services/sectores.service';
 import { ManzanasService } from '../../../espacios/services/manzanas.service';
@@ -21,7 +21,7 @@ import { Espacio } from '../../../espacios/models/espacio.model';
     styleUrls: ['./anadir-difunto.component.css']
 })
 export class AnadirDifuntoComponent implements OnInit {
-  activeModal = inject(NgbActiveModal);
+  activeModal = inject(ModalActivo);
   private sectoresService = inject(SectoresService);
   private manzanasService = inject(ManzanasService);
   private bloquesService = inject(BloquesService);

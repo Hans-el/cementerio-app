@@ -26,10 +26,10 @@ export class AppComponent implements OnInit {
 
   title = 'cementerio-app';
   isSidebarCollapsed = false;
-  loading = false;
+  // Barra de progreso fina mientras se navega entre páginas
+  navegando = signal(false);
   mostrarBannerInstalar = signal(false);
   mostrarBannerUpdate = signal(false);
-  cargando = false;
 
   private deferredPrompt: any = null;
 
@@ -43,7 +43,7 @@ export class AppComponent implements OnInit {
     // Loader entre navegaciones — igual que antes
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationStart) {
-        this.loading = true;
+        this.navegando.set(true);
       }
       if (
         event instanceof NavigationEnd ||
@@ -51,8 +51,8 @@ export class AppComponent implements OnInit {
         event instanceof NavigationError
       ) {
         setTimeout(() => {
-          this.loading = false;
-        }, 700);
+          this.navegando.set(false);
+        }, 200);
       }
     });
 

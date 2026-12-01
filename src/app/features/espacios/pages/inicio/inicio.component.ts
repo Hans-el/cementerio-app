@@ -3,12 +3,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, Subscription, debounceTime } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import {
-  NgbDropdownModule,
-  NgbPaginationModule,
-} from '@ng-bootstrap/ng-bootstrap';
 import Swal from 'sweetalert2';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ModalService } from '../../../../core/modal/modal.service';
 import { OcupacionesService } from '../../services/ocupaciones.service';
 import { SectoresService } from '../../services/sectores.service';
 import { ManzanasService } from '../../services/manzanas.service';
@@ -25,7 +21,7 @@ import { Bloque } from '../../models/bloque.model';
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'app-inicio',
-    imports: [CommonModule, FormsModule, NgbDropdownModule, NgbPaginationModule],
+    imports: [CommonModule, FormsModule],
     templateUrl: './inicio.component.html',
     styleUrls: ['./inicio.component.css']
 })
@@ -34,7 +30,7 @@ export class InicioComponent implements OnInit {
   private sectoresService = inject(SectoresService);
   private manzanasService = inject(ManzanasService);
   private bloquesService = inject(BloquesService);
-  private modalService = inject(NgbModal);
+  private modalService = inject(ModalService);
   private espacioService = inject(EspacioService);
   private cementerioService = inject(CementerioService);
 
@@ -464,7 +460,7 @@ export class InicioComponent implements OnInit {
     Swal.fire({
       title: '¿Eliminar espacio?',
       html: `¿Deseas eliminar el espacio <b>${ocupacion.numero}</b> del bloque <b>${ocupacion.codigo_bloque}</b>?<br>
-           <small class="text-muted">Esta acción no se puede deshacer.</small>`,
+           <small style="color:#78716c">Esta acción no se puede deshacer.</small>`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Sí, eliminar',

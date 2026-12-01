@@ -3,7 +3,7 @@
 ## Project Shape
 - Single Angular 21 app at the repo root (standalone components, no NgModules).
 - App entrypoint is `src/main.ts`; it bootstraps `AppComponent` with `appConfig`.
-- `src/app/app.config.ts` provides `provideZoneChangeDetection({ eventCoalescing: true })`, the router, `provideHttpClient(withInterceptors([authInterceptor]))`, `NgbModalConfig` (`animation: true`, `backdrop: 'static'`) and the service worker.
+- `src/app/app.config.ts` provides `provideZoneChangeDetection({ eventCoalescing: true })`, the router, `provideHttpClient(withInterceptors([authInterceptor]))` and the service worker.
 - `src/app/app.routes.ts` is the route map (all pages are lazy loaded).
 - `LayoutComponent` lives at `src/app/shared/components/layout/layout.component.ts` and wraps the routes that show the sidebar.
 - `authGuard` sends unauthenticated users to `/login`; `adminGuard` sends non-admins to `/mapa`; `superadminGuard` protects `/superadmin`.
@@ -28,7 +28,11 @@
 ## Build / Test Notes
 - Production builds output to `dist/cementerio-app`.
 - `angular.json` uses `src/assets` and `public/` as build assets.
-- Global styles: Bootstrap and Bootstrap Icons are loaded once from `angular.json` (do not `@import` them again in `styles.css`). The Inter font is loaded from `index.html`.
+- **Styles: Tailwind CSS v4** (no Bootstrap). Configured CSS-first in `src/styles.css` (`@theme`, `@layer components`) + `.postcssrc.json`. Bootstrap Icons (`bi bi-*`) stay as the icon font. The Inter font is loaded from `index.html`.
+- Brand color is `--color-cementerio`; `CementerioService.aplicarTema()` changes it at runtime, so use `bg-cementerio`, `text-cementerio`, `bg-cementerio/10`, `bg-cementerio-oscuro`... instead of hard-coded greens.
+- Reuse the design-system classes from `styles.css` before writing new utilities: `page`, `page-header`, `page-title`, `card`, `card-header`, `card-body`, `stat-card`, `btn` + `btn-primary|secondary|outline|ghost|danger|success` (`btn-sm`, `btn-icon`), `label`, `input`, `select`, `textarea`, `input-icon`, `badge-*`, `codigo`, `table-app`, `tabs`/`tab`/`tab-activo`, `alert-*`, `skeleton`, `empty-state`, `modal-header|body|footer`, `btn-close`.
+- Component `.css` files are intentionally empty; style with Tailwind classes in the template (the map keeps its own CSS).
+- **Modals:** `ModalService` / `ModalActivo` in `src/app/core/modal/modal.service.ts` (built on `@angular/cdk/dialog`). Same API as the old NgbModal: `open(Comp, { size })`, `componentInstance`, `result` (close resolves, dismiss rejects).
 - Polyfills: `zone.js` and `@angular/localize/init`.
 - Production build replaces `src/environments/environment.development.ts` with `src/environments/environment.ts`.
 - Node: Angular 21 supports Node 20.19+; Angular 22 requires Node 22.22+/24.15+.

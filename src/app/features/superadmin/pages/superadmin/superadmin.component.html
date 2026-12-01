@@ -1,511 +1,307 @@
-<div class="sa-wrapper">
-
-  <!-- ══ HEADER ════════════════════════════════════════════ -->
-  <div class="sa-header">
+<div class="page">
+  <header class="page-header">
     <div>
-      <h4 class="sa-titulo">
-        <i class="bi bi-shield-fill-check me-2 text-success"></i>
-        Panel Global de Administración
-      </h4>
-      <p class="sa-subtitulo">Gestiona cementerios y administradores del sistema.</p>
+      <h1 class="page-title"><i class="bi bi-shield-check"></i> Panel global de administración</h1>
+      <p class="page-subtitle">Gestiona cementerios y administradores del sistema.</p>
     </div>
-  </div>
+  </header>
 
-  <!-- ══ TABS ══════════════════════════════════════════════ -->
-  <!-- ══ TABS — agregar dashboard como primer tab ═══════════ -->
-  <div class="sa-tabs">
-    <button class="sa-tab" [class.activo]="tabActivo() === 'dashboard'" (click)="cambiarTab('dashboard')">
-      <i class="bi bi-speedometer2"></i> Panel global
+  <div class="tabs mb-6 flex-wrap">
+    <button type="button" class="tab" [class.tab-activo]="tabActivo() === 'dashboard'" (click)="cambiarTab('dashboard')"><i class="bi bi-speedometer2"></i> Panel global</button>
+    <button type="button" class="tab" [class.tab-activo]="tabActivo() === 'cementerios'" (click)="cambiarTab('cementerios'); cargarCementerios()">
+      <i class="bi bi-building"></i> Cementerios <span class="badge badge-neutral">{{ cementerios().length }}</span>
     </button>
-    <button class="sa-tab" [class.activo]="tabActivo() === 'cementerios'"
-      (click)="cambiarTab('cementerios'); cargarCementerios()">
-      <i class="bi bi-building"></i> Cementerios
-      <span class="sa-tab-badge">{{ cementerios().length }}</span>
-    </button>
-    <button class="sa-tab" [class.activo]="tabActivo() === 'admins'" (click)="cambiarTab('admins'); cargarAdmins()">
-      <i class="bi bi-person-gear"></i> Administradores
-      <span class="sa-tab-badge">{{ admins().length }}</span>
+    <button type="button" class="tab" [class.tab-activo]="tabActivo() === 'admins'" (click)="cambiarTab('admins'); cargarAdmins()">
+      <i class="bi bi-person-gear"></i> Administradores <span class="badge badge-neutral">{{ admins().length }}</span>
     </button>
   </div>
 
-  <!-- ══ TAB: DASHBOARD GLOBAL ══════════════════════════════ -->
+  <!-- ═══ Panel global ═══ -->
   @if (tabActivo() === 'dashboard') {
-    <div>
-      @if (cargandoDashboard()) {
-        <div class="sa-loading">
-          <div class="spinner-border spinner-border-sm text-success"></div>
-          Cargando panel global...
-        </div>
-      }
-      @if (!cargandoDashboard() && dashboardGlobal()) {
-        <!-- Tarjetas de resumen -->
-        <div class="dg-grid-resumen mb-4">
-          <div class="dg-card">
-            <div class="dg-card-icon" style="background:#e9f4e9;">
-              <i class="bi bi-building text-success"></i>
-            </div>
-            <div class="dg-card-val">{{ dashboardGlobal()!.resumen.total_cementerios }}</div>
-            <div class="dg-card-label">Cementerios activos</div>
+    @if (cargandoDashboard()) {
+      <div class="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
+        @for (n of [1, 2, 3, 4, 5, 6]; track n) {
+          <div class="skeleton h-28 rounded-2xl"></div>
+        }
+      </div>
+    }
+    @if (!cargandoDashboard() && dashboardGlobal(); as dg) {
+      <div class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
+        @for (k of [
+          { v: dg.resumen.total_cementerios, l: 'Cementerios activos', i: 'bi-building', c: 'bg-emerald-50 text-emerald-600' },
+          { v: dg.resumen.total_espacios, l: 'Espacios totales', i: 'bi-grid-3x3-gap', c: 'bg-sky-50 text-sky-600' },
+          { v: dg.resumen.total_ocupados, l: 'Espacios ocupados', i: 'bi-person-check', c: 'bg-amber-50 text-amber-600' },
+          { v: dg.resumen.total_fallecidos, l: 'Fallecidos', i: 'bi-person-lines-fill', c: 'bg-rose-50 text-rose-600' },
+          { v: dg.resumen.total_usuarios, l: 'Usuarios', i: 'bi-people', c: 'bg-violet-50 text-violet-600' },
+          { v: dg.resumen.total_admins, l: 'Administradores', i: 'bi-person-badge', c: 'bg-cyan-50 text-cyan-600' }
+        ]; track k.l) {
+          <div class="card p-5">
+            <span class="flex size-10 items-center justify-center rounded-xl {{ k.c }}"><i class="bi {{ k.i }}"></i></span>
+            <p class="stat-value mt-3">{{ k.v | number }}</p>
+            <p class="text-xs text-stone-500">{{ k.l }}</p>
           </div>
-          <div class="dg-card">
-            <div class="dg-card-icon" style="background:#eff6ff;">
-              <i class="bi bi-grid-3x3-gap text-primary"></i>
+        }
+      </div>
+
+      <div class="grid gap-4 lg:grid-cols-2">
+        <section class="card">
+          <div class="card-header"><h2 class="card-title"><i class="bi bi-file-earmark-text text-stone-400"></i> Solicitudes por tipo</h2></div>
+          <div class="card-body">
+            <div class="mb-4 grid grid-cols-3 gap-2">
+              <div class="rounded-xl bg-amber-50 p-3 text-center"><p class="text-xl font-semibold text-amber-700 tabular-nums">{{ dg.solicitudes.totales.PENDIENTE || 0 }}</p><p class="text-xs text-amber-700/80">Pendientes</p></div>
+              <div class="rounded-xl bg-emerald-50 p-3 text-center"><p class="text-xl font-semibold text-emerald-700 tabular-nums">{{ dg.solicitudes.totales.APROBADA || 0 }}</p><p class="text-xs text-emerald-700/80">Aprobadas</p></div>
+              <div class="rounded-xl bg-red-50 p-3 text-center"><p class="text-xl font-semibold text-red-700 tabular-nums">{{ dg.solicitudes.totales.RECHAZADA || 0 }}</p><p class="text-xs text-red-700/80">Rechazadas</p></div>
             </div>
-            <div class="dg-card-val">{{ dashboardGlobal()!.resumen.total_espacios }}</div>
-            <div class="dg-card-label">Espacios totales</div>
-          </div>
-          <div class="dg-card">
-            <div class="dg-card-icon" style="background:#fffbeb;">
-              <i class="bi bi-person-fill-check text-warning"></i>
-            </div>
-            <div class="dg-card-val">{{ dashboardGlobal()!.resumen.total_ocupados }}</div>
-            <div class="dg-card-label">Espacios ocupados</div>
-          </div>
-          <div class="dg-card">
-            <div class="dg-card-icon" style="background:#fef2f2;">
-              <i class="bi bi-person-lines-fill text-danger"></i>
-            </div>
-            <div class="dg-card-val">{{ dashboardGlobal()!.resumen.total_fallecidos }}</div>
-            <div class="dg-card-label">Fallecidos registrados</div>
-          </div>
-          <div class="dg-card">
-            <div class="dg-card-icon" style="background:#f3e8ff;">
-              <i class="bi bi-people text-purple"></i>
-            </div>
-            <div class="dg-card-val">{{ dashboardGlobal()!.resumen.total_usuarios }}</div>
-            <div class="dg-card-label">Usuarios registrados</div>
-          </div>
-          <div class="dg-card">
-            <div class="dg-card-icon" style="background:#e0f2fe;">
-              <i class="bi bi-person-badge text-info"></i>
-            </div>
-            <div class="dg-card-val">{{ dashboardGlobal()!.resumen.total_admins }}</div>
-            <div class="dg-card-label">Administradores</div>
-          </div>
-        </div>
-        <div class="row g-3">
-          <!-- Solicitudes por tipo -->
-          <div class="col-lg-6">
-            <div class="dg-panel">
-              <h6 class="dg-panel-titulo">
-                <i class="bi bi-file-earmark-text me-2"></i>Solicitudes por tipo
-              </h6>
-              <!-- Totales generales -->
-              <div class="dg-totales mb-3">
-                <div class="dg-total-item">
-                  <span class="badge bg-warning bg-opacity-10 text-warning">
-                    {{ dashboardGlobal()!.solicitudes.totales.PENDIENTE || 0 }}
+            <ul class="divide-y divide-stone-100">
+              @for (t of dg.solicitudes.porTipo; track $index) {
+                <li class="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                  <span class="text-sm font-medium text-stone-800">{{ t.tipo }}</span>
+                  <span class="flex gap-1.5">
+                    @if (t.PENDIENTE) { <span class="badge badge-warning">{{ t.PENDIENTE }} pend.</span> }
+                    @if (t.APROBADA) { <span class="badge badge-success">{{ t.APROBADA }} aprob.</span> }
+                    @if (t.RECHAZADA) { <span class="badge badge-danger">{{ t.RECHAZADA }} rech.</span> }
                   </span>
-                  <span class="small text-muted">Pendientes</span>
+                </li>
+              } @empty {
+                <li class="py-4 text-center text-sm text-stone-500">Sin solicitudes registradas aún.</li>
+              }
+            </ul>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header"><h2 class="card-title"><i class="bi bi-bar-chart text-stone-400"></i> Ocupación por cementerio</h2></div>
+          <ul class="card-body space-y-4">
+            @for (c of dg.rankingOcupacion; track $index) {
+              <li>
+                <div class="mb-1.5 flex justify-between text-sm">
+                  <span class="font-medium text-stone-800">{{ c.nombre }}</span>
+                  <span class="font-semibold text-stone-600 tabular-nums">{{ c.porcentaje }}%</span>
                 </div>
-                <div class="dg-total-item">
-                  <span class="badge bg-success bg-opacity-10 text-success">
-                    {{ dashboardGlobal()!.solicitudes.totales.APROBADA || 0 }}
-                  </span>
-                  <span class="small text-muted">Aprobadas</span>
+                <div class="h-2 overflow-hidden rounded-full bg-stone-100">
+                  <div class="h-full rounded-full" [style.width.%]="c.porcentaje" [style.background]="c.color_primario"></div>
                 </div>
-                <div class="dg-total-item">
-                  <span class="badge bg-danger bg-opacity-10 text-danger">
-                    {{ dashboardGlobal()!.solicitudes.totales.RECHAZADA || 0 }}
-                  </span>
-                  <span class="small text-muted">Rechazadas</span>
-                </div>
+                <p class="mt-1 text-xs text-stone-400">{{ c.total_ocupados }} / {{ c.total_espacios }} espacios</p>
+              </li>
+            } @empty {
+              <li class="py-4 text-center text-sm text-stone-500">Sin cementerios con datos aún.</li>
+            }
+          </ul>
+        </section>
+
+        <section class="card lg:col-span-2">
+          <div class="card-header"><h2 class="card-title"><i class="bi bi-exclamation-circle text-stone-400"></i> Solicitudes pendientes por cementerio</h2></div>
+          <div class="card-body grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            @for (c of dg.rankingPendientes; track $index) {
+              <div class="rounded-xl bg-stone-50 p-4 text-center">
+                <p class="text-2xl font-semibold tabular-nums" [class.text-amber-600]="c.total_pendientes > 0" [class.text-stone-300]="c.total_pendientes === 0">{{ c.total_pendientes }}</p>
+                <p class="mt-1 text-xs text-stone-500">{{ c.nombre }}</p>
               </div>
-              <!-- Desglose por tipo -->
-              @for (t of dashboardGlobal()!.solicitudes.porTipo; track $index) {
-                <div class="dg-tipo-row">
-                  <div class="dg-tipo-nombre">{{ t.tipo }}</div>
-                  <div class="dg-tipo-barras">
-                    @if (t.PENDIENTE) {
-                      <span class="dg-mini-badge pendiente">
-                        {{ t.PENDIENTE }} pend.
-                      </span>
-                    }
-                    @if (t.APROBADA) {
-                      <span class="dg-mini-badge aprobada">
-                        {{ t.APROBADA }} aprob.
-                      </span>
-                    }
-                    @if (t.RECHAZADA) {
-                      <span class="dg-mini-badge rechazada">
-                        {{ t.RECHAZADA }} rech.
-                      </span>
-                    }
-                  </div>
-                </div>
-              }
-              @if (!dashboardGlobal()!.solicitudes.porTipo.length) {
-                <div
-                  class="text-muted small text-center py-3">
-                  Sin solicitudes registradas aún.
-                </div>
-              }
-            </div>
+            }
           </div>
-          <!-- Ranking de ocupación -->
-          <div class="col-lg-6">
-            <div class="dg-panel">
-              <h6 class="dg-panel-titulo">
-                <i class="bi bi-bar-chart me-2"></i>Ocupación por cementerio
-              </h6>
-              @for (c of dashboardGlobal()!.rankingOcupacion; track $index) {
-                <div class="dg-ranking-item">
-                  <div class="dg-ranking-header">
-                    <span class="dg-ranking-nombre">{{ c.nombre }}</span>
-                    <span class="dg-ranking-pct">{{ c.porcentaje }}%</span>
-                  </div>
-                  <div class="dg-ranking-barra">
-                    <div class="dg-ranking-fill" [style.width.%]="c.porcentaje"
-                      [style.background]="c.color_primario">
-                    </div>
-                  </div>
-                  <div class="dg-ranking-detalle">
-                    {{ c.total_ocupados }} / {{ c.total_espacios }} espacios
-                  </div>
-                </div>
-              }
-              @if (!dashboardGlobal()!.rankingOcupacion.length) {
-                <div class="text-muted small text-center py-3">
-                  Sin cementerios con datos aún.
-                </div>
-              }
-            </div>
-          </div>
-          <!-- Ranking de pendientes -->
-          <div class="col-12">
-            <div class="dg-panel">
-              <h6 class="dg-panel-titulo">
-                <i class="bi bi-exclamation-circle me-2"></i>Solicitudes pendientes por cementerio
-              </h6>
-              <div class="dg-pendientes-grid">
-                @for (c of dashboardGlobal()!.rankingPendientes; track $index) {
-                  <div class="dg-pendiente-card">
-                    <div class="dg-pendiente-num" [class.text-warning]="c.total_pendientes > 0"
-                      [class.text-muted]="c.total_pendientes === 0">
-                      {{ c.total_pendientes }}
-                    </div>
-                    <div class="dg-pendiente-nombre">{{ c.nombre }}</div>
-                  </div>
-                }
-              </div>
-            </div>
-          </div>
-        </div>
-      }
-    </div>
+        </section>
+      </div>
+    }
   }
 
-  <!-- ══ TAB: CEMENTERIOS ══════════════════════════════════ -->
+  <!-- ═══ Cementerios ═══ -->
   @if (tabActivo() === 'cementerios') {
-    <div>
-      <div class="sa-toolbar">
-        <div class="sa-search">
-          <i class="bi bi-search"></i>
-          <input type="text" [(ngModel)]="filtroCementerio" placeholder="Buscar cementerio..." />
-        </div>
-        <button class="btn-nuevo" (click)="abrirModalCementerio()">
-          <i class="bi bi-plus-lg"></i> Nuevo cementerio
-        </button>
+    <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="input-icon w-full sm:max-w-xs">
+        <i class="bi bi-search"></i>
+        <input type="text" class="input" [(ngModel)]="filtroCementerio" placeholder="Buscar cementerio…" />
       </div>
-      @if (cargando()) {
-        <div class="sa-loading">
-          <div class="spinner-border spinner-border-sm text-success"></div>
-          Cargando...
-        </div>
-      }
-      @if (!cargando()) {
-        <div class="sa-grid">
-          @for (c of cementeriosFiltrados; track c.id_cementerio) {
-            <div class="sa-card">
-              <!-- Indicador de color -->
-              <div class="sa-card-color" [style.background]="c.color_primario"></div>
-              <div class="sa-card-body">
-                <div class="sa-card-top">
-                  <div>
-                    <h6 class="sa-card-nombre">{{ c.nombre }}</h6>
-                    <span class="sa-card-slug">{{ c.slug }}</span>
-                  </div>
-                  <span class="sa-estado" [class.activo]="c.activo" [class.inactivo]="!c.activo">
-                    {{ c.activo ? 'Activo' : 'Inactivo' }}
-                  </span>
+      <button type="button" class="btn btn-primary" (click)="abrirModalCementerio()"><i class="bi bi-plus-lg"></i> Nuevo cementerio</button>
+    </div>
+
+    @if (cargando()) {
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        @for (n of [1, 2, 3]; track n) {
+          <div class="skeleton h-56 rounded-2xl"></div>
+        }
+      </div>
+    } @else {
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        @for (c of cementeriosFiltrados; track c.id_cementerio) {
+          <article class="card overflow-hidden">
+            <div class="h-1.5" [style.background]="c.color_primario"></div>
+            <div class="p-5">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <h2 class="truncate font-semibold text-stone-900">{{ c.nombre }}</h2>
+                  <p class="font-mono text-xs text-stone-400">{{ c.slug }}</p>
                 </div>
-                <div class="sa-card-stats">
-                  <div class="sa-stat">
-                    <span class="sa-stat-val">{{ c.total_admins }}</span>
-                    <span class="sa-stat-label">Admins</span>
-                  </div>
-                  <div class="sa-stat">
-                    <span class="sa-stat-val">{{ c.total_usuarios }}</span>
-                    <span class="sa-stat-label">Usuarios</span>
-                  </div>
-                  <div class="sa-stat">
-                    <span class="sa-stat-val">{{ c.total_sectores }}</span>
-                    <span class="sa-stat-label">Sectores</span>
-                  </div>
+                <span class="badge" [class.badge-success]="c.activo" [class.badge-danger]="!c.activo">{{ c.activo ? 'Activo' : 'Inactivo' }}</span>
+              </div>
+              <dl class="mt-4 grid grid-cols-3 gap-2 text-center">
+                <div class="rounded-xl bg-stone-50 py-2"><dd class="font-semibold text-stone-800 tabular-nums">{{ c.total_admins }}</dd><dt class="text-[11px] text-stone-400">Admins</dt></div>
+                <div class="rounded-xl bg-stone-50 py-2"><dd class="font-semibold text-stone-800 tabular-nums">{{ c.total_usuarios }}</dd><dt class="text-[11px] text-stone-400">Usuarios</dt></div>
+                <div class="rounded-xl bg-stone-50 py-2"><dd class="font-semibold text-stone-800 tabular-nums">{{ c.total_sectores }}</dd><dt class="text-[11px] text-stone-400">Sectores</dt></div>
+              </dl>
+              @if (c.direccion || c.telefono) {
+                <div class="mt-4 space-y-1 text-xs text-stone-500">
+                  @if (c.direccion) { <p class="truncate"><i class="bi bi-geo-alt"></i> {{ c.direccion }}</p> }
+                  @if (c.telefono) { <p><i class="bi bi-telephone"></i> {{ c.telefono }}</p> }
                 </div>
-                @if (c.direccion || c.telefono) {
-                  <div class="sa-card-info">
-                    @if (c.direccion) {
-                      <span class="sa-info-item">
-                        <i class="bi bi-geo-alt"></i> {{ c.direccion }}
-                      </span>
-                    }
-                    @if (c.telefono) {
-                      <span class="sa-info-item">
-                        <i class="bi bi-telephone"></i> {{ c.telefono }}
-                      </span>
-                    }
-                  </div>
-                }
-                <div class="sa-card-acciones">
-                  <button class="btn-accion editar" (click)="abrirModalCementerio(c)" title="Editar">
-                    <i class="bi bi-pencil"></i> Editar
-                  </button>
-                  <button class="btn-accion" [class.desactivar]="c.activo" [class.activar]="!c.activo"
-                    (click)="toggleActivo(c)" [title]="c.activo ? 'Desactivar' : 'Activar'">
-                    <i class="bi" [class]="c.activo ? 'bi-toggle-on' : 'bi-toggle-off'"></i>
-                    {{ c.activo ? 'Desactivar' : 'Activar' }}
-                  </button>
-                </div>
+              }
+              <div class="mt-5 grid grid-cols-2 gap-2">
+                <button type="button" class="btn btn-secondary btn-sm" (click)="abrirModalCementerio(c)"><i class="bi bi-pencil"></i> Editar</button>
+                <button type="button" class="btn btn-sm" [class.btn-danger]="c.activo" [class.btn-outline]="!c.activo" (click)="toggleActivo(c)">
+                  <i class="bi" [class.bi-toggle-on]="c.activo" [class.bi-toggle-off]="!c.activo"></i>{{ c.activo ? 'Desactivar' : 'Activar' }}
+                </button>
               </div>
             </div>
-          }
-          @if (!cementeriosFiltrados.length) {
-            <div class="sa-empty">
-              <i class="bi bi-building fs-1"></i>
-              <p>No hay cementerios registrados.</p>
-            </div>
-          }
-        </div>
-      }
-    </div>
+          </article>
+        } @empty {
+          <div class="card empty-state sm:col-span-2 xl:col-span-3"><i class="bi bi-building"></i>No hay cementerios registrados.</div>
+        }
+      </div>
+    }
   }
 
-  <!-- ══ TAB: ADMINISTRADORES ══════════════════════════════ -->
+  <!-- ═══ Administradores ═══ -->
   @if (tabActivo() === 'admins') {
-    <div>
-      <div class="sa-toolbar">
-        <div class="sa-search">
-          <i class="bi bi-search"></i>
-          <input type="text" [(ngModel)]="filtroAdmin" placeholder="Buscar administrador..." />
-        </div>
-        <button class="btn-nuevo" (click)="abrirModalAdmin()">
-          <i class="bi bi-plus-lg"></i> Nuevo administrador
-        </button>
+    <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="input-icon w-full sm:max-w-xs">
+        <i class="bi bi-search"></i>
+        <input type="text" class="input" [(ngModel)]="filtroAdmin" placeholder="Buscar administrador…" />
       </div>
-      <div class="sa-table-wrap">
-        <table class="sa-table">
+      <button type="button" class="btn btn-primary" (click)="abrirModalAdmin()"><i class="bi bi-plus-lg"></i> Nuevo administrador</button>
+    </div>
+    <section class="card overflow-hidden">
+      <div class="table-wrap">
+        <table class="table-app">
           <thead>
-            <tr>
-              <th>Nombre</th>
-              <th>Cédula</th>
-              <th>Correo</th>
-              <th>Cementerio</th>
-              <th>Acciones</th>
-            </tr>
+            <tr><th>Nombre</th><th>Cédula</th><th>Correo</th><th>Cementerio</th><th class="text-right">Acciones</th></tr>
           </thead>
           <tbody>
             @for (a of adminsFiltrados; track a.id) {
               <tr>
                 <td>
-                  <div class="admin-avatar-row">
-                    <div class="admin-avatar">{{ a.nombre[0] }}</div>
+                  <div class="flex items-center gap-3">
+                    <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-cementerio/10 text-sm font-semibold text-cementerio">{{ a.nombre[0] }}</span>
                     <div>
-                      <div class="fw-medium small">{{ a.nombre }}</div>
-                      <div class="text-muted" style="font-size:11px">{{ a.telefono || '—' }}</div>
+                      <p class="font-medium text-stone-900">{{ a.nombre }}</p>
+                      <p class="text-xs text-stone-400">{{ a.telefono || '—' }}</p>
                     </div>
                   </div>
                 </td>
-                <td class="small">{{ a.cedula }}</td>
-                <td class="small">{{ a.correo }}</td>
+                <td class="tabular-nums">{{ a.cedula }}</td>
+                <td>{{ a.correo }}</td>
+                <td><span class="badge" [class.badge-success]="a.cementerio_activo" [class.badge-danger]="!a.cementerio_activo">{{ a.nombre_cementerio }}</span></td>
                 <td>
-                  <span class="cementerio-badge"
-                    [style.background]="a.cementerio_activo ? '#e9f4e9' : '#fef2f2'"
-                    [style.color]="a.cementerio_activo ? '#2d5a27' : '#dc2626'">
-                    {{ a.nombre_cementerio }}
-                  </span>
-                </td>
-                <td>
-                  <div class="sa-acciones-row">
-                    <button class="btn-icon editar" (click)="abrirModalAdmin(a)" title="Editar">
-                      <i class="bi bi-pencil"></i>
-                    </button>
-                    <button class="btn-icon reset" (click)="resetContrasena(a)"
-                      title="Restablecer contraseña">
-                      <i class="bi bi-key"></i>
-                    </button>
-                    <button class="btn-icon eliminar" (click)="eliminarAdmin(a)" title="Eliminar">
-                      <i class="bi bi-trash"></i>
-                    </button>
+                  <div class="flex justify-end gap-1">
+                    <button type="button" class="btn btn-ghost btn-icon btn-sm" (click)="abrirModalAdmin(a)" title="Editar" aria-label="Editar"><i class="bi bi-pencil"></i></button>
+                    <button type="button" class="btn btn-ghost btn-icon btn-sm hover:bg-amber-50 hover:text-amber-600" (click)="resetContrasena(a)" title="Restablecer contraseña" aria-label="Restablecer contraseña"><i class="bi bi-key"></i></button>
+                    <button type="button" class="btn btn-ghost btn-icon btn-sm hover:bg-red-50 hover:text-red-600" (click)="eliminarAdmin(a)" title="Eliminar" aria-label="Eliminar"><i class="bi bi-trash"></i></button>
                   </div>
                 </td>
               </tr>
-            }
-            @if (!adminsFiltrados.length) {
-              <tr>
-                <td colspan="5" class="sa-empty-row">
-                  <i class="bi bi-person-x me-2"></i> No hay administradores registrados.
-                </td>
-              </tr>
+            } @empty {
+              <tr><td colspan="5"><div class="empty-state"><i class="bi bi-person-x"></i>No hay administradores registrados.</div></td></tr>
             }
           </tbody>
         </table>
       </div>
-    </div>
+    </section>
   }
-
 </div>
 
-<!-- ══ MODAL CEMENTERIO ══════════════════════════════════════ -->
-<div class="modal-overlay" [class.show]="modalCementerio()" (click)="cerrarModales()">
-  <div class="modal-box" (click)="$event.stopPropagation()">
-
-    <div class="modal-header">
-      <h5>{{ editandoCementerio() ? 'Editar cementerio' : 'Nuevo cementerio' }}</h5>
-      <button class="modal-close" (click)="cerrarModales()">
-        <i class="bi bi-x-lg"></i>
-      </button>
-    </div>
-
-    <form [formGroup]="cementerioForm" (ngSubmit)="guardarCementerio()">
-      <div class="modal-body">
-        <div class="modal-grid">
-
-          <div class="campo-wrap full">
-            <label class="campo-label">Nombre <span class="req">*</span></label>
-            <input type="text" formControlName="nombre" class="campo-input"
-              [class.error]="campo('nombre')?.invalid && campo('nombre')?.touched"
-              placeholder="Nombre del cementerio" />
+<!-- ═══ Modal cementerio ═══ -->
+@if (modalCementerio()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/45 p-4 backdrop-blur-[2px]" (click)="cerrarModales()">
+    <form class="flex max-h-[calc(100dvh-2rem)] w-full max-w-xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl" role="dialog" aria-modal="true" (click)="$event.stopPropagation()" [formGroup]="cementerioForm" (ngSubmit)="guardarCementerio()">
+      <div class="modal-header">
+        <h2 class="modal-title">{{ editandoCementerio() ? 'Editar cementerio' : 'Nuevo cementerio' }}</h2>
+        <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarModales()"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <div class="modal-body grid gap-4 sm:grid-cols-2">
+        <div class="sm:col-span-2">
+          <label class="label" for="mc-nombre">Nombre *</label>
+          <input id="mc-nombre" type="text" formControlName="nombre" class="input" placeholder="Nombre del cementerio" />
+        </div>
+        <div>
+          <label class="label" for="mc-slug">Slug *</label>
+          <input id="mc-slug" type="text" formControlName="slug" class="input" placeholder="ej: colon, portoviejo" />
+          <p class="mt-1 text-xs text-stone-400">Solo letras minúsculas, números y guiones.</p>
+        </div>
+        <div>
+          <label class="label" for="mc-color">Color primario</label>
+          <div class="flex items-center gap-3 rounded-xl border border-stone-200 px-2 py-1.5">
+            <input id="mc-color" type="color" formControlName="color_primario" class="size-8 cursor-pointer rounded-lg border-0 bg-transparent" />
+            <span class="font-mono text-sm text-stone-600">{{ cementerioForm.get('color_primario')?.value }}</span>
           </div>
-
-          <div class="campo-wrap">
-            <label class="campo-label">Slug <span class="req">*</span></label>
-            <input type="text" formControlName="slug" class="campo-input"
-              [class.error]="campo('slug')?.invalid && campo('slug')?.touched"
-              placeholder="ej: colon, portoviejo" />
-            <span class="campo-hint">Solo letras minúsculas, números y guiones.</span>
-          </div>
-
-          <div class="campo-wrap">
-            <label class="campo-label">Color primario</label>
-            <div class="color-wrap">
-              <input type="color" formControlName="color_primario" class="campo-color" />
-              <span class="color-val">{{ cementerioForm.get('color_primario')?.value }}</span>
-            </div>
-          </div>
-
-          <div class="campo-wrap full">
-            <label class="campo-label">Descripción</label>
-            <input type="text" formControlName="descripcion" class="campo-input"
-              placeholder="Descripción breve" />
-          </div>
-
-          <div class="campo-wrap full">
-            <label class="campo-label">Dirección</label>
-            <input type="text" formControlName="direccion" class="campo-input"
-              placeholder="Dirección del cementerio" />
-          </div>
-
-          <div class="campo-wrap">
-            <label class="campo-label">Teléfono</label>
-            <input type="tel" formControlName="telefono" class="campo-input" placeholder="0999999999" />
-          </div>
-
-          <div class="campo-wrap">
-            <label class="campo-label">Correo</label>
-            <input type="email" formControlName="correo" class="campo-input"
-              placeholder="correo@cementerio.com" />
-          </div>
-
+        </div>
+        <div class="sm:col-span-2">
+          <label class="label" for="mc-desc">Descripción</label>
+          <input id="mc-desc" type="text" formControlName="descripcion" class="input" placeholder="Descripción breve" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="label" for="mc-dir">Dirección</label>
+          <input id="mc-dir" type="text" formControlName="direccion" class="input" placeholder="Dirección del cementerio" />
+        </div>
+        <div>
+          <label class="label" for="mc-tel">Teléfono</label>
+          <input id="mc-tel" type="tel" formControlName="telefono" class="input" placeholder="0999999999" />
+        </div>
+        <div>
+          <label class="label" for="mc-correo">Correo</label>
+          <input id="mc-correo" type="email" formControlName="correo" class="input" placeholder="correo@cementerio.com" />
         </div>
       </div>
-
       <div class="modal-footer">
-        <button type="button" class="btn-cancelar" (click)="cerrarModales()">Cancelar</button>
-        <button type="submit" class="btn-guardar">
-          <i class="bi bi-check-lg me-1"></i>
-          {{ editandoCementerio() ? 'Guardar cambios' : 'Crear cementerio' }}
-        </button>
+        <button type="button" class="btn btn-secondary" (click)="cerrarModales()">Cancelar</button>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i>{{ editandoCementerio() ? 'Guardar cambios' : 'Crear cementerio' }}</button>
       </div>
     </form>
-
   </div>
-</div>
+}
 
-<!-- ══ MODAL ADMIN ════════════════════════════════════════════ -->
-<div class="modal-overlay" [class.show]="modalAdmin()" (click)="cerrarModales()">
-  <div class="modal-box" (click)="$event.stopPropagation()">
-
-    <div class="modal-header">
-      <h5>{{ editandoAdmin() ? 'Editar administrador' : 'Nuevo administrador' }}</h5>
-      <button class="modal-close" (click)="cerrarModales()">
-        <i class="bi bi-x-lg"></i>
-      </button>
-    </div>
-
-    <form [formGroup]="adminForm" (ngSubmit)="guardarAdmin()">
-      <div class="modal-body">
-        <div class="modal-grid">
-
-          <div class="campo-wrap full">
-            <label class="campo-label">Nombre completo <span class="req">*</span></label>
-            <input type="text" formControlName="nombre" class="campo-input"
-              [class.error]="campoAdmin('nombre')?.invalid && campoAdmin('nombre')?.touched"
-              placeholder="Nombre del administrador" />
+<!-- ═══ Modal administrador ═══ -->
+@if (modalAdmin()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/45 p-4 backdrop-blur-[2px]" (click)="cerrarModales()">
+    <form class="flex max-h-[calc(100dvh-2rem)] w-full max-w-xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl" role="dialog" aria-modal="true" (click)="$event.stopPropagation()" [formGroup]="adminForm" (ngSubmit)="guardarAdmin()">
+      <div class="modal-header">
+        <h2 class="modal-title">{{ editandoAdmin() ? 'Editar administrador' : 'Nuevo administrador' }}</h2>
+        <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarModales()"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <div class="modal-body grid gap-4 sm:grid-cols-2">
+        <div class="sm:col-span-2">
+          <label class="label" for="ma-nombre">Nombre completo *</label>
+          <input id="ma-nombre" type="text" formControlName="nombre" class="input" placeholder="Nombre del administrador" />
+        </div>
+        <div>
+          <label class="label" for="ma-cedula">Cédula *</label>
+          <input id="ma-cedula" type="text" formControlName="cedula" class="input" placeholder="0000000000" maxlength="10" />
+        </div>
+        <div>
+          <label class="label" for="ma-tel">Teléfono</label>
+          <input id="ma-tel" type="tel" formControlName="telefono" class="input" placeholder="0999999999" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="label" for="ma-correo">Correo *</label>
+          <input id="ma-correo" type="email" formControlName="correo" class="input" placeholder="correo@ejemplo.com" />
+        </div>
+        @if (!editandoAdmin()) {
+          <div class="sm:col-span-2">
+            <label class="label" for="ma-pass">Contraseña *</label>
+            <input id="ma-pass" type="password" formControlName="contrasena" class="input" placeholder="Mínimo 6 caracteres" autocomplete="new-password" />
           </div>
-
-          <div class="campo-wrap">
-            <label class="campo-label">Cédula <span class="req">*</span></label>
-            <input type="text" formControlName="cedula" class="campo-input"
-              [class.error]="campoAdmin('cedula')?.invalid && campoAdmin('cedula')?.touched"
-              placeholder="0000000000" maxlength="10" />
-          </div>
-
-          <div class="campo-wrap">
-            <label class="campo-label">Teléfono</label>
-            <input type="tel" formControlName="telefono" class="campo-input" placeholder="0999999999" />
-          </div>
-
-          <div class="campo-wrap full">
-            <label class="campo-label">Correo <span class="req">*</span></label>
-            <input type="email" formControlName="correo" class="campo-input"
-              [class.error]="campoAdmin('correo')?.invalid && campoAdmin('correo')?.touched"
-              placeholder="correo@ejemplo.com" />
-          </div>
-
-          @if (!editandoAdmin()) {
-            <div class="campo-wrap full">
-              <label class="campo-label">Contraseña <span class="req">*</span></label>
-              <input type="password" formControlName="contrasena" class="campo-input"
-                [class.error]="campoAdmin('contrasena')?.invalid && campoAdmin('contrasena')?.touched"
-                placeholder="Mínimo 6 caracteres" />
-            </div>
-          }
-
-          <div class="campo-wrap full">
-            <label class="campo-label">Cementerio <span class="req">*</span></label>
-            <select formControlName="id_cementerio" class="campo-input"
-              [class.error]="campoAdmin('id_cementerio')?.invalid && campoAdmin('id_cementerio')?.touched">
-              <option [ngValue]="null">Selecciona un cementerio</option>
-              @for (c of cementerios(); track c.id_cementerio) {
-                <option [ngValue]="c.id_cementerio">
-                  {{ c.nombre }}
-                </option>
-              }
-            </select>
-          </div>
-
+        }
+        <div class="sm:col-span-2">
+          <label class="label" for="ma-cem">Cementerio *</label>
+          <select id="ma-cem" formControlName="id_cementerio" class="select">
+            <option [ngValue]="null">Selecciona un cementerio</option>
+            @for (c of cementerios(); track c.id_cementerio) {
+              <option [ngValue]="c.id_cementerio">{{ c.nombre }}</option>
+            }
+          </select>
         </div>
       </div>
-
       <div class="modal-footer">
-        <button type="button" class="btn-cancelar" (click)="cerrarModales()">Cancelar</button>
-        <button type="submit" class="btn-guardar">
-          <i class="bi bi-check-lg me-1"></i>
-          {{ editandoAdmin() ? 'Guardar cambios' : 'Crear administrador' }}
-        </button>
+        <button type="button" class="btn btn-secondary" (click)="cerrarModales()">Cancelar</button>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i>{{ editandoAdmin() ? 'Guardar cambios' : 'Crear administrador' }}</button>
       </div>
     </form>
-
   </div>
-</div>
+}

@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@ang
 
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ModalService } from '../../../../core/modal/modal.service';
 import { SectoresService } from '../../services/sectores.service';
 import { ManzanasService } from '../../services/manzanas.service';
 import { BloquesService } from '../../services/bloques.service';
@@ -24,7 +24,7 @@ const CORREO_INSTITUCION = 'coloncementerio@gmail.com';
 })
 export class AdquisicionComponent implements OnInit {
   private router = inject(Router);
-  private modalService = inject(NgbModal);
+  private modalService = inject(ModalService);
   private sectoresService = inject(SectoresService);
   private manzanasService = inject(ManzanasService);
   private bloquesService = inject(BloquesService);

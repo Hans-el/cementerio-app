@@ -1,11 +1,11 @@
 import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
-import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { ModalActivo } from '../../../core/modal/modal.service';
 import { FormsModule } from '@angular/forms';
 
 import { DisponibilidadModalComponent } from '../disponibilidad-modal/disponibilidad-modal.component';
 import { ImageModalComponent } from '../../components/image-modal/image-modal.component';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ModalService } from '../../../core/modal/modal.service';
 import { FallecidoService } from '../../../features/fallecidos/services/fallecido.service';
 import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators'; // para el autocompletado
 import { Subject } from 'rxjs';
@@ -21,8 +21,8 @@ import { BloquesService } from '../../../features/espacios/services/bloques.serv
     styleUrls: ['./localizar-modal.component.css']
 })
 export class LocalizarModalComponent implements OnInit {
-  activeModal = inject(NgbActiveModal);
-  private modalService = inject(NgbModal);
+  activeModal = inject(ModalActivo);
+  private modalService = inject(ModalService);
   private fallecidoService = inject(FallecidoService);
   private bloquesService = inject(BloquesService);
   private router = inject(Router);

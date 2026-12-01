@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { OnInit } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
-import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { ModalActivo } from '../../../../core/modal/modal.service';
 import Swal from 'sweetalert2';
 import { SectoresService } from '../../services/sectores.service';
 import { ManzanasService } from '../../services/manzanas.service';
@@ -19,7 +19,7 @@ import { Manzana } from '../../models/manzana.model';
     styleUrl: './anadir-boveda.component.css'
 })
 export class AnadirBovedaComponent implements OnInit {
-  activeModal = inject(NgbActiveModal);
+  activeModal = inject(ModalActivo);
   private http = inject(HttpClient);
   private sectoresService = inject(SectoresService);
   private manzanasService = inject(ManzanasService);

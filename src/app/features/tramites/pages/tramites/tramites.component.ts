@@ -160,21 +160,21 @@ export class TramitesComponent implements OnInit {
   badgeClass(estado: string): string {
     switch (estado) {
       case 'APROBADA':
-        return 'bg-success bg-opacity-10 text-success';
+        return 'badge-success';
       case 'RECHAZADA':
-        return 'bg-danger bg-opacity-10 text-danger';
+        return 'badge-danger';
       default:
-        return 'bg-warning bg-opacity-10 text-warning';
+        return 'badge-warning';
     }
   }
   badgeIcon(estado: string): string {
     switch (estado) {
       case 'APROBADA':
-        return 'bi-check-circle-fill text-success';
+        return 'bi-check-circle-fill';
       case 'RECHAZADA':
-        return 'bi-x-circle-fill text-danger';
+        return 'bi-x-circle-fill';
       default:
-        return 'bi-clock-fill text-warning';
+        return 'bi-clock-fill';
     }
   }
   iconoPorTipo(nombre: string): string {
@@ -188,12 +188,12 @@ export class TramitesComponent implements OnInit {
     if (n.includes('mejora')) return 'bi-tools';
     return 'bi-file-earmark-text';
   }
+  // Clases de Tailwind para el icono de cada tipo de trámite
   colorPorTipo(nombre: string): string {
     const n = nombre.toLowerCase();
-    if (n.includes('inhumación') || n.includes('inhumacion')) return 'success';
-    if (n.includes('exhumación') || n.includes('exhumacion')) return 'warning';
-    if (n.includes('construcción') || n.includes('construccion'))
-      return 'primary';
-    return 'info';
+    if (n.includes('inhumación') || n.includes('inhumacion')) return 'bg-emerald-50 text-emerald-600';
+    if (n.includes('exhumación') || n.includes('exhumacion')) return 'bg-amber-50 text-amber-600';
+    if (n.includes('construcción') || n.includes('construccion')) return 'bg-sky-50 text-sky-600';
+    return 'bg-violet-50 text-violet-600';
   }
 }

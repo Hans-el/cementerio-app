@@ -1,6 +1,6 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 
-import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ModalService, ModalActivo } from '../../../../core/modal/modal.service';
 import { EditarEspacioFallecidoComponent } from '../editar-espacio-fallecido/editar-espacio-fallecido.component';
 import { TrasladoFallecidoComponent } from '../traslado-fallecido/traslado-fallecido.component';
 
@@ -12,8 +12,8 @@ import { TrasladoFallecidoComponent } from '../traslado-fallecido/traslado-falle
     styleUrl: './seleccionar-accion-exhumacion.component.css'
 })
 export class SeleccionarAccionExhumacionComponent {
-  activeModal = inject(NgbActiveModal);
-  private modalService = inject(NgbModal);
+  activeModal = inject(ModalActivo);
+  private modalService = inject(ModalService);
 
 
   elegirEditarEspacio(): void {

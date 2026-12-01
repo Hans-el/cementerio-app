@@ -1,6 +1,6 @@
 import Swal from 'sweetalert2';
 import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
-import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ModalService, ModalActivo } from '../../../core/modal/modal.service';
 import { Input } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
@@ -22,8 +22,8 @@ import { Bloque } from '../../../features/espacios/models/bloque.model';
     styleUrls: ['./disponibilidad-modal.component.css']
 })
 export class DisponibilidadModalComponent {
-  activeModal = inject(NgbActiveModal);
-  private modalService = inject(NgbModal);
+  activeModal = inject(ModalActivo);
+  private modalService = inject(ModalService);
   private sectoresService = inject(SectoresService);
   private manzanasService = inject(ManzanasService);
   private bloquesService = inject(BloquesService);

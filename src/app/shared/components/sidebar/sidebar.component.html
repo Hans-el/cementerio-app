@@ -1,252 +1,153 @@
-<!-- Botón hamburguesa para móviles -->
+<!-- Botón para abrir el menú en móviles -->
 <button
-  class="btn btn-toggle-sidebar d-md-none position-fixed top-0 start-0 m-3 z-index-1050"
+  type="button"
+  class="btn-toggle-sidebar btn btn-icon fixed top-3 left-3 z-40 bg-white text-stone-700 shadow-md ring-1 ring-stone-200 md:hidden"
   (click)="toggleSidebar()"
-  >
-  <i class="bi bi-layout-sidebar fs-4"></i>
+  aria-label="Abrir menú"
+>
+  <i class="bi bi-list text-xl"></i>
 </button>
 
-<!-- Sidebar -->
-<div
-  class="sidebar bg-custom-dark text-white"
-  [class.sidebar-collapsed]="isCollapsed() && isMobile()"
-  style="
-    width: 280px;
-    height: 100vh;
-    position: fixed;
-    left: 0;
-    top: 0;
-    z-index: 1000;
-    transition: transform 0.3s ease;
-  "
-  >
-  <div class="sidebar-header p-3">
-    <div class="d-flex align-items-center">
-      <div class="logo me-2">
-        <img
-          src="assets/favicon.png"
-          alt="Logo"
-          class="img-fluid"
-          style="max-height: 50px"
-          />
-      </div>
-      <div class="logo-text mt-2 mx-2">
-        <h5 class="mb-2 fw-bold">
-          {{ cementerioActivo()?.nombre || "Cementerio" }}
-        </h5>
-        <!-- mostrarmos unas palabras para admins y otras para usuarios -->
-        @if (userRole === 'admin') {
-          <p class="text-white small mb-2">
-            Administración
-          </p>
-        }
-        @if (userRole === 'superadmin') {
-          <p class="text-white small mb-2">
-            Gestión Administrativa
-          </p>
-        }
-        @if (userRole === 'usuario') {
-          <p class="text-white small mb-2">
-            Consultas y Servicios
-          </p>
-        }
-      </div>
+<!-- Fondo oscuro detrás del menú en móviles -->
+@if (isMobile() && !isCollapsed()) {
+  <div class="fixed inset-0 z-40 bg-stone-950/40 backdrop-blur-[1px] md:hidden"></div>
+}
+
+<aside
+  class="fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-cementerio-oscuro text-white transition-transform duration-300 ease-out"
+  [class.-translate-x-full]="isCollapsed() && isMobile()"
+>
+  <!-- Encabezado -->
+  <div class="flex items-center gap-3 px-5 pt-6 pb-5">
+    <div class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15">
+      <img src="assets/favicon.png" alt="Logo" class="size-7 object-contain" />
+    </div>
+    <div class="min-w-0">
+      <p class="truncate text-[15px] leading-tight font-semibold">
+        {{ cementerioActivo()?.nombre || 'Cementerio' }}
+      </p>
+      <p class="mt-0.5 text-xs text-white/60">{{ etiquetaRol }}</p>
     </div>
   </div>
 
-  <br />
-
-  <div class="sidebar-content">
-    <div class="sidebar-nav px-2">
-      <p class="nav-title px-3 text-uppercase text-white small">Navegación</p>
-      <ul class="nav-list list-unstyled mb-0">
-        <li class="nav-item">
-          <a
-            routerLink="/mapa"
-            routerLinkActive="active"
-            class="nav-link d-flex align-items-center px-3 py-2"
-            (click)="cerrarEnMovil()"
-            >
-            <i class="bi bi-map-fill nav-icon"></i>
-            <span class="nav-text ms-3 fw-semibold">Mapa</span>
-          </a>
-        </li>
-        <li class="nav-item">
-          <a
-            (click)="openLocalizarModal()"
-            class="nav-link d-flex align-items-center px-3 py-2"
-            >
-            <i class="bi bi-pin-map-fill nav-icon"></i>
-            <span class="nav-text ms-3 fw-semibold">Localizar</span>
-          </a>
-        </li>
-        <li class="nav-item">
-          <a
-            routerLink="/adquisicion"
-            routerLinkActive="active"
-            class="nav-link d-flex align-items-center px-3 py-2"
-            (click)="cerrarEnMovil()"
-            >
-            <i class="bi bi-cart-dash-fill nav-icon"></i>
-            <span class="nav-text ms-3 fw-semibold">Adquisición</span>
-          </a>
-        </li>
-        <li class="nav-item">
-          <a
-            routerLink="/tramites"
-            routerLinkActive="active"
-            class="nav-link d-flex align-items-center px-3 py-2"
-            (click)="cerrarEnMovil()"
-            >
-            <i class="bi bi-file-earmark-text nav-icon"></i>
-            <span class="nav-text ms-3 fw-semibold">Trámites</span>
-          </a>
-        </li>
-        <li class="nav-item">
-          <a
-            routerLink="/contacto"
-            routerLinkActive="active"
-            class="nav-link d-flex align-items-center px-3 py-2"
-            (click)="cerrarEnMovil()"
-            >
-            <i class="bi bi-telephone-fill nav-icon"></i>
-            <span class="nav-text ms-3 fw-semibold">Contacto</span>
-          </a>
-        </li>
+  <nav class="flex-1 space-y-6 overflow-y-auto px-3 pb-4">
+    <div>
+      <p class="px-3 pb-2 text-[11px] font-semibold tracking-wider text-white/40 uppercase">Navegación</p>
+      <ul class="space-y-0.5">
+        @for (item of navPrincipal; track item.texto) {
+          <li>
+            @if (item.ruta) {
+              <a
+                [routerLink]="item.ruta"
+                routerLinkActive="!bg-white/12 !text-white [&>i]:!text-white"
+                class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-white/70 transition hover:bg-white/8 hover:text-white"
+                (click)="cerrarEnMovil()"
+              >
+                <i class="bi {{ item.icono }} text-base text-white/50 transition group-hover:text-white"></i>
+                {{ item.texto }}
+              </a>
+            } @else {
+              <button
+                type="button"
+                class="group flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-white/70 transition hover:bg-white/8 hover:text-white"
+                (click)="ejecutar(item)"
+              >
+                <i class="bi {{ item.icono }} text-base text-white/50 transition group-hover:text-white"></i>
+                {{ item.texto }}
+              </button>
+            }
+          </li>
+        }
       </ul>
     </div>
 
-    <br />
-
-    <!-- Menú de superadmin -->
     @if (userRole === 'superadmin') {
-      <div class="sidebar-nav px-2">
-        <p class="nav-title px-3 text-uppercase text-white small">
-          Administración
-        </p>
-        <ul class="nav-list list-unstyled mb-0">
-          <li class="nav-item">
-            <a
-              routerLink="/superadmin"
-              routerLinkActive="active"
-              class="nav-link d-flex align-items-center px-3 py-2"
-              (click)="cerrarEnMovil()"
+      <div>
+        <p class="px-3 pb-2 text-[11px] font-semibold tracking-wider text-white/40 uppercase">Administración</p>
+        <a
+          routerLink="/superadmin"
+          routerLinkActive="!bg-white/12 !text-white"
+          class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-white/70 transition hover:bg-white/8 hover:text-white"
+          (click)="cerrarEnMovil()"
+        >
+          <i class="bi bi-shield-check text-base"></i>
+          Cementerios
+        </a>
+      </div>
+    }
+
+    @if (userRole === 'admin' || userRole === 'superadmin') {
+      <div>
+        <p class="px-3 pb-2 text-[11px] font-semibold tracking-wider text-white/40 uppercase">Gestión</p>
+        <ul class="space-y-0.5">
+          @for (item of navGestion; track item.texto) {
+            <li>
+              <a
+                [routerLink]="item.ruta"
+                routerLinkActive="!bg-white/12 !text-white [&>i]:!text-white"
+                class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-white/70 transition hover:bg-white/8 hover:text-white"
+                (click)="cerrarEnMovil()"
               >
-              <i class="bi bi-shield-fill-check nav-icon"></i>
-              <span class="nav-text ms-3 fw-semibold">CEMENTERIOS</span>
-            </a>
-          </li>
+                <i class="bi {{ item.icono }} text-base text-white/50 transition group-hover:text-white"></i>
+                {{ item.texto }}
+                @if (item.contador && solicitudesPendientes() > 0) {
+                  <span class="ml-auto rounded-full bg-red-500 px-2 py-0.5 text-[11px] font-semibold text-white tabular-nums">
+                    {{ solicitudesPendientes() > 99 ? '99+' : solicitudesPendientes() }}
+                  </span>
+                }
+              </a>
+            </li>
+          }
         </ul>
       </div>
     }
-    <br />
-    <!-- Menú de administrador -->
-    @if (userRole === 'admin' || userRole === 'superadmin') {
-      <div
-        class="sidebar-nav px-2"
-        >
-        <p class="nav-title px-3 text-uppercase text-white small">Gestión</p>
-        <ul class="nav-list list-unstyled mb-0">
-          <li class="nav-item">
-            <a
-              routerLink="/dashboard"
-              routerLinkActive="active"
-              class="nav-link d-flex align-items-center px-3 py-2"
-              (click)="cerrarEnMovil()"
-              >
-              <i class="bi bi-speedometer2 nav-icon"></i>
-              <span class="nav-text ms-3 fw-semibold">DASHBOARD</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              routerLink="/bloques"
-              routerLinkActive="active"
-              class="nav-link d-flex align-items-center px-3 py-2"
-              (click)="cerrarEnMovil()"
-              >
-              <i class="bi bi-building-add nav-icon"></i>
-              <span class="nav-text ms-3 fw-semibold">BLOQUES</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              routerLink="/fallecidos"
-              routerLinkActive="active"
-              class="nav-link d-flex align-items-center px-3 py-2"
-              (click)="cerrarEnMovil()"
-              >
-              <i class="bi bi-person-heart nav-icon"></i>
-              <span class="nav-text ms-3 fw-semibold">FALLECIDOS</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              routerLink="/admin/solicitudes"
-              routerLinkActive="active"
-              class="nav-link d-flex align-items-center px-3 py-2"
-              (click)="cerrarEnMovil()"
-              >
-              <i class="bi bi-folder2-open nav-icon"></i>
-              <span class="nav-text ms-3 fw-semibold">SOLICITUDES</span>
-              <!-- para las solicitudes pendientes -->
-              @if (solicitudesPendientes() > 0) {
-                <span
-                  class="ms-auto badge rounded-pill bg-danger"
-                  style="font-size: 10px; min-width: 18px"
-                  >
-                  {{ solicitudesPendientes() > 99 ? "99+" : solicitudesPendientes() }}
-                </span>
-              }
-            </a>
-          </li>
-          <li class="nav-item">
-            <a
-              routerLink="/reportes"
-              routerLinkActive="active"
-              class="nav-link d-flex align-items-center px-3 py-2"
-              (click)="cerrarEnMovil()"
-              >
-              <i class="bi bi-file-earmark-spreadsheet-fill nav-icon"></i>
-              <span class="nav-text ms-3 fw-semibold">REPORTES</span>
-            </a>
-          </li>
-        </ul>
-      </div>
+  </nav>
+
+  <!-- Pie: perfil -->
+  <div class="menu-perfil relative border-t border-white/10 p-3">
+    @if (userRole === 'Invitado') {
+      <a
+        routerLink="/login"
+        class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-white/80 transition hover:bg-white/8 hover:text-white"
+      >
+        <i class="bi bi-box-arrow-in-right text-base"></i>
+        Iniciar sesión
+      </a>
+    } @else {
+      @if (menuPerfilAbierto()) {
+        <div class="absolute right-3 bottom-full left-3 mb-2 overflow-hidden rounded-xl bg-white py-1 text-sm text-stone-700 shadow-xl ring-1 ring-black/5">
+          <a
+            routerLink="/perfil"
+            class="flex items-center gap-2.5 px-4 py-2.5 transition hover:bg-stone-50"
+            (click)="menuPerfilAbierto.set(false); cerrarEnMovil()"
+          >
+            <i class="bi bi-person-gear text-stone-400"></i> Editar perfil
+          </a>
+          <div class="my-1 border-t border-stone-100"></div>
+          <button
+            type="button"
+            class="flex w-full cursor-pointer items-center gap-2.5 px-4 py-2.5 text-red-600 transition hover:bg-red-50"
+            (click)="logout()"
+          >
+            <i class="bi bi-box-arrow-right"></i> Cerrar sesión
+          </button>
+        </div>
+      }
+      <button
+        type="button"
+        class="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-white/8"
+        [attr.aria-expanded]="menuPerfilAbierto()"
+        (click)="menuPerfilAbierto.set(!menuPerfilAbierto())"
+      >
+        <span class="flex size-9 items-center justify-center rounded-full bg-white/15 text-base">
+          <i class="bi bi-person"></i>
+        </span>
+        <span class="min-w-0 flex-1">
+          <span class="block text-sm font-medium">Mi perfil</span>
+          <span class="block truncate text-xs text-white/55 capitalize">{{ userRole }}</span>
+        </span>
+        <i class="bi bi-chevron-up text-xs text-white/50 transition" [class.rotate-180]="!menuPerfilAbierto()"></i>
+      </button>
     }
   </div>
-  <br />
-
-  <!-- Footer del sidebar -->
-  <div class="sidebar-footer" ngbDropdown>
-    <div
-      class="sidebar d-flex align-items-center p-3 mx-2"
-      ngbDropdownToggle
-      id="userDropdown"
-      >
-      <div class="user-avatar me-2">
-        <i class="bi bi-person"></i>
-      </div>
-      <div class="user-info">
-        <p class="user-name mb-0">Mi perfil</p>
-        <!-- Aqui obtendremos el rol actual de usuario para mostrarlo en el sidebar-->
-        <p class="user-role mb-0">Bienvenido, {{ userRole }}</p>
-      </div>
-    </div>
-    <!-- Inicio del menú desplegable en la parte derecha-->
-
-    <div class="sidebar" aria-labelledby="userDropdown" ngbDropdownMenu>
-      <a class="dropdown-item bi-pencil-fill m-2 fw-semibold" href="/perfil">
-        Editar Perfil</a
-        >
-        <div class="dropdown-divider"></div>
-        <a
-          class="dropdown-item bi-arrow-bar-right m-2 fw-semibold"
-          (click)="logout()"
-          >
-          Cerrar Sesión</a
-          >
-        </div>
-        <!-- Fin del menu desplegable -->
-      </div>
-    </div>
+</aside>

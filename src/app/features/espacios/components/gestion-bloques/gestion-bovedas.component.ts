@@ -1,5 +1,5 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ModalService, ModalActivo } from '../../../../core/modal/modal.service';
 import { FormsModule } from '@angular/forms';
 
 import { EditarEspaciosComponent } from '../editar-espacios/editar-espacios.component';
@@ -14,8 +14,8 @@ import { AnadirBovedaComponent } from '../anadir-bloque/anadir-boveda.component'
     styleUrl: './gestion-bovedas.component.css'
 })
 export class GestionBovedasComponent {
-  activeModal = inject(NgbActiveModal);
-  private modalService = inject(NgbModal);
+  activeModal = inject(ModalActivo);
+  private modalService = inject(ModalService);
 
   cedula: string = '';
   mensajeError: string | null = null; // Mensaje de error si no se encuentra nada

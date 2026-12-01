@@ -1,12 +1,11 @@
-<div class="modal-header me-2">
-  <h5 class="modal-title bi bi-image fw-bold me-2 mx-3"> Imagen del Bloque: </h5>
-  <button type="button" class="btn-close" aria-label="Close" (click)="activeModal.close()"></button>
+<div class="modal-header">
+  <h2 class="modal-title"><i class="bi bi-image text-cementerio"></i> Imagen del bloque</h2>
+  <button type="button" class="btn-close" aria-label="Cerrar" (click)="activeModal.close()"><i class="bi bi-x-lg"></i></button>
 </div>
-<div class="modal-body text-center">
+<div class="modal-body flex justify-center bg-stone-50">
   @if (selectedImageUrl) {
-    <img [src]="selectedImageUrl" class="img-fluid" alt="Imagen del bloque" />
-  }
-  @if (!selectedImageUrl) {
-    <p>No hay imagen disponible.</p>
+    <img [src]="selectedImageUrl" class="max-h-[70dvh] w-auto rounded-xl object-contain" alt="Imagen del bloque" />
+  } @else {
+    <div class="empty-state"><i class="bi bi-image"></i>No hay imagen disponible.</div>
   }
 </div>

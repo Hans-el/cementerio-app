@@ -2,7 +2,7 @@ import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/cor
 
 import { FormsModule } from '@angular/forms';
 import { OnInit } from '@angular/core';
-import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { ModalActivo } from '../../../../core/modal/modal.service';
 import { SectoresService } from '../../services/sectores.service';
 import { ManzanasService } from '../../services/manzanas.service';
 import Swal from 'sweetalert2';
@@ -16,7 +16,7 @@ import { Sector } from '../../models/sector.model';
     styleUrl: './anadir-manzana.component.css'
 })
 export class AnadirManzanaComponent implements OnInit {
-  activeModal = inject(NgbActiveModal);
+  activeModal = inject(ModalActivo);
   private sectoresService = inject(SectoresService);
   private manzanasService = inject(ManzanasService);
 

@@ -8,7 +8,6 @@ import {
 } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { NgbAlertModule } from '@ng-bootstrap/ng-bootstrap';
 import Swal from 'sweetalert2';
 //usaremos date-fns en vez de moment.js porque es más ligero y moderno
 import { parseISO, differenceInYears } from 'date-fns';
@@ -21,7 +20,6 @@ import { AuthService } from '../../services/auth.service';
         ReactiveFormsModule,
         FormsModule,
         CommonModule,
-        NgbAlertModule,
         RouterModule,
     ],
     templateUrl: './registro.component.html',

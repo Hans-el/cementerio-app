@@ -1,259 +1,109 @@
-<!-- Modal Header - Diseño mejorado -->
-<div class="modal-header border-0 px-4 pt-4">
-  <div class="d-flex align-items-center">
-    <div class="bg-primary bg-opacity-10 p-2 rounded-3 me-3">
-      <i class="bi bi-pencil-square fs-4 text-primary"></i>
-    </div>
+<div class="modal-header">
+  <div class="flex items-center gap-3">
+    <span class="stat-icon size-10 text-base"><i class="bi bi-arrow-left-right"></i></span>
     <div>
-      <h5 class="modal-title fw-semibold text-dark mb-1">
-        Editar Espacio de Fallecido
-      </h5>
-      <p class="text-muted small mb-0">
-        Cambie la ubicación asignada al fallecido
-      </p>
+      <h2 class="modal-title">Editar espacio de fallecido</h2>
+      <p class="text-sm text-stone-500">Cambie la ubicación asignada al fallecido.</p>
     </div>
   </div>
-  <button type="button" class="btn-close" aria-label="Cerrar" (click)="activeModal.dismiss()"></button>
+  <button type="button" class="btn-close" aria-label="Cerrar" (click)="activeModal.dismiss()"><i class="bi bi-x-lg"></i></button>
 </div>
 
-<div class="modal-body px-4 py-3">
-  <!-- =======================
-  BARRA DE BÚSQUEDA MEJORADA
-  ======================== -->
-  <div class="mb-4">
-    <label class="form-label text-muted small fw-semibold mb-1">
-      <i class="bi me-1 text-primary"></i>Buscar fallecido
-    </label>
-    <div class="input-group">
-      <span class="input-group-text bg-light border-end-0">
-        <i class="bi bi-person-fill text-muted"></i>
-      </span>
-      <input type="text" class="form-control form-control-lg bg-light border-start-0 ps-0 fs-6"
-        [(ngModel)]="nombreFallecido" (input)="buscarFallecido()" placeholder="Ingrese el nombre del fallecido"
-        [class.border-primary]="sugerenciasFallecidos().length > 0" />
-      @if (nombreFallecido) {
-        <span class="input-group-text bg-light border-0">
-          <i class="bi bi-pencil-fill text-primary"></i>
-        </span>
-      }
+<div class="modal-body space-y-6">
+  <!-- Buscador -->
+  <div class="relative">
+    <label class="label" for="ef-buscar">Buscar fallecido</label>
+    <div class="input-icon">
+      <i class="bi bi-person"></i>
+      <input id="ef-buscar" type="text" class="input" [(ngModel)]="nombreFallecido" (input)="buscarFallecido()" placeholder="Ingrese el nombre del fallecido" autocomplete="off" />
     </div>
-
-    <!-- Sugerencias mejoradas -->
     @if (sugerenciasFallecidos().length > 0 && nombreFallecido.length > 0) {
-      <div
-        class="list-group position-absolute w-100 shadow-lg rounded-3 overflow-hidden"
-        style="z-index: 1000; max-height: 250px; overflow-y: auto">
+      <ul class="absolute inset-x-0 z-10 mt-2 max-h-64 divide-y divide-stone-100 overflow-y-auto rounded-xl bg-white shadow-xl ring-1 ring-stone-200">
         @for (fallecido of sugerenciasFallecidos(); track fallecido.id_fallecido) {
-          <button type="button"
-            class="list-group-item list-group-item-action border-0" (click)="seleccionarFallecido(fallecido)">
-            <div class="d-flex justify-content-between align-items-center">
-              <div class="d-flex align-items-center">
-                <div>
-                  <span class="fw-semibold d-block">{{
-                    fallecido.nombre_completo
-                  }}</span>
-                  <small class="text-muted">
-                    <i class="bi me-1"></i>Código: {{ fallecido.codigo_bloque }} |
-                    Espacio: {{ fallecido.numero }}
-                  </small>
-                </div>
-              </div>
-            </div>
-          </button>
+          <li>
+            <button type="button" class="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-left transition hover:bg-stone-50" (click)="seleccionarFallecido(fallecido)">
+              <span class="text-sm font-medium text-stone-800">{{ fallecido.nombre_completo }}</span>
+              <span class="text-xs text-stone-500"><span class="codigo">{{ fallecido.codigo_bloque }}</span> · esp. {{ fallecido.numero }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+    <p class="mt-1.5 text-xs text-stone-400">Seleccione un fallecido de la lista para editar su ubicación.</p>
+  </div>
+
+  @if (fallecidoSeleccionado(); as f) {
+    <!-- Datos actuales -->
+    <section class="grid gap-4 rounded-2xl border border-stone-200 p-4 md:grid-cols-[1fr_12rem]">
+      <div>
+        <p class="stat-label">Fallecido</p>
+        <p class="mt-1 text-lg font-semibold text-stone-900">{{ f.nombre_completo }}</p>
+        @if (f.fecha_fallecimiento) {
+          <p class="text-xs text-stone-500">{{ f.fecha_fallecimiento | date: 'longDate' }}</p>
+        }
+        <p class="mt-4 mb-2 text-xs font-semibold tracking-wide text-stone-400 uppercase">Ubicación actual</p>
+        <dl class="grid grid-cols-4 gap-2 text-center">
+          <div class="rounded-lg bg-stone-50 py-2"><dt class="text-[11px] text-stone-400">Sector</dt><dd class="font-semibold text-stone-800">{{ f.sector }}</dd></div>
+          <div class="rounded-lg bg-stone-50 py-2"><dt class="text-[11px] text-stone-400">Manzana</dt><dd class="font-semibold text-stone-800">{{ f.manzana }}</dd></div>
+          <div class="rounded-lg bg-stone-50 py-2"><dt class="text-[11px] text-stone-400">Bloque</dt><dd class="font-semibold text-stone-800">{{ f.bloque }}</dd></div>
+          <div class="rounded-lg bg-stone-50 py-2"><dt class="text-[11px] text-stone-400">Espacio</dt><dd class="font-semibold text-stone-800">{{ f.espacio }}</dd></div>
+        </dl>
+      </div>
+      <div class="flex items-center justify-center overflow-hidden rounded-xl bg-stone-50">
+        @if (!imagenError()) {
+          <img [src]="imagenBloqueUrl()" class="max-h-40 w-full object-cover" alt="Imagen del bloque" />
+        } @else {
+          <div class="py-8 text-center text-xs text-stone-400"><i class="bi bi-image block text-2xl"></i>Sin imagen</div>
         }
       </div>
-    }
+    </section>
 
-    <small class="text-muted d-flex align-items-center mt-2">
-      <i class="bi me-1 text-primary small"></i>
-      Seleccione un fallecido de la lista para editar su ubicación
-    </small>
-  </div>
-
-  <!-- =======================
-  INFORMACIÓN DEL FALLECIDO SELECCIONADO
-  ======================== -->
-  @if (fallecidoSeleccionado()) {
-    <div class="card border-0 shadow-sm mb-4 hover-lift">
-      <div class="card-header bg-white border-0 py-3">
-        <div class="d-flex align-items-center">
-          <span class="fw-semibold text-secondary">Información del Fallecido</span>
-        </div>
+    <!-- Nuevo espacio -->
+    <fieldset class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <legend class="mb-3 text-xs font-semibold tracking-wide text-stone-400 uppercase">Nuevo espacio a asignar</legend>
+      <div>
+        <label class="label" for="ef-sector">Sector</label>
+        <select id="ef-sector" class="select" [(ngModel)]="nuevoSector" (change)="onNuevoSectorChange()">
+          <option value="">Seleccione…</option>
+          @for (sector of sectores(); track sector.id_sector) {
+            <option [value]="sector.id_sector">{{ sector.codigo }}</option>
+          }
+        </select>
       </div>
-      <div class="card-body pt-0">
-        <div class="row">
-          <div class="col-md-6">
-            <!-- Nombre destacado -->
-            <div class="bg-light rounded-3 p-3 mb-3">
-              <div class="d-flex align-items-center">
-                <div class="bg-primary bg-opacity-10 p-3 rounded-3 me-3">
-                  <i class="bi bi-person-fill fs-4 text-success"></i>
-                </div>
-                <div>
-                  <span class="text-muted small text-uppercase fw-semibold">Nombre completo</span>
-                  <h4 class="fw-bold text-dark mb-0">
-                    {{ fallecidoSeleccionado()!.nombre_completo }}
-                  </h4>
-                </div>
-              </div>
-            </div>
-            <!-- Ubicación actual con diseño de grid -->
-            <div>
-              <span class="text-muted small fw-semibold d-block mb-2">
-                <i class="bi me-1 text-primary"></i>Ubicación Actual
-              </span>
-              <div class="row g-2">
-                <div class="col-6">
-                  <div class="bg-light p-2 rounded-3">
-                    <span class="text-muted small d-block">Sector</span>
-                    <span class="fw-semibold">{{
-                      fallecidoSeleccionado()!.sector
-                    }}</span>
-                  </div>
-                </div>
-                <div class="col-6">
-                  <div class="bg-light p-2 rounded-3">
-                    <span class="text-muted small d-block">Manzana</span>
-                    <span class="fw-semibold">{{
-                      fallecidoSeleccionado()!.manzana
-                    }}</span>
-                  </div>
-                </div>
-                <div class="col-6">
-                  <div class="bg-light p-2 rounded-3">
-                    <span class="text-muted small d-block">Bloque</span>
-                    <span class="fw-semibold">{{
-                      fallecidoSeleccionado()!.bloque
-                    }}</span>
-                  </div>
-                </div>
-                <div class="col-6">
-                  <div class="bg-light p-2 rounded-3">
-                    <span class="text-muted small d-block">Espacio</span>
-                    <span class="fw-semibold">{{
-                      fallecidoSeleccionado()!.espacio
-                    }}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <!-- Imagen o información adicional (opcional) -->
-          <!-- Para este caso pondremos la imagen traida desde el backend -->
-          <div class="col-md-6 d-flex flex-column align-items-center justify-content-center">
-            @if (!imagenError()) {
-              <img [src]="imagenBloqueUrl()" class="img-fluid rounded-3 shadow-sm"
-                alt="Imagen del Bloque" style="max-height: 150px;" />
-            }
-            @if (imagenError()) {
-              <div class="text-center text-muted py-3">
-                <i class="bi bi-image fs-2 d-block mb-2"></i>
-                <small>No hay imagen disponible para este bloque</small>
-              </div>
-            }
-            <p class="text-muted small text-center">
-              {{ fallecidoSeleccionado()!.fecha_fallecimiento | date: "longDate" }}
-            </p>
-          </div>
-        </div>
+      <div>
+        <label class="label" for="ef-manzana">Manzana</label>
+        <select id="ef-manzana" class="select" [(ngModel)]="nuevaManzana" (change)="onNuevaManzanaChange()" [disabled]="!nuevoSector">
+          <option value="">Seleccione…</option>
+          @for (manzana of nuevasManzanas(); track manzana.id_manzana) {
+            <option [value]="manzana.id_manzana">{{ manzana.numero_manzana }}</option>
+          }
+        </select>
       </div>
-      <!-- =======================
-      NUEVO ESPACIO A ASIGNAR - DISEÑO PROFESIONAL
-      ======================== -->
-      @if (fallecidoSeleccionado()) {
-        <div class="card border-0 shadow-sm">
-          <div class="card-header bg-white border-0 py-3">
-            <div class="d-flex align-items-center">
-              <span class="fw-semibold text-secondary">Nuevo Espacio a Asignar</span>
-            </div>
-          </div>
-          <div class="card-body pt-0">
-            <div class="row g-3">
-              <!-- Sector -->
-              <div class="col-md-3">
-                <label class="form-label text-muted small fw-semibold mb-1">
-                  <i class="bi bi-grid-3x3-gap-fill me-1 text-primary"></i>Sector
-                </label>
-                <select class="form-select form-select-lg bg-light border-0" [(ngModel)]="nuevoSector"
-                  (change)="onNuevoSectorChange()">
-                  <option value="" selected>Seleccione...</option>
-                  @for (sector of sectores(); track sector.id_sector) {
-                    <option [value]="sector.id_sector">
-                      {{ sector.codigo }}
-                    </option>
-                  }
-                </select>
-              </div>
-              <!-- Manzana -->
-              <div class="col-md-3">
-                <label class="form-label text-muted small fw-semibold mb-1">
-                  <i class="bi bi-square-fill me-1 text-primary"></i>Manzana
-                </label>
-                <select class="form-select form-select-lg bg-light border-0" [(ngModel)]="nuevaManzana"
-                  (change)="onNuevaManzanaChange()" [disabled]="!nuevoSector">
-                  <option value="" selected>Seleccione...</option>
-                  @for (manzana of nuevasManzanas(); track manzana.id_manzana) {
-                    <option [value]="manzana.id_manzana">
-                      {{ manzana.numero_manzana }}
-                    </option>
-                  }
-                </select>
-              </div>
-              <!-- Bloque -->
-              <div class="col-md-3">
-                <label class="form-label text-muted small fw-semibold mb-1">
-                  <i class="bi bi-layers-fill me-1 text-primary"></i>Bloque
-                </label>
-                <select class="form-select form-select-lg bg-light border-0" [(ngModel)]="nuevoBloque"
-                  (change)="onNuevoBloqueChange()" [disabled]="!nuevaManzana()">
-                  <option value="" selected>Seleccione...</option>
-                  @for (bloque of nuevosBloques(); track bloque.id_bloque) {
-                    <option [value]="bloque.id_bloque">
-                      {{ bloque.numero_bloque }}
-                    </option>
-                  }
-                </select>
-              </div>
-              <!-- Espacio -->
-              <div class="col-md-3">
-                <label class="form-label text-muted small fw-semibold mb-1">
-                  <i class="bi bi-pin-map-fill me-1 text-primary"></i>Espacio
-                </label>
-                <select class="form-select form-select-lg bg-light border-0" [(ngModel)]="nuevoEspacio"
-                  [disabled]="!nuevoBloque()">
-                  <option value="" selected>Seleccione...</option>
-                  @for (espacio of nuevosEspacios(); track espacio.id_espacio) {
-                    <option [value]="espacio.id_espacio">
-                      {{ espacio.numero_espacio }}
-                    </option>
-                  }
-                </select>
-              </div>
-            </div>
-          </div>
-        </div>
-      }
-    </div>
+      <div>
+        <label class="label" for="ef-bloque">Bloque</label>
+        <select id="ef-bloque" class="select" [(ngModel)]="nuevoBloque" (change)="onNuevoBloqueChange()" [disabled]="!nuevaManzana()">
+          <option value="">Seleccione…</option>
+          @for (bloque of nuevosBloques(); track bloque.id_bloque) {
+            <option [value]="bloque.id_bloque">{{ bloque.numero_bloque }}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label class="label" for="ef-espacio">Espacio</label>
+        <select id="ef-espacio" class="select" [(ngModel)]="nuevoEspacio" [disabled]="!nuevoBloque()">
+          <option value="">Seleccione…</option>
+          @for (espacio of nuevosEspacios(); track espacio.id_espacio) {
+            <option [value]="espacio.id_espacio">{{ espacio.numero_espacio }}</option>
+          }
+        </select>
+      </div>
+    </fieldset>
   }
 </div>
 
-<!-- MODAL FOOTER - DISEÑO MEJORADO-->
-<div class="modal-footer border-0">
-  <button type="button" class="btn btn-danger fw-semibold" (click)="activeModal.dismiss()">
-    <i class="bi me-2"></i>Cancelar
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="activeModal.dismiss()">Cancelar</button>
+  <button type="button" class="btn btn-primary" [disabled]="!fallecidoSeleccionado() || !nuevoEspacio()" (click)="guardarCambios()">
+    <i class="bi bi-check-lg"></i>{{ fallecidoSeleccionado() && nuevoEspacio() ? 'Guardar cambios' : 'Seleccione ubicación' }}
   </button>
-
-  @if (fallecidoSeleccionado() && nuevoEspacio()) {
-    <button type="button" class="btn btn-success fw-semibold"
-      (click)="guardarCambios()">
-      <i class="bi bi-check-lg"></i>
-      Guardar Cambios
-    </button>
-  }
-  @if (!fallecidoSeleccionado() || !nuevoEspacio()) {
-    <button type="button" class="btn btn-success" disabled>
-      <i class="bi me-2"></i>
-      Seleccione ubicación
-    </button>
-  }
 </div>

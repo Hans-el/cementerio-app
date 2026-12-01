@@ -1,5 +1,5 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { ModalActivo } from '../../../core/modal/modal.service';
 import { Input } from '@angular/core';
 
 
@@ -12,7 +12,7 @@ import { Input } from '@angular/core';
 })
 
 export class ImageModalComponent {
-  activeModal = inject(NgbActiveModal);
+  activeModal = inject(ModalActivo);
 
   @Input() selectedImageUrl: string | null = null;
 }

@@ -248,6 +248,11 @@ export class InformacionComponent implements OnInit {
     this.cementerioActivo.set(this.cementerioService.getCementerioActivoSnapshot());
   }
 
+  // Desplazamiento suave a una sección de la página (antes un href recargaba la app)
+  irA(id: string): void {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   // ── Buscador ────────────────────────────────────────────────────────
 
   onBusquedaChange(): void {

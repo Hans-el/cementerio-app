@@ -1,89 +1,28 @@
-<div class="modal-header border-0">
-  <h5 class="modal-title fw-semibold">
-    <i class="bi bi-columns-gap me-2 text-primary"></i>
-    Añadir manzana
-  </h5>
-  <button
-    type="button"
-    class="btn-close"
-    aria-label="Cerrar"
-    (click)="activeModal.dismiss()"
-  ></button>
+<div class="modal-header">
+  <h2 class="modal-title"><i class="bi bi-grid text-cementerio"></i> Añadir manzana</h2>
+  <button type="button" class="btn-close" aria-label="Cerrar" (click)="activeModal.dismiss()"><i class="bi bi-x-lg"></i></button>
 </div>
-
-<div class="modal-body pt-0">
-  <form>
-    <!-- UBICACIÓN -->
-    <p class="fw-semibold text-muted mb-2">Ubicación</p>
-
-    <div class="row">
-      <div class="col-md-12 mb-3">
-        <label for="sector" class="form-label">Sector</label>
-        <select
-          class="form-select"
-          [(ngModel)]="nuevaManzana().id_sector"
-          name="sector"
-          (change)="onSectorChange()"
-          required
-          >
-          <option value="" disabled selected>Seleccione un sector</option>
-          @for (sector of sectores(); track sector.id_sector) {
-            <option [value]="sector.id_sector">
-              {{ sector.codigo }} - {{ sector.nombre }}
-            </option>
-          }
-        </select>
-      </div>
-    </div>
-
-    <!-- DATOS DE LA MANZANA -->
-    <p class="fw-semibold text-muted mt-3 mb-2">Datos de la manzana</p>
-
-    <div class="row">
-      <div class="col-md-4 mb-3">
-        <label for="numero_manzana" class="form-label">
-          Número de manzana
-        </label>
-        <input
-          type="number"
-          class="form-control"
-          [(ngModel)]="nuevaManzana().numero_manzana"
-          name="numero_manzana"
-          required
-          readonly
-          />
-        <small class="text-muted">Se genera automáticamente</small>
-      </div>
-
-      <div class="col-md-8 mb-3">
-        <label for="descripcion" class="form-label">Descripción</label>
-        <textarea
-          class="form-control"
-          rows="3"
-          placeholder="Descripción de la manzana (opcional)"
-          [(ngModel)]="nuevaManzana().descripcion"
-          name="descripcion"
-        ></textarea>
-      </div>
-    </div>
-  </form>
-</div>
-
-<div class="modal-footer border-0">
-  <button
-    type="button"
-    class="btn btn-danger fw-semibold"
-    (click)="activeModal.dismiss()"
-    >
-    Cancelar
-  </button>
-
-  <button
-    type="button"
-    class="btn btn-success fw-semibold"
-    (click)="onSubmit()"
-    >
-    <i class="bi bi-save me-1"></i>
-    Guardar manzana
-  </button>
+<form class="modal-body grid gap-4 sm:grid-cols-3" (submit)="$event.preventDefault()">
+  <div class="sm:col-span-3">
+    <label for="m-sector" class="label">Sector</label>
+    <select id="m-sector" class="select" [(ngModel)]="nuevaManzana().id_sector" name="sector" (change)="onSectorChange()" required>
+      <option value="" disabled>Seleccione un sector</option>
+      @for (sector of sectores(); track sector.id_sector) {
+        <option [value]="sector.id_sector">{{ sector.codigo }} - {{ sector.nombre }}</option>
+      }
+    </select>
+  </div>
+  <div>
+    <label for="m-numero" class="label">Número</label>
+    <input id="m-numero" type="number" class="input bg-stone-50" [(ngModel)]="nuevaManzana().numero_manzana" name="numero_manzana" required readonly />
+    <p class="mt-1 text-xs text-stone-400">Se genera automáticamente</p>
+  </div>
+  <div class="sm:col-span-2">
+    <label for="m-desc" class="label">Descripción</label>
+    <textarea id="m-desc" class="textarea" rows="3" placeholder="Descripción de la manzana (opcional)" [(ngModel)]="nuevaManzana().descripcion" name="descripcion"></textarea>
+  </div>
+</form>
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="activeModal.dismiss()">Cancelar</button>
+  <button type="button" class="btn btn-primary" (click)="onSubmit()"><i class="bi bi-check-lg"></i> Guardar manzana</button>
 </div>

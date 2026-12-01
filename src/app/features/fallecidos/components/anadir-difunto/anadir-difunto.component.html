@@ -1,161 +1,65 @@
-<div class="modal-header border-0">
-  <h5 class="modal-title fw-semibold">
-    <i class="bi bi-person-plus-fill me-2 text-primary"></i>
-    Añadir Fallecido
-  </h5>
-  <button
-    type="button"
-    class="btn-close"
-    aria-label="Cerrar"
-    (click)="activeModal.dismiss()"
-  ></button>
+<div class="modal-header">
+  <h2 class="modal-title"><i class="bi bi-person-plus text-cementerio"></i> Inhumar fallecido</h2>
+  <button type="button" class="btn-close" aria-label="Cerrar" (click)="activeModal.dismiss()"><i class="bi bi-x-lg"></i></button>
 </div>
-
-<div class="modal-body pt-0">
-  <form #difuntoForm="ngForm">
-    <!-- DATOS DEL FALLECIDO -->
-    <p class="fw-semibold text-muted mb-2">Datos del fallecido</p>
-
-    <div class="row">
-      <div class="col-md-8 mb-3">
-        <label for="nombre_completo" class="form-label">Nombre completo</label>
-        <input
-          type="text"
-          id="nombre_completo"
-          class="form-control"
-          placeholder="Nombres y apellidos"
-          [(ngModel)]="nuevoDifunto.nombre_completo"
-          name="nombre_completo"
-          required
-          />
-      </div>
-
-      <!-- Fecha de fallecimiento. Agregamos el atributo max para limitar la fecha a hoy, evitando fechas futuras. -->
-      <div class="col-md-4 mb-3">
-        <label for="fecha_fallecimiento" class="form-label">
-          Fecha de fallecimiento
-        </label>
-        <input
-          type="date"
-          id="fecha_fallecimiento"
-          class="form-control"
-          [(ngModel)]="nuevoDifunto.fecha_fallecimiento"
-          name="fecha_fallecimiento"
-          max="{{ today }}"
-          />
-      </div>
+<form class="modal-body space-y-6" #difuntoForm="ngForm" (submit)="$event.preventDefault()">
+  <fieldset class="grid gap-4 sm:grid-cols-3">
+    <legend class="mb-3 text-xs font-semibold tracking-wide text-stone-400 uppercase">Datos del fallecido</legend>
+    <div class="sm:col-span-2">
+      <label for="nombre_completo" class="label">Nombre completo</label>
+      <input type="text" id="nombre_completo" class="input" placeholder="Nombres y apellidos" [(ngModel)]="nuevoDifunto.nombre_completo" name="nombre_completo" required />
     </div>
-
-    <!-- UBICACIÓN -->
-    <p class="fw-semibold text-muted mt-3 mb-2">Ubicación</p>
-
-    <div class="row">
-      <div class="col-md-6 mb-3">
-        <label for="sector" class="form-label">Sector</label>
-        <select
-          id="sector"
-          class="form-select"
-          [(ngModel)]="selectedSector"
-          name="sector"
-          (change)="onSectorChange()"
-          >
-          <option value="" disabled selected>Seleccione un sector</option>
-          @for (sector of sectores(); track sector.id_sector) {
-            <option [value]="sector.id_sector">
-              {{ sector.codigo }}
-            </option>
-          }
-        </select>
-      </div>
-
-      <div class="col-md-6 mb-3">
-        <label for="manzana" class="form-label">Manzana</label>
-        <select
-          id="manzana"
-          class="form-select"
-          [(ngModel)]="selectedManzana"
-          name="manzana"
-          (change)="onManzanaChange()"
-          [disabled]="!selectedSector"
-          >
-          <option value="" disabled selected>Seleccione una manzana</option>
-          @for (manzana of manzanas(); track manzana.id_manzana) {
-            <option [value]="manzana.id_manzana">
-              {{ manzana.numero_manzana }}
-            </option>
-          }
-        </select>
-      </div>
+    <div>
+      <label for="fecha_fallecimiento" class="label">Fecha de fallecimiento</label>
+      <input type="date" id="fecha_fallecimiento" class="input" [(ngModel)]="nuevoDifunto.fecha_fallecimiento" name="fecha_fallecimiento" max="{{ today }}" />
     </div>
+  </fieldset>
 
-    <div class="row">
-      <div class="col-md-6 mb-3">
-        <label for="bloque" class="form-label">Bloque</label>
-        <select
-          id="bloque"
-          class="form-select"
-          [(ngModel)]="selectedBloque"
-          name="bloque"
-          (change)="onBloqueChange()"
-          [disabled]="!selectedManzana()"
-          >
-          <option value="" disabled selected>Seleccione un bloque</option>
-          @for (bloque of bloques(); track bloque.id_bloque) {
-            <option [value]="bloque.id_bloque">
-              {{ bloque.numero_bloque }}
-            </option>
-          }
-        </select>
-      </div>
-
-      <div class="col-md-6 mb-3">
-        <label for="espacio" class="form-label">Espacio</label>
-        <select
-          id="espacio"
-          class="form-select"
-          [(ngModel)]="nuevoDifunto.id_espacio"
-          name="espacio"
-          [disabled]="!selectedBloque()"
-          >
-          <option value="" disabled selected>Seleccione un espacio</option>
-          @for (espacio of espacios(); track espacio.id_espacio) {
-            <option [value]="espacio.id_espacio">
-              {{ espacio.tipo_espacio }} - {{ espacio.numero_espacio }}
-            </option>
-          }
-        </select>
-      </div>
-      <!-- Observaciones-->
-      <div class="col-12 mb-3">
-        <label for="observaciones" class="form-label">Observaciones</label>
-        <textarea
-          id="observaciones"
-          class="form-control"
-          rows="2"
-          placeholder="Notas adicionales..."
-          [(ngModel)]="nuevoDifunto.observaciones"
-          name="observaciones"
-        ></textarea>
-      </div>
+  <fieldset class="grid gap-4 sm:grid-cols-2">
+    <legend class="mb-3 text-xs font-semibold tracking-wide text-stone-400 uppercase">Ubicación</legend>
+    <div>
+      <label for="sector" class="label">Sector</label>
+      <select id="sector" class="select" [(ngModel)]="selectedSector" name="sector" (change)="onSectorChange()">
+        <option value="" disabled>Seleccione un sector</option>
+        @for (sector of sectores(); track sector.id_sector) {
+          <option [value]="sector.id_sector">{{ sector.codigo }}</option>
+        }
+      </select>
     </div>
-  </form>
-</div>
-
-<div class="modal-footer border-0">
-  <button
-    type="button"
-    class="btn btn-danger fw-semibold"
-    (click)="activeModal.dismiss()"
-    >
-    Cancelar
-  </button>
-
-  <button
-    type="button"
-    class="btn btn-success fw-semibold"
-    (click)="onSubmit()"
-    >
-    <i class="bi bi-save me-1"></i>
-    Guardar difunto
-  </button>
+    <div>
+      <label for="manzana" class="label">Manzana</label>
+      <select id="manzana" class="select" [(ngModel)]="selectedManzana" name="manzana" (change)="onManzanaChange()" [disabled]="!selectedSector">
+        <option value="" disabled>Seleccione una manzana</option>
+        @for (manzana of manzanas(); track manzana.id_manzana) {
+          <option [value]="manzana.id_manzana">{{ manzana.numero_manzana }}</option>
+        }
+      </select>
+    </div>
+    <div>
+      <label for="bloque" class="label">Bloque</label>
+      <select id="bloque" class="select" [(ngModel)]="selectedBloque" name="bloque" (change)="onBloqueChange()" [disabled]="!selectedManzana()">
+        <option value="" disabled>Seleccione un bloque</option>
+        @for (bloque of bloques(); track bloque.id_bloque) {
+          <option [value]="bloque.id_bloque">{{ bloque.numero_bloque }}</option>
+        }
+      </select>
+    </div>
+    <div>
+      <label for="espacio" class="label">Espacio</label>
+      <select id="espacio" class="select" [(ngModel)]="nuevoDifunto.id_espacio" name="espacio" [disabled]="!selectedBloque()">
+        <option value="" disabled>Seleccione un espacio</option>
+        @for (espacio of espacios(); track espacio.id_espacio) {
+          <option [value]="espacio.id_espacio">{{ espacio.tipo_espacio }} - {{ espacio.numero_espacio }}</option>
+        }
+      </select>
+    </div>
+    <div class="sm:col-span-2">
+      <label for="observaciones" class="label">Observaciones</label>
+      <textarea id="observaciones" class="textarea" rows="2" placeholder="Notas adicionales…" [(ngModel)]="nuevoDifunto.observaciones" name="observaciones"></textarea>
+    </div>
+  </fieldset>
+</form>
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="activeModal.dismiss()">Cancelar</button>
+  <button type="button" class="btn btn-primary" (click)="onSubmit()"><i class="bi bi-check-lg"></i> Guardar fallecido</button>
 </div>

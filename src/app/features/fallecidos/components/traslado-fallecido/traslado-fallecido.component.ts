@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@ang
 
 import { FormsModule } from '@angular/forms';
 import { Subject, debounceTime, distinctUntilChanged, switchMap } from 'rxjs';
-import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { ModalActivo } from '../../../../core/modal/modal.service';
 import { FallecidoService } from '../../services/fallecido.service';
 import Swal from 'sweetalert2';
 import { FallecidoBusqueda } from '../../models/fallecido.models';
@@ -15,7 +15,7 @@ import { FallecidoBusqueda } from '../../models/fallecido.models';
     styleUrl: './traslado-fallecido.component.css'
 })
 export class TrasladoFallecidoComponent implements OnInit {
-  activeModal = inject(NgbActiveModal);
+  activeModal = inject(ModalActivo);
   private fallecidoService = inject(FallecidoService);
 
   nombreFallecido = signal<string>('');

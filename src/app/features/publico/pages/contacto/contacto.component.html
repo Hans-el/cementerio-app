@@ -1,175 +1,106 @@
-<section class="container my-5">
-  <div class="row g-5">
-    <!--COLUMNA IZQUIERDA -->
-    <div class="col-lg-5">
-      <h4 class="fw-semibold text-secondary mb-3">
-        <i class="bi bi-envelope-fill me-2 text-success"></i>
-        Contáctanos
-      </h4>
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title"><i class="bi bi-envelope"></i> Contáctanos</h1>
+      <p class="page-subtitle">La Administración General de los cementerios de Portoviejo está aquí para ayudarte.</p>
+    </div>
+  </header>
 
-      <p class="text-muted">
-        La Administración General de los cementerios de Portoviejo está aquí
-        para ayudarte con cualquier consulta sobre nuestros servicios.
-      </p>
-
-      <!-- Datos -->
-      <div class="contact-info mt-4">
-        <div class="d-flex align-items-start mb-3">
-          <i class="bi bi-telephone-fill text-success me-3 fs-5"></i>
-          <span class="text-secondary"
-            >Acérquese directamente a nuestras oficinas para más información
-          </span>
+  <div class="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
+    <!-- Información -->
+    <aside class="space-y-4">
+      <div class="card divide-y divide-stone-100">
+        <div class="flex gap-4 p-5">
+          <span class="stat-icon size-10 text-base"><i class="bi bi-telephone"></i></span>
+          <div>
+            <p class="text-sm font-semibold text-stone-900">Atención presencial</p>
+            <p class="text-sm text-stone-500">Acérquese directamente a nuestras oficinas para más información.</p>
+          </div>
         </div>
-
-        <div class="d-flex align-items-start mb-3">
-          <i class="bi bi-envelope-fill text-success me-3 fs-5"></i>
-          <span class="text-secondary">info&#64;portoparques.gob.ec</span>
+        <div class="flex gap-4 p-5">
+          <span class="stat-icon size-10 text-base"><i class="bi bi-envelope"></i></span>
+          <div>
+            <p class="text-sm font-semibold text-stone-900">Correo</p>
+            <p class="text-sm text-stone-500">info&#64;portoparques.gob.ec</p>
+          </div>
         </div>
-
-        <div class="d-flex align-items-start mb-3">
-          <i class="bi bi-geo-alt-fill text-success me-3 fs-5"></i>
-          <span class="text-secondary">
-            Calle Coronel Sabando y 10 de Agosto, en el interior del Cementerio
-            General Municipal de la ciudad de Portoviejo
-          </span>
+        <div class="flex gap-4 p-5">
+          <span class="stat-icon size-10 text-base"><i class="bi bi-geo-alt"></i></span>
+          <div>
+            <p class="text-sm font-semibold text-stone-900">Dirección</p>
+            <p class="text-sm text-stone-500">Calle Coronel Sabando y 10 de Agosto, en el interior del Cementerio General Municipal de Portoviejo.</p>
+          </div>
         </div>
-      </div>
-
-      <!-- Horarios -->
-      <div class="card card-contact-info mt-4">
-        <div class="card-body">
-          <h6 class="fw-semibold text-white mb-3">Horarios de Atención</h6>
-          <p class="mb-1 text-light">Lunes a Viernes: 8:00 AM - 4:00 PM</p>
-          <p class="mb-1 text-light">Sábados: 8:00 AM - 3:00 PM</p>
+        <div class="flex gap-4 p-5">
+          <span class="stat-icon size-10 text-base"><i class="bi bi-clock"></i></span>
+          <div class="text-sm">
+            <p class="font-semibold text-stone-900">Horarios de atención</p>
+            <p class="text-stone-500">Lunes a viernes: 8:00 – 16:00</p>
+            <p class="text-stone-500">Sábados: 8:00 – 15:00</p>
+          </div>
         </div>
       </div>
 
-      <!-- WhatsApp -->
-      <div class="card card-whatsapp mt-4">
-        <div class="card-body text-center">
-          <h6 class="fw-semibold text-white mb-2">Atención vía WhatsApp</h6>
-          <p class="text-light small mb-3">
-            Escanea el código QR o envíanos un mensaje directo.
-          </p>
-          <img
-            class="img-fluid mb-2 rounded-3 shadow-sm"
-            src="/assets/qrfinalya.jpg"
-            alt="Código QR"
-            width="100"
-            />
-          <br />
+      <div class="card flex items-center gap-5 bg-cementerio-oscuro p-5 text-white">
+        <img class="size-24 shrink-0 rounded-xl bg-white object-cover p-1" src="assets/qrfinalya.jpg" alt="Código QR de WhatsApp" />
+        <div>
+          <p class="font-semibold">Atención vía WhatsApp</p>
+          <p class="mt-1 text-sm text-white/70">Escanea el código QR o envíanos un mensaje directo.</p>
           <a
             href="https://wa.me/+593987654321?text=Hola,%20¿Me%20comunico%20con%20la%20Administración%20General%20de%20los%20Cementerios%20de%20Portoviejo?"
             target="_blank"
-            class="btn btn-outline-light fw-semibold w-50 mt-2"
-            >
-            <i class="bi bi-whatsapp me-2"></i>
-            Contactar
+            rel="noopener"
+            class="btn btn-sm mt-3 bg-white text-stone-900 hover:bg-stone-100"
+          >
+            <i class="bi bi-whatsapp text-emerald-600"></i> Contactar
           </a>
         </div>
       </div>
-    </div>
+    </aside>
 
-    <!-- COLUMNA DERECHA-->
-    <div class="col-lg-7">
-      <div class="card card-form-institucional border-0">
-        <div class="card-body p-4">
-          <h5 class="fw-semibold text-secondary mb-1">Envíanos un mensaje</h5>
-
-          <p class="text-muted small mb-4">
-            Completa el formulario y nos pondremos en contacto contigo lo antes
-            posible.
-          </p>
-
-          <form (ngSubmit)="enviarMensaje()" #formContact="ngForm">
-            <div class="row">
-              <div class="col-md-6 mb-3">
-                <label class="form-label small fw-semibold text-muted">
-                  Nombre completo *
-                </label>
-                <input
-                  type="text"
-                  class="form-control form-control-institucional"
-                  name="nombre"
-                  [(ngModel)]="formData().nombre"
-                  required
-                  />
-              </div>
-
-              <div class="col-md-6 mb-3">
-                <label class="form-label small fw-semibold text-muted">
-                  Correo electrónico *
-                </label>
-                <input
-                  type="email"
-                  class="form-control form-control-institucional"
-                  name="correo"
-                  [(ngModel)]="formData().email"
-                  required
-                  />
-              </div>
-            </div>
-
-            <div class="mb-3">
-              <label class="form-label small fw-semibold text-muted">
-                Teléfono
-              </label>
-              <input
-                type="text"
-                class="form-control form-control-institucional"
-                name="telefono"
-                [(ngModel)]="formData().telefono"
-                />
-            </div>
-
-            <div class="mb-3">
-              <label class="form-label small fw-semibold text-muted">
-                Asunto
-              </label>
-              <input
-                type="text"
-                class="form-control form-control-institucional"
-                name="asunto"
-                [(ngModel)]="formData().asunto"
-                />
-            </div>
-
-            <div class="mb-4">
-              <label class="form-label small fw-semibold text-muted">
-                Mensaje *
-              </label>
-              <textarea
-                class="form-control form-control-institucional"
-                rows="4"
-                name="mensaje"
-                [(ngModel)]="formData().mensaje"
-                required
-              ></textarea>
-            </div>
-
-            <button
-              type="submit"
-              class="btn btn-outline-success w-100 fw-semibold"
-              [disabled]="!formContact.valid"
-              >
-              <i class="bi bi-send me-2"></i>
-              Enviar mensaje
-            </button>
-          </form>
-
-          @if (mensajeEnviado()) {
-            <div class="alert alert-success mt-3">
-              {{ mensajeEnviado() }}
-            </div>
-          }
-
-          @if (error()) {
-            <div class="alert alert-danger mt-3">
-              {{ error() }}
-            </div>
-          }
+    <!-- Formulario -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Envíanos un mensaje</h2>
+          <p class="mt-0.5 text-sm text-stone-500">Te responderemos lo antes posible.</p>
         </div>
       </div>
-    </div>
+      <form class="card-body grid gap-5 sm:grid-cols-2" (ngSubmit)="enviarMensaje()" #formContact="ngForm">
+        <div>
+          <label class="label" for="c-nombre">Nombre completo *</label>
+          <input id="c-nombre" type="text" class="input" name="nombre" [(ngModel)]="formData().nombre" required autocomplete="name" />
+        </div>
+        <div>
+          <label class="label" for="c-correo">Correo electrónico *</label>
+          <input id="c-correo" type="email" class="input" name="correo" [(ngModel)]="formData().email" required email autocomplete="email" />
+        </div>
+        <div>
+          <label class="label" for="c-telefono">Teléfono</label>
+          <input id="c-telefono" type="tel" class="input" name="telefono" [(ngModel)]="formData().telefono" autocomplete="tel" />
+        </div>
+        <div>
+          <label class="label" for="c-asunto">Asunto *</label>
+          <input id="c-asunto" type="text" class="input" name="asunto" [(ngModel)]="formData().asunto" required />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="label" for="c-mensaje">Mensaje *</label>
+          <textarea id="c-mensaje" class="textarea" rows="5" name="mensaje" [(ngModel)]="formData().mensaje" required></textarea>
+        </div>
+
+        @if (mensajeEnviado()) {
+          <div class="alert alert-success sm:col-span-2"><i class="bi bi-check-circle"></i>{{ mensajeEnviado() }}</div>
+        }
+        @if (error()) {
+          <div class="alert alert-danger sm:col-span-2"><i class="bi bi-exclamation-circle"></i>{{ error() }}</div>
+        }
+
+        <div class="sm:col-span-2">
+          <button type="submit" class="btn btn-primary w-full sm:w-auto" [disabled]="!formContact.valid">
+            <i class="bi bi-send"></i> Enviar mensaje
+          </button>
+        </div>
+      </form>
+    </section>
   </div>
-</section>
+</div>

@@ -1,392 +1,210 @@
-<div class="container py-4" style="max-width: 750px">
-  <!-- Cargando -->
+<div class="page max-w-3xl">
+  <a routerLink="/tramites" class="btn btn-ghost btn-sm mb-4 -ml-2"><i class="bi bi-arrow-left"></i> Trámites</a>
+
   @if (cargando()) {
-    <div class="text-center py-5">
-      <div class="spinner-border text-success"></div>
+    <div class="card space-y-4 p-6">
+      <div class="skeleton h-7 w-56"></div>
+      <div class="skeleton h-4 w-72"></div>
+      <div class="skeleton h-40"></div>
     </div>
   }
 
-  @if (!cargando() && tipoTramite()) {
-    <!-- SOLICITUD ACTIVA -->
+  @if (!cargando() && tipoTramite(); as tipo) {
+    <!-- ═══ Solicitud activa ═══ -->
     @if (solicitudActiva() && !modoNuevaSolicitud()) {
-      <!-- Header -->
-      <div class="d-flex align-items-center justify-content-between mb-4">
+      <header class="page-header">
         <div>
-          <h4 class="fw-semibold text-secondary mb-1">
-            <i class="bi bi-file-earmark-text me-2 text-success"></i>
-            {{ tipoTramite()!.nombre }}
-          </h4>
-          <p class="text-muted small mb-0">
-            Enviada el
-            {{
-            solicitudActiva()!.fecha_solicitud | date: "dd/MM/yyyy HH:mm" : "UTC"
-            }}
-          </p>
+          <h1 class="page-title"><i class="bi bi-file-earmark-text"></i> {{ tipo.nombre }}</h1>
+          <p class="page-subtitle">Enviada el {{ solicitudActiva()!.fecha_solicitud | date: 'dd/MM/yyyy HH:mm' : 'UTC' }}</p>
         </div>
-        <span
-          class="badge px-3 py-2 rounded-pill fw-semibold"
-          [class]="badgeClass(solicitudActiva()!.estado)"
-          >
-          <i class="bi me-1" [class]="badgeIcon(solicitudActiva()!.estado)"></i>
-          {{ solicitudActiva()!.estado }}
+        <span class="badge {{ badgeClass(solicitudActiva()!.estado) }} px-3 py-1 text-sm">
+          <i class="bi {{ badgeIcon(solicitudActiva()!.estado) }}"></i>{{ solicitudActiva()!.estado }}
         </span>
-      </div>
-      <!-- Mensaje según estado -->
-      <div
-        class="alert mb-4"
-        [class.alert-warning]="solicitudActiva()!.estado === 'PENDIENTE'"
-        [class.alert-success]="solicitudActiva()!.estado === 'APROBADA'"
-        [class.alert-danger]="solicitudActiva()!.estado === 'RECHAZADA'"
-        >
-        @switch (solicitudActiva()!.estado) {
-          @case ('PENDIENTE') {
-            <div>
-              <i class="bi bi-clock me-2"></i>
+      </header>
+
+      @switch (solicitudActiva()!.estado) {
+        @case ('PENDIENTE') {
+          <div class="alert alert-warning mb-6">
+            <i class="bi bi-clock"></i>
+            <span>
               Tu solicitud está siendo revisada por la administración.
-              @if (!tipoTramite()!.es_gratuito) {
-                <span>
-                  Recuerda acercarte a cancelar
-                  <strong>${{ tipoTramite()!.costo }}</strong
-                    >.
-                  </span>
-                }
-              </div>
-            }
-            @case ('APROBADA') {
-              <div>
-                <i class="bi bi-check-circle me-2"></i>
+              @if (!tipo.es_gratuito) {
+                Recuerda acercarte a cancelar <strong>${{ tipo.costo }}</strong>.
+              }
+            </span>
+          </div>
+        }
+        @case ('APROBADA') {
+          <div class="alert alert-success mb-6">
+            <i class="bi bi-check-circle"></i>
+            <div>
+              <p>
                 ¡Tu solicitud fue aprobada!
                 @if (solicitudActiva()!.fecha_actualizacion) {
-                  <span>
-                    Aprobada el
-                    {{
-                    solicitudActiva()!.fecha_actualizacion
-                    | date: "dd/MM/yyyy HH:mm" : "UTC"
-                    }}.
-                  </span>
+                  Aprobada el {{ solicitudActiva()!.fecha_actualizacion | date: 'dd/MM/yyyy HH:mm' : 'UTC' }}.
                 }
-                <!-- Documento de respuesta del admin -->
-                <!-- Documento de respuesta del admin -->
-                @if (tieneDocumentoRespuesta()) {
-                  <div class="mt-2">
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-outline-success mt-1"
-                      (click)="verDocumentoRespuesta()"
-                      [disabled]="cargandoRespuesta()"
-                      >
-                      @if (cargandoRespuesta()) {
-                        <span
-                          class="spinner-border spinner-border-sm me-1"
-                        ></span>
-                      }
-                      @if (!cargandoRespuesta()) {
-                        <i
-                          class="bi bi-file-earmark-pdf me-1"
-                        ></i>
-                      }
-                      {{
-                      cargandoRespuesta()
-                      ? "Abriendo..."
-                      : "Ver documento de aprobación"
-                      }}
-                    </button>
-                  </div>
-                }
-              </div>
-            }
-            @case ('RECHAZADA') {
-              <div>
-                <i class="bi bi-x-circle me-2"></i>
-                <strong>Tu solicitud fue rechazada.</strong>
-                @if (solicitudActiva()!.observaciones) {
-                  <div class="mt-2">
-                    <span class="fw-semibold">Motivo:</span>
-                    {{ solicitudActiva()!.observaciones }}
-                  </div>
-                }
-                @if (!solicitudActiva()!.observaciones) {
-                  <div class="mt-2">
-                    No se especificó un motivo. Contacta a la administración.
-                  </div>
-                }
-              </div>
-            }
-          }
-        </div>
-        <!-- Documentos enviados -->
-        <div class="card border-0 shadow-sm mb-4">
-          <div class="card-header bg-white border-0 py-3">
-            <h6 class="fw-semibold text-secondary mb-0">
-              <i class="bi bi-paperclip me-2"></i>Documentos enviados
-            </h6>
-          </div>
-          <div class="card-body p-0">
-            @for (doc of documentosActivos(); track doc.id_documento) {
-              <div
-                class="d-flex align-items-center justify-content-between px-4 py-3 border-bottom"
-                >
-                <div class="d-flex align-items-center gap-3">
-                  <i class="bi bi-file-earmark-pdf text-danger fs-5"></i>
-                  <div>
-                    <div class="fw-medium small">
-                      {{ doc.nombre_documento }}
-                    </div>
-                    <div class="text-muted" style="font-size: 11px">
-                      {{ doc.fecha_subida | date: "dd/MM/yyyy HH:mm" : "UTC" }}
-                    </div>
-                  </div>
-                </div>
-                <div class="d-flex gap-2">
-                  <!-- Ver documento -->
-                  <button
-                    type="button"
-                    class="btn btn-outline-secondary btn-sm"
-                    (click)="verDocumento(doc)"
-                    [disabled]="cargandoDocumento()[doc.id_documento]"
-                    >
-                    @if (cargandoDocumento()[doc.id_documento]) {
-                      <span
-                        class="spinner-border spinner-border-sm me-1"
-                      ></span>
-                    }
-                    @if (!cargandoDocumento()[doc.id_documento]) {
-                      <i
-                        class="bi bi-eye me-1"
-                      ></i>
-                    }
-                    {{
-                    cargandoDocumento()[doc.id_documento] ? "Abriendo..." : "Ver"
-                    }}
-                  </button>
-                  <!-- Editar documento -->
-                  @if (solicitudActiva()!.estado === 'PENDIENTE') {
-                    <label
-                      class="btn btn-outline-warning btn-sm mb-0"
-                      style="cursor: pointer"
-                      >
-                      <i class="bi bi-arrow-repeat me-1"></i>
-                      Editar
-                      <input
-                        type="file"
-                        accept="application/pdf"
-                        class="d-none"
-                        (change)="onReemplazarDocumento($event, doc)"
-                        />
-                    </label>
+              </p>
+              @if (tieneDocumentoRespuesta()) {
+                <button type="button" class="btn btn-sm mt-3 bg-white text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-50" (click)="verDocumentoRespuesta()" [disabled]="cargandoRespuesta()">
+                  @if (cargandoRespuesta()) {
+                    <span class="spinner size-3.5"></span> Abriendo…
+                  } @else {
+                    <i class="bi bi-file-earmark-pdf"></i> Ver documento de aprobación
                   }
+                </button>
+              }
+            </div>
+          </div>
+        }
+        @case ('RECHAZADA') {
+          <div class="alert alert-danger mb-6">
+            <i class="bi bi-x-circle"></i>
+            <div>
+              <p class="font-semibold">Tu solicitud fue rechazada.</p>
+              <p class="mt-1">
+                @if (solicitudActiva()!.observaciones) {
+                  <span class="font-semibold">Motivo:</span> {{ solicitudActiva()!.observaciones }}
+                } @else {
+                  No se especificó un motivo. Contacta a la administración.
+                }
+              </p>
+            </div>
+          </div>
+        }
+      }
+
+      <section class="card mb-6">
+        <div class="card-header">
+          <h2 class="card-title"><i class="bi bi-paperclip text-cementerio"></i> Documentos enviados</h2>
+        </div>
+        <ul class="divide-y divide-stone-100">
+          @for (doc of documentosActivos(); track doc.id_documento) {
+            <li class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
+              <div class="flex min-w-0 items-center gap-3">
+                <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-500"><i class="bi bi-file-earmark-pdf"></i></span>
+                <div class="min-w-0">
+                  <p class="truncate text-sm font-medium text-stone-800">{{ doc.nombre_documento }}</p>
+                  <p class="text-xs text-stone-500">{{ doc.fecha_subida | date: 'dd/MM/yyyy HH:mm' : 'UTC' }}</p>
                 </div>
               </div>
-            }
-          </div>
+              <div class="flex gap-2">
+                <button type="button" class="btn btn-secondary btn-sm" (click)="verDocumento(doc)" [disabled]="cargandoDocumento()[doc.id_documento]">
+                  @if (cargandoDocumento()[doc.id_documento]) {
+                    <span class="spinner size-3.5"></span> Abriendo…
+                  } @else {
+                    <i class="bi bi-eye"></i> Ver
+                  }
+                </button>
+                @if (solicitudActiva()!.estado === 'PENDIENTE') {
+                  <label class="btn btn-outline btn-sm">
+                    <i class="bi bi-arrow-repeat"></i> Reemplazar
+                    <input type="file" accept="application/pdf" class="sr-only" (change)="onReemplazarDocumento($event, doc)" />
+                  </label>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+
+      @if (puedeEnviarNueva()) {
+        <div class="flex justify-end">
+          <button type="button" class="btn btn-primary" (click)="iniciarNuevaSolicitud()">
+            <i class="bi bi-plus-circle"></i>{{ solicitudActiva()!.estado === 'RECHAZADA' ? 'Reenviar solicitud' : 'Nueva solicitud' }}
+          </button>
         </div>
-        <!-- Botón nueva solicitud -->
-        @if (puedeEnviarNueva()) {
-          <div class="d-flex justify-content-end">
-            <button
-              class="btn btn-success px-4 fw-semibold"
-              (click)="iniciarNuevaSolicitud()"
-              >
-              <i class="bi bi-plus-circle me-2"></i>
-              {{
-              solicitudActiva()!.estado === "RECHAZADA"
-              ? "Reenviar solicitud"
-              : "Nueva solicitud"
-              }}
-            </button>
+      }
+    } @else {
+      <!-- ═══ Nueva solicitud ═══ -->
+      <header class="page-header">
+        <div>
+          <h1 class="page-title"><i class="bi bi-file-earmark-arrow-up"></i> {{ modoNuevaSolicitud() ? 'Nueva solicitud' : tipo.nombre }}</h1>
+          <p class="page-subtitle">Sube los documentos requeridos para iniciar tu solicitud.</p>
+        </div>
+        <span class="badge px-3 py-1 text-sm" [class.badge-brand]="!tipo.es_gratuito" [class.badge-info]="tipo.es_gratuito">
+          {{ tipo.es_gratuito ? 'Gratuito' : '$' + tipo.costo }}
+        </span>
+      </header>
+
+      @if (modoNuevaSolicitud()) {
+        <button type="button" class="btn btn-secondary btn-sm mb-4" (click)="cancelarNuevaSolicitud()"><i class="bi bi-arrow-left"></i> Volver a mi solicitud</button>
+      }
+
+      <div class="mb-6 space-y-3">
+        @if (!tipo.es_gratuito) {
+          <div class="alert alert-info">
+            <i class="bi bi-info-circle-fill"></i>
+            <span><strong>Importante:</strong> una vez enviada la solicitud deberás acercarte a la administración para pagar <strong>${{ tipo.costo }}</strong>.</span>
           </div>
         }
-      } @else {
-        <!-- Header -->
-        <div class="d-flex align-items-center justify-content-between mb-4">
-          <div>
-            <h4 class="fw-semibold text-secondary mb-1">
-              <i class="bi bi-file-earmark-arrow-up me-2 text-success"></i>
-              {{ modoNuevaSolicitud() ? "Nueva solicitud" : tipoTramite()!.nombre }}
-            </h4>
-            <p class="text-muted small mb-0">
-              Sube los documentos requeridos para iniciar tu solicitud.
-            </p>
-          </div>
-          @if (!tipoTramite()!.es_gratuito) {
-            <span
-              class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill fw-semibold"
-              >
-              ${{ tipoTramite()!.costo }}
-            </span>
-          }
-          @if (tipoTramite()!.es_gratuito) {
-            <span
-              class="badge bg-info bg-opacity-10 text-info px-3 py-2 rounded-pill fw-semibold"
-              >
-              Gratuito
-            </span>
-          }
-        </div>
-        <!-- Botón volver -->
-        @if (modoNuevaSolicitud()) {
-          <div class="mb-3">
-            <button
-              class="btn btn-outline-secondary btn-sm"
-              (click)="cancelarNuevaSolicitud()"
-              >
-              <i class="bi bi-arrow-left me-1"></i>Volver al historial
-            </button>
-          </div>
-        }
-        <!-- Aviso de pago -->
-        @if (!tipoTramite()!.es_gratuito) {
-          <div
-            class="alert alert-info d-flex align-items-start gap-2 mb-4"
-            >
-            <i class="bi bi-info-circle-fill mt-1 shrink-0"></i>
-            <div>
-              <strong>Importante:</strong> Una vez enviada la solicitud deberás
-              acercarte a la administración para realizar el pago de
-              <strong>${{ tipoTramite()!.costo }}</strong
-                >.
-              </div>
-            </div>
-          }
-          <!-- Descripción del trámite -->
-          @if (tipoTramite()!.descripcion) {
-            <div
-              class="alert alert-light d-flex align-items-start gap-2 mb-4"
-              >
-              <i class="bi bi-info-circle mt-1 shrink-0 text-muted"></i>
-              <div class="small text-muted">{{ tipoTramite()!.descripcion }}</div>
-            </div>
-          }
-          <!-- Progreso -->
-          <div class="card border-0 shadow-sm mb-4">
-            <div class="card-body py-3">
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="small fw-semibold text-muted">Documentos subidos</span>
-                <span
-                  class="small fw-bold"
-                  [class.text-success]="obligatoriosSubidos()"
-                  [class.text-muted]="!obligatoriosSubidos()"
-                  >
-                  {{ totalSubidos() }} / {{ documentosTipo().length }}
-                </span>
-              </div>
-              <div class="progress" style="height: 6px; border-radius: 3px">
-                <div
-                  class="progress-bar bg-success"
-                  [style.width.%]="(totalSubidos() / documentosTipo.length) * 100"
-                ></div>
-              </div>
-            </div>
-          </div>
-          <!-- Lista de documentos -->
-          <div class="card border-0 shadow-sm mb-4">
-            <div class="card-header bg-white border-0 py-3">
-              <h6 class="fw-semibold text-secondary mb-0">
-                <i class="bi bi-paperclip me-2"></i>Documentos requeridos
-              </h6>
-            </div>
-            <div class="card-body p-0">
-              @for (doc of documentosTipo(); track doc.id_documento_tipo; let i = $index) {
-                <div
-                  class="d-flex align-items-center justify-content-between px-4 py-3 border-bottom"
-                  >
-                  <div class="d-flex align-items-center gap-3">
-                    <div
-                      class="rounded-circle d-flex align-items-center justify-content-center"
-                      style="width: 36px; height: 36px; flex-shrink: 0"
-                      [class.bg-success]="archivos()[i]"
-                      [class.bg-opacity-10]="archivos()[i]"
-                      [class.bg-light]="!archivos()[i]"
-                      >
-                      <i
-                        class="bi fs-5"
-                        [class.bi-check-circle-fill]="archivos()[i]"
-                        [class.text-success]="archivos()[i]"
-                        [class.bi-file-earmark-pdf]="!archivos()[i]"
-                        [class.text-muted]="!archivos()[i]"
-                        >
-                      </i>
-                    </div>
-                    <div>
-                      <div class="fw-medium small d-flex align-items-center gap-1">
-                        {{ doc.nombre }}
-                        @if (!doc.obligatorio) {
-                          <span
-                            class="badge bg-secondary bg-opacity-10 text-secondary"
-                            style="font-size: 10px"
-                            >Opcional</span
-                            >
-                          }
-                          <!-- Tooltip Bootstrap -->
-                          @if (doc.descripcion) {
-                            <i
-                              class="bi bi-question-circle text-muted"
-                              style="cursor: help; font-size: 13px"
-                              data-bs-toggle="tooltip"
-                              data-bs-placement="top"
-                              [attr.title]="doc.descripcion"
-                              >
-                            </i>
-                          }
-                        </div>
-                        <div class="text-muted" style="font-size: 11px">
-                          {{ archivos()[i] ? archivos()[i]!.name : "Sin archivo" }}
-                        </div>
-                      </div>
-                    </div>
-                    <!-- Botones de acción -->
-                    <div class="d-flex gap-2 align-items-center">
-                      @if (!archivos()[i]) {
-                        <label
-                          [for]="'doc-' + i"
-                          class="btn btn-outline-success btn-sm mb-0"
-                          style="cursor: pointer"
-                          >
-                          <!-- permitimos tambien png para las imagenes -->
-                          <i class="bi bi-upload me-1"></i>Subir PDF
-                          <input
-                            [id]="'doc-' + i"
-                            type="file"
-                            accept="application/pdf, image/png, image/jpeg"
-                            class="d-none"
-                            (change)="onArchivoSeleccionado($event, i)"
-                            />
-                        </label>
-                      } @else {
-                        <span class="badge bg-success bg-opacity-10 text-success small">
-                          <i class="bi bi-check me-1"></i>Listo
-                        </span>
-                        <button
-                          class="btn btn-outline-danger btn-sm"
-                          (click)="eliminarArchivo(i)"
-                          >
-                          <i class="bi bi-x"></i>
-                        </button>
-                      }
-                    </div>
-                  </div>
-                }
-              </div>
-            </div>
-            <!-- Botón enviar -->
-            <div class="d-flex justify-content-end">
-              <button
-                class="btn btn-success px-4 fw-semibold"
-                [disabled]="!obligatoriosSubidos() || enviando()"
-                (click)="enviarSolicitud()"
-                >
-                @if (enviando()) {
-                  <span
-                    class="spinner-border spinner-border-sm me-2"
-                  ></span>
-                }
-                @if (!enviando()) {
-                  <i class="bi bi-send-fill me-2"></i>
-                }
-                {{ enviando() ? "Enviando..." : "Enviar solicitud" }}
-              </button>
-            </div>
-          }
-          <!-- ══ FORMULARIO NUEVA SOLICITUD ════════════════════════ -->
+        @if (tipo.descripcion) {
+          <p class="rounded-xl bg-stone-100 px-4 py-3 text-sm text-stone-600">{{ tipo.descripcion }}</p>
         }
       </div>
+
+      <section class="card mb-6">
+        <div class="card-header">
+          <h2 class="card-title"><i class="bi bi-paperclip text-cementerio"></i> Documentos requeridos</h2>
+          <span class="text-sm font-semibold tabular-nums" [class.text-emerald-600]="obligatoriosSubidos()" [class.text-stone-500]="!obligatoriosSubidos()">
+            {{ totalSubidos() }} / {{ documentosTipo().length }}
+          </span>
+        </div>
+        <div class="h-1 bg-stone-100">
+          <div class="h-full bg-cementerio transition-all" [style.width.%]="documentosTipo().length ? (totalSubidos() / documentosTipo().length) * 100 : 0"></div>
+        </div>
+        <ul class="divide-y divide-stone-100">
+          @for (doc of documentosTipo(); track doc.id_documento_tipo; let i = $index) {
+            <li class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
+              <div class="flex min-w-0 items-center gap-3">
+                <span
+                  class="flex size-9 shrink-0 items-center justify-center rounded-lg"
+                  [class.bg-emerald-50]="archivos()[i]"
+                  [class.text-emerald-600]="archivos()[i]"
+                  [class.bg-stone-100]="!archivos()[i]"
+                  [class.text-stone-400]="!archivos()[i]"
+                >
+                  <i class="bi" [class.bi-check-circle-fill]="archivos()[i]" [class.bi-file-earmark-pdf]="!archivos()[i]"></i>
+                </span>
+                <div class="min-w-0">
+                  <p class="flex items-center gap-1.5 text-sm font-medium text-stone-800">
+                    {{ doc.nombre }}
+                    @if (!doc.obligatorio) {
+                      <span class="badge badge-neutral text-[10px]">Opcional</span>
+                    }
+                    @if (doc.descripcion) {
+                      <i class="bi bi-question-circle cursor-help text-xs text-stone-400" [attr.title]="doc.descripcion"></i>
+                    }
+                  </p>
+                  <p class="truncate text-xs text-stone-500">{{ archivos()[i] ? archivos()[i]!.name : 'Sin archivo' }}</p>
+                </div>
+              </div>
+              @if (!archivos()[i]) {
+                <label [for]="'doc-' + i" class="btn btn-outline btn-sm">
+                  <i class="bi bi-upload"></i> Subir PDF
+                  <input [id]="'doc-' + i" type="file" accept="application/pdf" class="sr-only" (change)="onArchivoSeleccionado($event, i)" />
+                </label>
+              } @else {
+                <div class="flex items-center gap-2">
+                  <span class="badge badge-success"><i class="bi bi-check"></i>Listo</span>
+                  <button type="button" class="btn btn-ghost btn-icon btn-sm size-8 text-stone-400 hover:text-red-600" aria-label="Quitar archivo" (click)="eliminarArchivo(i)">
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+
+      <div class="flex justify-end">
+        <button type="button" class="btn btn-primary" [disabled]="!obligatoriosSubidos() || enviando()" (click)="enviarSolicitud()">
+          @if (enviando()) {
+            <span class="spinner size-4"></span> Enviando…
+          } @else {
+            <i class="bi bi-send"></i> Enviar solicitud
+          }
+        </button>
+      </div>
+    }
+  }
+</div>

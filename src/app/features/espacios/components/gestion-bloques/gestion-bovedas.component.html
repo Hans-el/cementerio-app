@@ -1,54 +1,30 @@
-<div class="modal-header border-0 pb-0">
-  <h5 class="modal-title fw-semibold">
-    <i class="bi bi-pencil me-2"></i>Infraestructura
-  </h5>
-  <button
-    type="button"
-    class="btn-close ms-auto"
-    aria-label="Cerrar"
-    (click)="activeModal.dismiss()"
-  ></button>
+<div class="modal-header">
+  <div>
+    <h2 class="modal-title"><i class="bi bi-diagram-3 text-cementerio"></i> Infraestructura</h2>
+    <p class="mt-0.5 text-sm text-stone-500">¿Qué deseas añadir al cementerio?</p>
+  </div>
+  <button type="button" class="btn-close" aria-label="Cerrar" (click)="activeModal.dismiss()"><i class="bi bi-x-lg"></i></button>
 </div>
-
-<div class="modal-body">
-  <!-- Botón -->
-  <!-- Este formato es para todos los botones -->
-  <div class="modal-footer mb-2 gap-2 justify-content-center">
+<div class="modal-body space-y-2">
+  @for (op of [
+    { t: 'Añadir manzana', d: 'Crea una nueva manzana dentro de un sector.', i: 'bi-grid', a: 'manzana' },
+    { t: 'Añadir bloque', d: 'Registra un bloque con sus espacios en una manzana.', i: 'bi-bricks', a: 'bloque' },
+    { t: 'Añadir espacios', d: 'Amplía la cantidad de espacios de un bloque existente.', i: 'bi-plus-square-dotted', a: 'espacios' }
+  ]; track op.a) {
     <button
       type="button"
-      class="btn btn-outline-success fw-bold w-50 bi-plus-square-dotted"
-      (click)="abrirModalAnadirManzana()"
+      class="group flex w-full cursor-pointer items-center gap-4 rounded-xl border border-stone-200 p-4 text-left transition hover:border-cementerio/40 hover:bg-cementerio/5"
+      (click)="op.a === 'manzana' ? abrirModalAnadirManzana() : op.a === 'bloque' ? abrirModalAnadirBloque() : abrirModalEditarEspacio()"
     >
-      Añadir Manzana
+      <span class="stat-icon size-11 text-lg"><i class="bi {{ op.i }}"></i></span>
+      <span class="flex-1">
+        <span class="block font-semibold text-stone-900">{{ op.t }}</span>
+        <span class="block text-sm text-stone-500">{{ op.d }}</span>
+      </span>
+      <i class="bi bi-chevron-right text-stone-300 transition group-hover:translate-x-0.5 group-hover:text-cementerio"></i>
     </button>
-  </div>
-  <div class="modal-footer mb-2 gap-2 justify-content-center">
-    <button
-      type="button"
-      class="btn btn-outline-success fw-bold w-50 bi-plus-square-dotted"
-      (click)="abrirModalAnadirBloque()"
-    >
-      Añadir Bloque
-    </button>
-  </div>
-
-  <div class="modal-footer mb-2 gap-2 justify-content-center">
-    <button
-      type="button"
-      class="btn btn-outline-success fw-bold w-50 bi-plus-square-dotted"
-      (click)="abrirModalEditarEspacio()"
-    >
-      Añadir espacios
-    </button>
-  </div>
+  }
 </div>
-<!-- Botón en la parte inferior derecha-->
-<div class="modal-footer mb-2 gap-2 justify-content-end">
-  <button
-    type="button"
-    class="btn btn-danger fw-semibold"
-    (click)="activeModal.dismiss()"
-  >
-    Cerrar
-  </button>
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="activeModal.dismiss()">Cerrar</button>
 </div>

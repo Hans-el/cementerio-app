@@ -1,7 +1,7 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
-import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { ModalActivo } from '../../../../core/modal/modal.service';
 import { Fallecido } from '../../models/fallecido.models';
 import { FallecidoService } from '../../services/fallecido.service';
 import Swal from 'sweetalert2';
@@ -14,7 +14,7 @@ import Swal from 'sweetalert2';
     styleUrls: ['./editar-difunto.component.css']
 })
 export class EditarDifuntoComponent {
-  activeModal = inject(NgbActiveModal);
+  activeModal = inject(ModalActivo);
   private fallecidoService = inject(FallecidoService);
 
   fallecido: Fallecido = {
