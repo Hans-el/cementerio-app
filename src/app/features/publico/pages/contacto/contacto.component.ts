@@ -1,36 +1,36 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import Swal from 'sweetalert2';
 import { ContactoService } from '../../services/contacto.service';
 
 @Component({
-  selector: 'app-contacto',
-  standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule],
-  templateUrl: './contacto.component.html',
-  styleUrls: ['./contacto.component.css'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-contacto',
+    imports: [FormsModule, HttpClientModule],
+    templateUrl: './contacto.component.html',
+    styleUrls: ['./contacto.component.css']
 })
 export class ContactoComponent {
-  formData = {
+  private contactoService = inject(ContactoService);
+
+  formData = signal({
     nombre: '',
     email: '',
     telefono: '',
     asunto: '',
     mensaje: '',
-  };
+  });
 
-  mensajeEnviado: string | null = null;
-  error: string | null = null;
-
-  constructor(private contactoService: ContactoService) {}
+  mensajeEnviado = signal<string | null>(null);
+  error = signal<string | null>(null);
 
   enviarMensaje() {
-    this.mensajeEnviado = null;
-    this.error = null;
+    this.mensajeEnviado.set(null);
+    this.error.set(null);
 
-    this.contactoService.enviarMensaje(this.formData).subscribe({
+    this.contactoService.enviarMensaje(this.formData()).subscribe({
       next: (res: any) => {
         Swal.fire({
           title: 'Enviado!',
@@ -40,21 +40,22 @@ export class ContactoComponent {
           icon: 'success',
           confirmButtonText: 'OK',
         });
-        this.mensajeEnviado = res.mensaje;
-        this.formData = {
+        this.mensajeEnviado.set(res.mensaje);
+        this.formData.set({
           nombre: '',
           email: '',
           telefono: '',
           asunto: '',
           mensaje: '',
-        }; // Limpiar formulario
+        }); // Limpiar formulario
       },
       error: (err) => {
-        this.error = 'Error al enviar el mensaje. Inténtalo de nuevo.';
+        const mensaje = 'Error al enviar el mensaje. Inténtalo de nuevo.';
+        this.error.set(mensaje);
         Swal.fire({
           icon: 'error',
           title: 'Error',
-          text: this.error,
+          text: mensaje,
           confirmButtonText: 'Aceptar',
         });
         console.error(err);

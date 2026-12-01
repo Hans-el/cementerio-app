@@ -1,3 +1,4 @@
+import { proveedoresTest } from '../../../../../testing/proveedores-test';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EditarDifuntoComponent } from './editar-difunto.component';
@@ -8,7 +9,8 @@ describe('EditarDifuntoComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [EditarDifuntoComponent]
+      imports: [EditarDifuntoComponent],
+      providers: proveedoresTest
     })
     .compileComponents();
 

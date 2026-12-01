@@ -1,18 +1,17 @@
 <!-- Loader entre navegaciones -->
-<div class="nav-loader" *ngIf="cargando">
+@if (cargando) {
+<div class="nav-loader">
   <div class="nav-loader-backdrop"></div>
   <div class="nav-loader-box">
-    <img
-      src="assets/logo-cementerios.png"
-      alt="Cargando..."
-      class="nav-loader-gif"
-    />
+    <img src="../assets/logo-cementerios.png" alt="Cargando..." class="nav-loader-gif" />
     <p class="nav-loader-texto">Cargando...</p>
   </div>
 </div>
+}
 
 <!-- Banner de instalación PWA -->
-<div class="pwa-banner instalar" *ngIf="mostrarBannerInstalar">
+@if (mostrarBannerInstalar()) {
+<div class="pwa-banner instalar">
   <div class="pwa-banner-contenido">
     <img src="assets/logo-cementerios.png" alt="Logo" class="pwa-banner-logo" />
     <div class="pwa-banner-texto">
@@ -27,9 +26,11 @@
     </button>
   </div>
 </div>
+}
 
 <!-- Banner de actualización -->
-<div class="pwa-banner actualizar" *ngIf="mostrarBannerUpdate">
+@if (mostrarBannerUpdate()) {
+<div class="pwa-banner actualizar">
   <div class="pwa-banner-contenido">
     <i class="bi bi-arrow-clockwise pwa-banner-icon"></i>
     <div class="pwa-banner-texto">
@@ -46,5 +47,6 @@
     </button>
   </div>
 </div>
+}
 
 <router-outlet></router-outlet>

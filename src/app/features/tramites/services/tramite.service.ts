@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
@@ -8,14 +8,15 @@ import {
   DocumentoSolicitud,
 } from '../../../features/tramites/models/tramite.model';
 import { environment } from '../../../../environments/environment';
+import { RespuestaApi } from '../../../core/models/respuesta.model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class TramiteService {
-  private apiUrl = environment.apiUrl + '/tramites';
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private apiUrl = environment.apiUrl + '/tramites';
 
   // Tipos
   getTipos(): Observable<TipoTramite[]> {
@@ -29,11 +30,11 @@ export class TramiteService {
   }
 
   // Solicitudes
-  crearSolicitud(id_tipo_tramite: number, archivos: File[]): Observable<any> {
+  crearSolicitud(id_tipo_tramite: number, archivos: File[]): Observable<{ mensaje: string; id_solicitud: number }> {
     const formData = new FormData();
     formData.append('id_tipo_tramite', String(id_tipo_tramite));
     archivos.forEach((archivo) => formData.append('documentos', archivo));
-    return this.http.post<any>(this.apiUrl, formData);
+    return this.http.post<{ mensaje: string; id_solicitud: number }>(this.apiUrl, formData);
   }
 
   getSolicitudes(id_tipo_tramite?: number): Observable<Solicitud[]> {
@@ -61,8 +62,8 @@ export class TramiteService {
     id_solicitud: number,
     estado: string,
     observaciones?: string,
-  ): Observable<any> {
-    return this.http.put<any>(`${this.apiUrl}/${id_solicitud}/estado`, {
+  ): Observable<RespuestaApi> {
+    return this.http.put<RespuestaApi>(`${this.apiUrl}/${id_solicitud}/estado`, {
       estado,
       observaciones,
     });
@@ -71,10 +72,10 @@ export class TramiteService {
   subirDocumentoRespuesta(
     id_solicitud: number,
     archivo: File,
-  ): Observable<any> {
+  ): Observable<RespuestaApi> {
     const formData = new FormData();
     formData.append('documento', archivo);
-    return this.http.post<any>(
+    return this.http.post<RespuestaApi>(
       `${this.apiUrl}/${id_solicitud}/documento-respuesta`,
       formData,
     );
@@ -107,10 +108,10 @@ export class TramiteService {
     });
   }
 
-  reemplazarDocumento(id_documento: number, archivo: File): Observable<any> {
+  reemplazarDocumento(id_documento: number, archivo: File): Observable<RespuestaApi> {
     const formData = new FormData();
     formData.append('documento', archivo);
-    return this.http.put<any>(
+    return this.http.put<RespuestaApi>(
       `${this.apiUrl}/documentos/${id_documento}`,
       formData,
     );

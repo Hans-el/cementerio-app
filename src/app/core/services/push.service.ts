@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 
@@ -6,9 +6,9 @@ import { environment } from '../../../environments/environment';
   providedIn: 'root',
 })
 export class PushService {
-  private apiUrl = environment.apiUrl + '/push';
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private apiUrl = environment.apiUrl + '/push';
   getVapidKey(): Promise<string> {
     return this.http
       .get<{ publicKey: string }>(`${this.apiUrl}/vapid-key`)
@@ -20,14 +20,12 @@ export class PushService {
     try {
       // Verificar soporte del navegador
       if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-        console.log('Push no soportado en este navegador.');
         return false;
       }
 
       // Pedir permiso al usuario
       const permiso = await Notification.requestPermission();
       if (permiso !== 'granted') {
-        console.log('Permiso de notificaciones denegado.');
         return false;
       }
 
@@ -56,7 +54,6 @@ export class PushService {
         )
         .toPromise();
 
-      console.log('Suscripción push registrada.');
       return true;
     } catch (error) {
       console.error('Error al suscribirse a push:', error);

@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
@@ -9,44 +9,45 @@ import { BloquesService } from '../../services/bloques.service';
 import { ImageModalComponent } from '../../../../shared/components/image-modal/image-modal.component';
 import { AuthService } from '../../../auth/services/auth.service';
 import Swal from 'sweetalert2';
+import { Sector } from '../../models/sector.model';
+import { Manzana } from '../../models/manzana.model';
+import { Bloque } from '../../models/bloque.model';
 
 const CORREO_INSTITUCION = 'coloncementerio@gmail.com';
 
 @Component({
-  selector: 'app-adquisicion',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './adquisicion.component.html',
-  styleUrl: './adquisicion.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-adquisicion',
+    imports: [FormsModule],
+    templateUrl: './adquisicion.component.html',
+    styleUrl: './adquisicion.component.css'
 })
 export class AdquisicionComponent implements OnInit {
+  private router = inject(Router);
+  private modalService = inject(NgbModal);
+  private sectoresService = inject(SectoresService);
+  private manzanasService = inject(ManzanasService);
+  private bloquesService = inject(BloquesService);
+  private authService = inject(AuthService);
+
   userRole = 'Invitado';
-  cargando = true;
+  cargando = signal(true);
 
   // Selectores — solo admin
-  sectores: any[] = [];
-  manzanas: any[] = [];
-  bloques: any[] = [];
+  sectores = signal<Sector[]>([]);
+  manzanas = signal<Manzana[]>([]);
+  bloques = signal<Bloque[]>([]);
 
-  selectedSector: number | null = null;
-  selectedManzana: number | null = null;
-  selectedBloque: number | null = null;
+  selectedSector = signal<number | null>(null);
+  selectedManzana = signal<number | null>(null);
+  selectedBloque = signal<number | null>(null);
 
-  mostrarFormAdmin = false;
+  mostrarFormAdmin = signal(false);
 
   // Filtro de búsqueda en la grilla
   filtroTexto = '';
 
-  espaciosDisponibles: any[] = [];
-
-  constructor(
-    private router: Router,
-    private modalService: NgbModal,
-    private sectoresService: SectoresService,
-    private manzanasService: ManzanasService,
-    private bloquesService: BloquesService,
-    private authService: AuthService,
-  ) {}
+  espaciosDisponibles = signal<any[]>([]);
 
   ngOnInit(): void {
     this.userRole = this.authService.getUserRole();
@@ -62,9 +63,9 @@ export class AdquisicionComponent implements OnInit {
   }
 
   get espaciosFiltrados(): any[] {
-    if (!this.filtroTexto.trim()) return this.espaciosDisponibles;
+    if (!this.filtroTexto.trim()) return this.espaciosDisponibles();
     const t = this.filtroTexto.toLowerCase();
-    return this.espaciosDisponibles.filter(
+    return this.espaciosDisponibles().filter(
       (e) =>
         e.codigo.toLowerCase().includes(t) ||
         e.descripcion?.toLowerCase().includes(t),
@@ -74,13 +75,13 @@ export class AdquisicionComponent implements OnInit {
   // ── Admin — formulario para poner en venta ────────────────
 
   toggleFormAdmin(): void {
-    this.mostrarFormAdmin = !this.mostrarFormAdmin;
+    this.mostrarFormAdmin.set(!this.mostrarFormAdmin());
   }
 
   cargarSectores(): void {
     this.sectoresService.getSectores().subscribe({
       next: (sectores) => {
-        this.sectores = sectores;
+        this.sectores.set(sectores);
       },
       error: () =>
         Swal.fire('Error', 'No se pudieron cargar los sectores', 'error'),
@@ -88,12 +89,13 @@ export class AdquisicionComponent implements OnInit {
   }
 
   onSectorChange(): void {
-    if (!this.selectedSector) return;
-    this.manzanasService.getManzanasid(this.selectedSector).subscribe({
+    const selectedSector = this.selectedSector();
+    if (!selectedSector) return;
+    this.manzanasService.getManzanasid(selectedSector).subscribe({
       next: (manzanas) => {
-        this.manzanas = manzanas;
-        this.selectedManzana = null;
-        this.bloques = [];
+        this.manzanas.set(manzanas);
+        this.selectedManzana.set(null);
+        this.bloques.set([]);
       },
       error: () =>
         Swal.fire('Error', 'No se pudieron cargar las manzanas', 'error'),
@@ -101,11 +103,12 @@ export class AdquisicionComponent implements OnInit {
   }
 
   onManzanaChange(): void {
-    if (!this.selectedManzana) return;
-    this.bloquesService.getBloquesid(this.selectedManzana).subscribe({
+    const selectedManzana = this.selectedManzana();
+    if (!selectedManzana) return;
+    this.bloquesService.getBloquesid(selectedManzana).subscribe({
       next: (bloques) => {
-        this.bloques = bloques;
-        this.selectedBloque = null;
+        this.bloques.set(bloques);
+        this.selectedBloque.set(null);
       },
       error: () =>
         Swal.fire('Error', 'No se pudieron cargar los bloques', 'error'),
@@ -113,7 +116,7 @@ export class AdquisicionComponent implements OnInit {
   }
 
   ponerEnVenta(): void {
-    if (!this.selectedSector || !this.selectedManzana || !this.selectedBloque) {
+    if (!this.selectedSector() || !this.selectedManzana() || !this.selectedBloque()) {
       Swal.fire(
         'Error',
         'Por favor, seleccione un sector, manzana y bloque.',
@@ -135,21 +138,21 @@ export class AdquisicionComponent implements OnInit {
       inputValidator: (value) =>
         !value ? 'Debe ingresar una descripción' : null,
     }).then((result) => {
-      if (!result.isConfirmed) return;
+      const id_bloque = this.selectedBloque();
+      if (!result.isConfirmed || !id_bloque) return;
 
       const bloqueData = {
-        id_bloque: this.selectedBloque,
+        id_bloque,
         descripcion: result.value,
       };
 
       this.bloquesService.ponerEnVenta(bloqueData).subscribe({
         next: () => {
           this.cargarBloquesEnVenta();
-          this.mostrarFormAdmin = false;
-          this.selectedSector =
-            this.selectedManzana =
-            this.selectedBloque =
-              null;
+          this.mostrarFormAdmin.set(false);
+          this.selectedSector.set(null);
+          this.selectedManzana.set(null);
+          this.selectedBloque.set(null);
           Swal.fire({
             toast: true,
             position: 'top-end',
@@ -168,41 +171,25 @@ export class AdquisicionComponent implements OnInit {
   // ── Listado de espacios disponibles ────────────────────────
 
   cargarBloquesEnVenta(): void {
-    this.cargando = true;
+    this.cargando.set(true);
     this.bloquesService.getBloquesEnVenta().subscribe({
       next: (bloques) => {
-        this.espaciosDisponibles = bloques.map((bloque) => ({
+        this.espaciosDisponibles.set(bloques.map((bloque) => ({
           id_bloque_venta: bloque.id_bloque_venta,
           sector: bloque.sector,
           manzana: bloque.numero_manzana,
           bloque: bloque.numero_bloque,
           codigo: `${this.formatoDosDigitos(bloque.sector)}.${this.formatoDosDigitos(bloque.numero_manzana)}.${this.formatoDosDigitos(bloque.numero_bloque)}`,
           descripcion: bloque.descripcion,
-          imagenUrl: '',
-          cargandoImg: true,
-        }));
+          // La foto llega en la misma respuesta (antes: una petición extra por bloque)
+          imagenUrl: bloque.foto_url ?? '',
+          cargandoImg: false,
+        })));
 
-        this.cargando = false;
-
-        this.espaciosDisponibles.forEach((espacio) => {
-          const s = String(espacio.sector).padStart(2, '0');
-          const m = String(espacio.manzana).padStart(2, '0');
-          const b = String(espacio.bloque).padStart(2, '0');
-
-          this.bloquesService.getFotoBloque(s, m, b).subscribe({
-            next: (response) => {
-              espacio.imagenUrl = response.foto_url ?? '';
-              espacio.cargandoImg = false;
-            },
-            error: () => {
-              espacio.imagenUrl = '';
-              espacio.cargandoImg = false;
-            },
-          });
-        });
+        this.cargando.set(false);
       },
       error: () => {
-        this.cargando = false;
+        this.cargando.set(false);
         Swal.fire({
           toast: true,
           position: 'top-end',

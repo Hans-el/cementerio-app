@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { Fallecido } from '../../models/fallecido.models';
@@ -9,20 +9,18 @@ import { SeleccionarAccionExhumacionComponent } from '../seleccionar-accion-exhu
 import { EditarEspacioFallecidoComponent } from '../editar-espacio-fallecido/editar-espacio-fallecido.component';
 
 @Component({
-  selector: 'app-gestion-difuntos',
-  standalone: true,
-  imports: [FormsModule, CommonModule],
-  templateUrl: './gestion-difuntos.component.html',
-  styleUrls: ['./gestion-difuntos.component.css'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-gestion-difuntos',
+    imports: [FormsModule],
+    templateUrl: './gestion-difuntos.component.html',
+    styleUrls: ['./gestion-difuntos.component.css']
 })
 export class GestionDifuntosComponent {
+  activeModal = inject(NgbActiveModal);
+  private modalService = inject(NgbModal);
+
   mensajeError: string = '';
   cargando: boolean = false;
-
-  constructor(
-    public activeModal: NgbActiveModal,
-    private modalService: NgbModal,
-  ) {}
   abrirModalAnadir() {
     const modalRef = this.modalService.open(AnadirDifuntoComponent, {
       centered: true,

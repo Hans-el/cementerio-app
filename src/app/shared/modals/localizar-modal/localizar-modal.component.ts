@@ -1,8 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+
 import { DisponibilidadModalComponent } from '../disponibilidad-modal/disponibilidad-modal.component';
 import { ImageModalComponent } from '../../components/image-modal/image-modal.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
@@ -14,23 +14,29 @@ import { environment } from '../../../../environments/environment';
 import { BloquesService } from '../../../features/espacios/services/bloques.service';
 
 @Component({
-  selector: 'app-localizar-modal',
-  standalone: true,
-  imports: [FormsModule, CommonModule],
-  templateUrl: './localizar-modal.component.html',
-  styleUrls: ['./localizar-modal.component.css'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-localizar-modal',
+    imports: [FormsModule],
+    templateUrl: './localizar-modal.component.html',
+    styleUrls: ['./localizar-modal.component.css']
 })
 export class LocalizarModalComponent implements OnInit {
-  nombreFallecido: string = ''; // Nombre del fallecido a buscar
-  cargando: boolean = false; // Indicador de carga
-  resultadoBusqueda: any[] = []; // Resultados de la búsqueda
-  mensajeError: string = ''; // Mensaje de error en caso de fallo
-  sugerencias: string[] = []; // Sugerencias para autocompletado
+  activeModal = inject(NgbActiveModal);
+  private modalService = inject(NgbModal);
+  private fallecidoService = inject(FallecidoService);
+  private bloquesService = inject(BloquesService);
+  private router = inject(Router);
+
+  nombreFallecido = signal<string>(''); // Nombre del fallecido a buscar
+  cargando = signal<boolean>(false); // Indicador de carga
+  resultadoBusqueda = signal<any[]>([]); // Resultados de la búsqueda
+  mensajeError = signal<string>(''); // Mensaje de error en caso de fallo
+  sugerencias = signal<string[]>([]); // Sugerencias para autocompletado
   selectedImageUrl: string | null = null; // URL de la imagen seleccionada para el modal
   private searchTerms = new Subject<string>(); // Para el autocompletado, sugerido por angular docs
   environment = environment; // Para acceder a la URL del API en el template
-  imagenBloqueUrl: string = '';
-  imagenError: boolean = false;
+  imagenBloqueUrl = signal<string>('');
+  imagenError = signal<boolean>(false);
 
   filtros = {
     busqueda: '',
@@ -38,14 +44,6 @@ export class LocalizarModalComponent implements OnInit {
     manzana: null as number | null,
     bloque: null as number | null,
   };
-
-  constructor(
-    public activeModal: NgbActiveModal,
-    private modalService: NgbModal, // Servicio para abrir modales
-    private fallecidoService: FallecidoService,
-    private bloquesService: BloquesService,
-    private router: Router,
-  ) {}
 
   ngOnInit(): void {
     this.searchTerms
@@ -57,31 +55,31 @@ export class LocalizarModalComponent implements OnInit {
         ),
       )
       .subscribe((sugerencias) => {
-        this.sugerencias = sugerencias;
+        this.sugerencias.set(sugerencias);
       });
   }
 
   // Llama a este método cada vez que cambia el input
   onInputChange(): void {
-    this.searchTerms.next(this.nombreFallecido);
+    this.searchTerms.next(this.nombreFallecido());
   }
 
   // Selecciona una sugerencia del autocompletado
   seleccionarSugerencia(sugerencia: string): void {
-    this.nombreFallecido = sugerencia;
-    this.sugerencias = [];
+    this.nombreFallecido.set(sugerencia);
+    this.sugerencias.set([]);
   }
 
   openImageModal() {
-    if (!this.imagenBloqueUrl) {
-      this.mensajeError = 'No hay imagen disponible para este bloque.';
+    if (!this.imagenBloqueUrl()) {
+      this.mensajeError.set('No hay imagen disponible para este bloque.');
       return;
     }
     const modalRef = this.modalService.open(ImageModalComponent, {
       size: 'lg',
       centered: true,
     });
-    modalRef.componentInstance.selectedImageUrl = this.imagenBloqueUrl;
+    modalRef.componentInstance.selectedImageUrl = this.imagenBloqueUrl();
   }
 
   cargarFotoBloque(
@@ -95,56 +93,55 @@ export class LocalizarModalComponent implements OnInit {
 
     this.bloquesService.getFotoBloque(s, m, b).subscribe({
       next: (response) => {
-        this.imagenBloqueUrl = response.foto_url ?? '';
-        this.imagenError = !response.foto_url;
+        this.imagenBloqueUrl.set(response.foto_url ?? '');
+        this.imagenError.set(!response.foto_url);
       },
       error: () => {
-        this.imagenBloqueUrl = '';
-        this.imagenError = true;
-        this.mensajeError = 'Ocurrió un error al buscar la bóveda.';
-        this.cargando = false;
+        this.imagenBloqueUrl.set('');
+        this.imagenError.set(true);
+        this.mensajeError.set('Ocurrió un error al buscar la bóveda.');
+        this.cargando.set(false);
       },
     });
   }
 
   // Método para buscar la ubicación por el nombre del fallecido
   buscar(): void {
-    if (!this.nombreFallecido) {
-      this.mensajeError = 'Por favor, ingrese el nombre del fallecido.';
+    if (!this.nombreFallecido()) {
+      this.mensajeError.set('Por favor, ingrese el nombre del fallecido.');
       return;
     }
 
-    this.cargando = true;
-    this.mensajeError = '';
-    this.resultadoBusqueda = [];
+    this.cargando.set(true);
+    this.mensajeError.set('');
+    this.resultadoBusqueda.set([]);
 
     this.fallecidoService
-      .buscarBovedaPorNombre(this.nombreFallecido)
+      .buscarBovedaPorNombre(this.nombreFallecido())
       .subscribe({
         next: (data) => {
           if (data && data.length > 0) {
-            this.resultadoBusqueda = data.map((item) => ({
-              nombresector: item.sector_nombre,
+            this.resultadoBusqueda.set(data.map((item) => ({
+              nombresector: item.nombre_sector,
               sector: item.sector_cementerio,
               manzana: item.manzana,
               bloque: item.bloque_lote,
               espacio: item.numero,
-            }));
+            })));
 
             // Cargar imagen del bloque desde Supabase
-            const boveda = this.resultadoBusqueda[0];
+            const boveda = this.resultadoBusqueda()[0];
 
             this.cargarFotoBloque(boveda.sector, boveda.manzana, boveda.bloque);
           } else {
-            this.resultadoBusqueda = [];
-            this.imagenBloqueUrl = '';
-            this.imagenError = true;
+            this.resultadoBusqueda.set([]);
+            this.imagenBloqueUrl.set('');
+            this.imagenError.set(true);
 
-            this.mensajeError =
-              'No se encontró ninguna bóveda para el fallecido ingresado.';
+            this.mensajeError.set('No se encontró ninguna bóveda para el fallecido ingresado.');
           }
 
-          this.cargando = false;
+          this.cargando.set(false);
         },
       });
   }
@@ -179,7 +176,7 @@ export class LocalizarModalComponent implements OnInit {
         sector: boveda.sector,
         manzana: boveda.manzana,
         // Datos extra del fallecido localizado para mostrar en el popup del mapa
-        nombre: this.nombreFallecido,
+        nombre: this.nombreFallecido(),
         codigo: codigoCompleto,
         espacio: boveda.espacio ?? null,
       },

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { InhumacionService } from '../../../../core/services/inhumacion.service';
@@ -21,27 +21,27 @@ const DOCUMENTOS_REQUERIDOS = [
 ];
 
 @Component({
-  selector: 'app-solicitud-inhumacion',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './solicitud-inhumacion.component.html',
-  styleUrl: './solicitud-inhumacion.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-solicitud-inhumacion',
+    imports: [CommonModule, FormsModule],
+    templateUrl: './solicitud-inhumacion.component.html',
+    styleUrl: './solicitud-inhumacion.component.css'
 })
 export class SolicitudInhumacionComponent implements OnInit, PuedeSalir {
+  private inhumacionService = inject(InhumacionService);
+
   documentosRequeridos = DOCUMENTOS_REQUERIDOS;
-  archivos: (File | null)[] = new Array(DOCUMENTOS_REQUERIDOS.length).fill(
+  archivos = signal<(File | null)[]>(new Array(DOCUMENTOS_REQUERIDOS.length).fill(
     null,
-  );
-  solicitudActiva: SolicitudInhumacion | null = null;
-  documentosActivos: DocumentoInhumacion[] = [];
-  cargando = false;
-  enviando = false;
+  ));
+  solicitudActiva = signal<SolicitudInhumacion | null>(null);
+  documentosActivos = signal<DocumentoInhumacion[]>([]);
+  cargando = signal(false);
+  enviando = signal(false);
   reenviando = false;
-  modoNuevaSolicitud = false;
+  modoNuevaSolicitud = signal(false);
   readonly PRECIO = 10.81;
   readonly apiBase = new URL(environment.apiUrl).origin;
-
-  constructor(private inhumacionService: InhumacionService) {}
 
   ngOnInit(): void {
     this.verificarSolicitudActiva();
@@ -49,18 +49,18 @@ export class SolicitudInhumacionComponent implements OnInit, PuedeSalir {
 
   // Al entrar al componente verificamos si ya tiene solicitud activa
   verificarSolicitudActiva(): void {
-    this.cargando = true;
+    this.cargando.set(true);
     this.inhumacionService.getSolicitudActiva().subscribe({
       next: (solicitud) => {
-        this.solicitudActiva = solicitud;
+        this.solicitudActiva.set(solicitud);
         if (solicitud) {
           this.cargarDocumentosActivos(solicitud.id_solicitud);
         } else {
-          this.cargando = false;
+          this.cargando.set(false);
         }
       },
       error: () => {
-        this.cargando = false;
+        this.cargando.set(false);
       },
     });
   }
@@ -68,11 +68,11 @@ export class SolicitudInhumacionComponent implements OnInit, PuedeSalir {
   cargarDocumentosActivos(id_solicitud: number): void {
     this.inhumacionService.getDocumentos(id_solicitud).subscribe({
       next: (docs) => {
-        this.documentosActivos = docs;
-        this.cargando = false;
+        this.documentosActivos.set(docs);
+        this.cargando.set(false);
       },
       error: () => {
-        this.cargando = false;
+        this.cargando.set(false);
       },
     });
   }
@@ -102,25 +102,25 @@ export class SolicitudInhumacionComponent implements OnInit, PuedeSalir {
       input.value = '';
       return;
     }
-    this.archivos[index] = archivo;
+    this.archivos.update((lista) => lista.map((a, i) => (i === index ? archivo : a)));
   }
 
   eliminarArchivo(index: number): void {
-    this.archivos[index] = null;
+    this.archivos.update((lista) => lista.map((a, i) => (i === index ? null : a)));
     const input = document.getElementById(`doc-${index}`) as HTMLInputElement;
     if (input) input.value = '';
   }
 
-  get todosSubidos(): boolean {
-    return this.archivos.every((a) => a !== null);
-  }
+  todosSubidos = computed<boolean>(() => {
+    return this.archivos().every((a) => a !== null);
+  });
 
-  get totalSubidos(): number {
-    return this.archivos.filter((a) => a !== null).length;
-  }
+  totalSubidos = computed<number>(() => {
+    return this.archivos().filter((a) => a !== null).length;
+  });
 
   enviarSolicitud(): void {
-    if (!this.todosSubidos) {
+    if (!this.todosSubidos()) {
       Swal.fire(
         'Documentos incompletos',
         'Debes subir todos los documentos requeridos.',
@@ -130,7 +130,7 @@ export class SolicitudInhumacionComponent implements OnInit, PuedeSalir {
     }
     Swal.fire({
       title: '¿Enviar solicitud?',
-      html: `Se enviará tu solicitud con <strong>${this.totalSubidos} documentos</strong>.<br>
+      html: `Se enviará tu solicitud con <strong>${this.totalSubidos()} documentos</strong>.<br>
              Costo del trámite: <strong>$${this.PRECIO}</strong> (pago en administración).`,
       icon: 'question',
       showCancelButton: true,
@@ -139,11 +139,11 @@ export class SolicitudInhumacionComponent implements OnInit, PuedeSalir {
       confirmButtonColor: '#2d5a27',
     }).then((result) => {
       if (!result.isConfirmed) return;
-      this.enviando = true;
-      this.inhumacionService.crearSolicitud(this.archivos as File[]).subscribe({
+      this.enviando.set(true);
+      this.inhumacionService.crearSolicitud(this.archivos() as File[]).subscribe({
         next: () => {
-          this.enviando = false;
-          this.modoNuevaSolicitud = false; // <-- resetea la solicitud
+          this.enviando.set(false);
+          this.modoNuevaSolicitud.set(false); // <-- resetea la solicitud
           Swal.fire({
             title: '¡Solicitud enviada!',
             html: `Tu solicitud fue registrada. Recuerda cancelar <strong>$${this.PRECIO}</strong> en la administración.`,
@@ -152,7 +152,7 @@ export class SolicitudInhumacionComponent implements OnInit, PuedeSalir {
           }).then(() => this.verificarSolicitudActiva());
         },
         error: (err) => {
-          this.enviando = false;
+          this.enviando.set(false);
           Swal.fire(
             'Error',
             err.error?.message || 'No se pudo enviar la solicitud.',
@@ -203,7 +203,7 @@ export class SolicitudInhumacionComponent implements OnInit, PuedeSalir {
               'Documento reemplazado correctamente.',
               'success',
             );
-            this.cargarDocumentosActivos(this.solicitudActiva!.id_solicitud);
+            this.cargarDocumentosActivos(this.solicitudActiva()!.id_solicitud);
             input.value = '';
           },
           error: (err) => {
@@ -218,18 +218,18 @@ export class SolicitudInhumacionComponent implements OnInit, PuedeSalir {
     });
   }
 
-  get puedeEnviarNueva(): boolean {
+  puedeEnviarNueva = computed<boolean>(() => {
     return (
-      this.solicitudActiva?.estado === 'RECHAZADA' ||
-      this.solicitudActiva?.estado === 'APROBADA'
+      this.solicitudActiva()?.estado === 'RECHAZADA' ||
+      this.solicitudActiva()?.estado === 'APROBADA'
     );
-  }
+  });
 
   iniciarNuevaSolicitud(): void {
     Swal.fire({
       title: '¿Iniciar nueva solicitud?',
       html:
-        this.solicitudActiva?.estado === 'RECHAZADA'
+        this.solicitudActiva()?.estado === 'RECHAZADA'
           ? 'Tu solicitud anterior fue rechazada. Puedes enviar una nueva con los documentos corregidos.'
           : 'Tu solicitud anterior fue aprobada. ¿Deseas iniciar una nueva solicitud de inhumación?',
       icon: 'question',
@@ -239,15 +239,15 @@ export class SolicitudInhumacionComponent implements OnInit, PuedeSalir {
       confirmButtonColor: '#2d5a27',
     }).then((result) => {
       if (result.isConfirmed) {
-        this.modoNuevaSolicitud = true;
-        this.archivos = new Array(this.documentosRequeridos.length).fill(null);
+        this.modoNuevaSolicitud.set(true);
+        this.archivos.set(new Array(this.documentosRequeridos.length).fill(null));
       }
     });
   }
 
   cancelarNuevaSolicitud(): void {
-    this.modoNuevaSolicitud = false;
-    this.archivos = new Array(this.documentosRequeridos.length).fill(null);
+    this.modoNuevaSolicitud.set(false);
+    this.archivos.set(new Array(this.documentosRequeridos.length).fill(null));
   }
   urlDocumento(ruta: string): string {
     return `${this.apiBase}${ruta}`;
@@ -279,8 +279,8 @@ export class SolicitudInhumacionComponent implements OnInit, PuedeSalir {
     // Hay cambios sin guardar si:
     // 1. Está en modo nueva solicitud Y subió al menos un archivo
     // 2. No tiene solicitud activa (es la primera vez) Y subió al menos un archivo
-    const hayArchivos = this.archivos.some((a) => a !== null);
-    const enModoEdicion = this.modoNuevaSolicitud || !this.solicitudActiva;
-    return hayArchivos && enModoEdicion && !this.enviando;
+    const hayArchivos = this.archivos().some((a) => a !== null);
+    const enModoEdicion = this.modoNuevaSolicitud() || !this.solicitudActiva();
+    return hayArchivos && enModoEdicion && !this.enviando();
   }
 }

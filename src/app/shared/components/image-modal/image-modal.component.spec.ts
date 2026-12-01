@@ -1,3 +1,4 @@
+import { proveedoresTest } from '../../../../testing/proveedores-test';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ImageModalComponent } from './image-modal.component';
@@ -8,7 +9,8 @@ describe('ImageModalComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ImageModalComponent]
+      imports: [ImageModalComponent],
+      providers: proveedoresTest
     })
     .compileComponents();
 

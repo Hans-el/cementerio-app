@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { Fallecido } from '../../models/fallecido.models';
@@ -7,13 +7,16 @@ import { FallecidoService } from '../../services/fallecido.service';
 import Swal from 'sweetalert2';
 
 @Component({
-  selector: 'app-editar-difunto',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './editar-difunto.component.html',
-  styleUrls: ['./editar-difunto.component.css'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-editar-difunto',
+    imports: [FormsModule],
+    templateUrl: './editar-difunto.component.html',
+    styleUrls: ['./editar-difunto.component.css']
 })
 export class EditarDifuntoComponent {
+  activeModal = inject(NgbActiveModal);
+  private fallecidoService = inject(FallecidoService);
+
   fallecido: Fallecido = {
     id_fallecido: 0,
     nombre_completo: '',
@@ -23,11 +26,6 @@ export class EditarDifuntoComponent {
     fecha_exhumacion: '',
     observaciones: '',
   };
-
-  constructor(
-    public activeModal: NgbActiveModal,
-    private fallecidoService: FallecidoService,
-  ) {}
 
   guardarCambios(): void {
     this.fallecidoService

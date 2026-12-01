@@ -1,5 +1,5 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Ocupacion } from '../models/ocupacion.model'; // usamos el modelo de Ocupacion
 import { environment } from '../../../../environments/environment';
@@ -8,11 +8,9 @@ import { environment } from '../../../../environments/environment';
   providedIn: 'root',
 })
 export class OcupacionesService {
-  private apiUrl = environment.apiUrl + '/ocupaciones'; // Usamos la URL del entorno
-  //Este servicio se usa en el componente inicio
-  //Este servicio usa los datos del modelo de Ocupacion (models/ocupacion.model.ts)
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private apiUrl = environment.apiUrl + '/ocupaciones';
 
   /**
    * Obtener ocupaciones paginadas

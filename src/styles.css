@@ -1,5 +1,5 @@
-@import "bootstrap/dist/css/bootstrap.min.css";
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+/* Bootstrap y Bootstrap Icons se cargan una sola vez desde angular.json ("styles").
+   La fuente Inter se carga desde index.html (con preconnect) para no bloquear el renderizado. */
 
 /* 
    PALETA GLOBAL DEL SISTEMA (ajustar según la institución)

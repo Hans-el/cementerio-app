@@ -22,15 +22,17 @@
         <label for="sector" class="form-label">Sector</label>
         <select
           class="form-select"
-          [(ngModel)]="espacioEdit.id_sector"
+          [(ngModel)]="espacioEdit().id_sector"
           name="sector"
           (change)="onSectorChange()"
           required
-        >
+          >
           <option value="" disabled selected>Seleccione un sector</option>
-          <option *ngFor="let sector of sectores" [value]="sector.id_sector">
-            {{ sector.codigo }} - {{ sector.nombre }}
-          </option>
+          @for (sector of sectores(); track sector.id_sector) {
+            <option [value]="sector.id_sector">
+              {{ sector.codigo }} - {{ sector.nombre }}
+            </option>
+          }
         </select>
       </div>
 
@@ -38,16 +40,18 @@
         <label for="manzana" class="form-label">Manzana</label>
         <select
           class="form-select"
-          [(ngModel)]="espacioEdit.id_manzana"
+          [(ngModel)]="espacioEdit().id_manzana"
           name="manzana"
           (change)="onManzanaChange()"
-          [disabled]="!espacioEdit.id_sector"
+          [disabled]="!espacioEdit().id_sector"
           required
-        >
+          >
           <option value="" disabled selected>Seleccione una manzana</option>
-          <option *ngFor="let manzana of manzanas" [value]="manzana.id_manzana">
-            {{ manzana.numero_manzana }}
-          </option>
+          @for (manzana of manzanas(); track manzana.id_manzana) {
+            <option [value]="manzana.id_manzana">
+              {{ manzana.numero_manzana }}
+            </option>
+          }
         </select>
       </div>
 
@@ -55,30 +59,36 @@
         <label for="bloque" class="form-label">Bloque</label>
         <select
           class="form-select"
-          [(ngModel)]="espacioEdit.id_bloque"
+          [(ngModel)]="espacioEdit().id_bloque"
           name="bloque"
           (change)="onBloqueChange()"
-          [disabled]="!espacioEdit.id_manzana"
+          [disabled]="!espacioEdit().id_manzana"
           required
-        >
+          >
           <option value="" disabled selected>Seleccione un bloque</option>
-          <option *ngFor="let bloque of bloques" [value]="bloque.id_bloque">
-            Bloque {{ bloque.numero_bloque }}
-          </option>
+          @for (bloque of bloques(); track bloque.id_bloque) {
+            <option [value]="bloque.id_bloque">
+              Bloque {{ bloque.numero_bloque }}
+            </option>
+          }
         </select>
       </div>
     </div>
 
     <!-- ESPACIOS EXISTENTES -->
-    <div class="mt-3" *ngIf="espacios.length > 0">
-      <p class="fw-semibold text-muted mb-2">Espacios existentes</p>
-      <ul class="list-group">
-        <li class="list-group-item" *ngFor="let espacio of espacios">
-          <i class="bi bi-dot me-1"></i>
-          Espacio {{ espacio.numero_espacio }} — {{ espacio.tipo_espacio }}
-        </li>
-      </ul>
-    </div>
+    @if (espacios().length > 0) {
+      <div class="mt-3">
+        <p class="fw-semibold text-muted mb-2">Espacios existentes</p>
+        <ul class="list-group">
+          @for (espacio of espacios(); track espacio.id_espacio) {
+            <li class="list-group-item">
+              <i class="bi bi-dot me-1"></i>
+              Espacio {{ espacio.numero_espacio }} — {{ espacio.tipo_espacio }}
+            </li>
+          }
+        </ul>
+      </div>
+    }
 
     <!-- NUEVOS ESPACIOS -->
     <p class="fw-semibold text-muted mt-4 mb-2">Añadir nuevos espacios</p>
@@ -94,7 +104,7 @@
           [(ngModel)]="nuevosEspacios.cantidad_espacios"
           name="cantidad_espacios"
           required
-        />
+          />
       </div>
 
       <div class="col-md-6 mb-3">
@@ -104,13 +114,14 @@
           [(ngModel)]="nuevosEspacios.id_tipo_espacio"
           name="tipo_espacio"
           required
-        >
-          <option
-            *ngFor="let tipo of tiposEspacio"
-            [value]="tipo.id_tipo_espacio"
           >
-            {{ tipo.nombre }}
-          </option>
+          @for (tipo of tiposEspacio; track $index) {
+            <option
+              [value]="tipo.id_tipo_espacio"
+              >
+              {{ tipo.nombre }}
+            </option>
+          }
         </select>
       </div>
     </div>
@@ -122,7 +133,7 @@
     type="button"
     class="btn btn-danger fw-semibold"
     (click)="activeModal.dismiss()"
-  >
+    >
     Cerrar
   </button>
 
@@ -130,7 +141,7 @@
     type="button"
     class="btn btn-success fw-semibold"
     (click)="onSubmit()"
-  >
+    >
     <i class="bi bi-plus-circle me-1"></i>
     Añadir espacios
   </button>

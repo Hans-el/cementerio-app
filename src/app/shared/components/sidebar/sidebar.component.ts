@@ -1,10 +1,5 @@
-import {
-  Component,
-  HostListener,
-  ElementRef,
-  OnInit,
-  OnDestroy,
-} from '@angular/core';
+import { Component, HostListener, ElementRef, OnInit, OnDestroy, inject, signal, ChangeDetectionStrategy, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   NavigationEnd,
   Router,
@@ -12,7 +7,7 @@ import {
   RouterLinkActive,
 } from '@angular/router';
 import Swal from 'sweetalert2';
-import { CommonModule } from '@angular/common';
+
 import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { AuthService } from '../../../features/auth/services/auth.service';
@@ -26,47 +21,47 @@ import { PushService } from '../../../core/services/push.service';
 import { TramiteService } from '../../../features/tramites/services/tramite.service';
 
 @Component({
-  selector: 'app-sidebar',
-  standalone: true,
-  imports: [RouterLink, RouterLinkActive, CommonModule, NgbDropdownModule],
-  templateUrl: './sidebar.component.html',
-  styleUrls: ['./sidebar.component.css'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-sidebar',
+    imports: [RouterLink, RouterLinkActive, NgbDropdownModule],
+    templateUrl: './sidebar.component.html',
+    styleUrls: ['./sidebar.component.css']
 })
 export class SidebarComponent implements OnInit, OnDestroy {
-  solicitudesPendientes = 0;
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  private modalService = inject(NgbModal);
+  private elementRef = inject(ElementRef);
+  private cementerioService = inject(CementerioService);
+  private tramiteService = inject(TramiteService);
+  private pushService = inject(PushService);
+  private destroyRef = inject(DestroyRef);
+
+  solicitudesPendientes = signal(0);
   userRole: string = 'Invitado'; // Valor por defecto si no inicia sesión
   userName: string = ''; // Nombre del usuario para mostrar en el sidebar
-  isCollapsed = false; // Estado del sidebar
-  isMobile = false; // Estado para dispositivos móviles
+  isCollapsed = signal(false); // Estado del sidebar
+  isMobile = signal(false); // Estado para dispositivos móviles
   hover: boolean = false;
-  cementerioActivo: Cementerio | null = null;
+  // Cementerio activo como signal: se actualiza solo y se desuscribe al destruir el componente
+  cementerioActivo = toSignal(inject(CementerioService).getCementerioActivo(), { initialValue: null });
 
   private intervaloPendientes: any = null;
-
-  constructor(
-    private authService: AuthService,
-    private router: Router,
-    private modalService: NgbModal,
-    private elementRef: ElementRef,
-    private cementerioService: CementerioService,
-    private tramiteService: TramiteService,
-    private pushService: PushService,
-  ) {}
 
   // Este HostListener escucha los cambios en el tamaño de la ventana para adaptar el sidebar a dispositivos móviles
   @HostListener('window:resize')
   checkIfMobile() {
-    this.isMobile = window.innerWidth <= 768;
-    if (this.isMobile) {
-      this.isCollapsed = true;
+    this.isMobile.set(window.innerWidth <= 768);
+    if (this.isMobile()) {
+      this.isCollapsed.set(true);
     } else {
-      this.isCollapsed = false;
+      this.isCollapsed.set(false);
     }
   }
   // Cierra el sidebar al tocar fuera de él en móvil
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
-    if (!this.isMobile || this.isCollapsed) return;
+    if (!this.isMobile() || this.isCollapsed()) return;
 
     const clickDentroSidebar = this.elementRef.nativeElement.contains(
       event.target,
@@ -76,22 +71,22 @@ export class SidebarComponent implements OnInit, OnDestroy {
     );
 
     if (!clickDentroSidebar && !clickEnBotonToggle) {
-      this.isCollapsed = true;
+      this.isCollapsed.set(true);
     }
   }
 
   ngOnInit(): void {
     this.userRole = this.authService.getUserRole(); // Obtiene el rol al inicializar
     this.checkIfMobile();
-    this.cementerioService.getCementerioActivo().subscribe((c) => {
-      this.cementerioActivo = c;
-    });
     // Cierra el sidebar automáticamente al navegar en móvil
     this.router.events
-      .pipe(filter((event) => event instanceof NavigationEnd))
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe(() => {
-        if (this.isMobile) {
-          this.isCollapsed = true;
+        if (this.isMobile()) {
+          this.isCollapsed.set(true);
         }
       });
     if (this.userRole === 'admin' || this.userRole === 'superadmin') {
@@ -144,19 +139,19 @@ export class SidebarComponent implements OnInit, OnDestroy {
   cargarPendientes(): void {
     this.tramiteService.getPendientesCount().subscribe({
       next: (res) => {
-        this.solicitudesPendientes = res.total;
+        this.solicitudesPendientes.set(res.total);
       },
       error: () => {},
     });
   }
 
   toggleSidebar() {
-    this.isCollapsed = !this.isCollapsed;
+    this.isCollapsed.set(!this.isCollapsed());
   }
 
   cerrarEnMovil(): void {
-    if (this.isMobile) {
-      this.isCollapsed = true;
+    if (this.isMobile()) {
+      this.isCollapsed.set(true);
     }
   }
 

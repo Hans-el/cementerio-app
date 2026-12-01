@@ -36,35 +36,39 @@
         [(ngModel)]="nombreFallecido"
         (input)="onInputChange()"
         aria-label="Nombre del fallecido"
-        [class.border-success]="sugerencias.length > 0"
-      />
+        [class.border-success]="sugerencias().length > 0"
+        />
       <!-- Indicador de escritura -->
-      <span class="input-group-text bg-light border-0" *ngIf="nombreFallecido">
-        <i class="bi bi-pencil-fill text-success"></i>
-      </span>
+      @if (nombreFallecido()) {
+        <span class="input-group-text bg-light border-0">
+          <i class="bi bi-pencil-fill text-success"></i>
+        </span>
+      }
     </div>
 
     <!-- Lista de sugerencias - Diseño mejorado -->
-    <div
-      *ngIf="sugerencias.length > 0 && nombreFallecido.length > 0"
-      class="list-group position-absolute w-100 shadow-lg rounded-3 overflow-hidden"
-      style="z-index: 1000; max-height: 200px; overflow-y: auto"
-    >
-      <button
-        *ngFor="let sugerencia of sugerencias"
-        type="button"
-        class="list-group-item list-group-item-action border-0 py-2 px-3 d-flex align-items-center"
-        (click)="seleccionarSugerencia(sugerencia)"
-      >
-        <i class="bi bi-person-check-fill me-2 text-success small"></i>
-        {{ sugerencia }}
-      </button>
-    </div>
+    @if (sugerencias().length > 0 && nombreFallecido().length > 0) {
+      <div
+        class="list-group position-absolute w-100 shadow-lg rounded-3 overflow-hidden"
+        style="z-index: 1000; max-height: 200px; overflow-y: auto"
+        >
+        @for (sugerencia of sugerencias(); track $index) {
+          <button
+            type="button"
+            class="list-group-item list-group-item-action border-0 py-2 px-3 d-flex align-items-center"
+            (click)="seleccionarSugerencia(sugerencia)"
+            >
+            <i class="bi bi-person-check-fill me-2 text-success small"></i>
+            {{ sugerencia }}
+          </button>
+        }
+      </div>
+    }
 
     <small
       id="ayudaNombre"
       class="form-text text-muted d-flex align-items-center mt-2"
-    >
+      >
       <i class="bi me-1 text-success small"></i>
       Ingrese el nombre completo del fallecido para localizarlo.
     </small>
@@ -77,16 +81,19 @@
         type="button"
         class="btn btn-success w-100 py-2 d-flex align-items-center justify-content-center"
         (click)="buscar()"
-        [disabled]="cargando || !nombreFallecido"
-      >
-        <span
-          *ngIf="cargando"
-          class="spinner-border spinner-border-sm me-2"
-          role="status"
-          aria-hidden="true"
-        ></span>
-        <i class="bi me-2" *ngIf="!cargando"></i>
-        {{ cargando ? "Buscando..." : "Buscar" }}
+        [disabled]="cargando() || !nombreFallecido()"
+        >
+        @if (cargando()) {
+          <span
+            class="spinner-border spinner-border-sm me-2"
+            role="status"
+            aria-hidden="true"
+          ></span>
+        }
+        @if (!cargando()) {
+          <i class="bi me-2"></i>
+        }
+        {{ cargando() ? "Buscando..." : "Buscar" }}
       </button>
     </div>
     <div class="col-6">
@@ -94,180 +101,185 @@
         type="button"
         class="btn btn-outline-danger w-100 py-2"
         (click)="activeModal.dismiss()"
-      >
+        >
         <i class="bi me-2"></i>Cerrar
       </button>
     </div>
   </div>
 
   <!-- Spinner de carga mejorado -->
-  <div *ngIf="cargando" class="text-center my-4 py-3">
-    <div
-      class="spinner-border text-success"
-      role="status"
-      style="width: 3rem; height: 3rem"
-    >
-      <span class="visually-hidden">Cargando...</span>
+  @if (cargando()) {
+    <div class="text-center my-4 py-3">
+      <div
+        class="spinner-border text-success"
+        role="status"
+        style="width: 3rem; height: 3rem"
+        >
+        <span class="visually-hidden">Cargando...</span>
+      </div>
+      <p class="mt-3 text-muted mb-0">
+        <i class="bi bi-hourglass-split me-2"></i>Buscando bóveda...
+      </p>
     </div>
-    <p class="mt-3 text-muted mb-0">
-      <i class="bi bi-hourglass-split me-2"></i>Buscando bóveda...
-    </p>
-  </div>
+  }
 
   <!-- Resultados de búsqueda - Diseño profesional -->
-  <div
-    *ngIf="resultadoBusqueda && resultadoBusqueda.length > 0 && !cargando"
-    class="mt-3"
-  >
-    <!-- Header de resultados -->
-    <div class="d-flex align-items-center mb-3">
-      <div class="bg-success bg-opacity-10 p-2 rounded-3 me-2">
-        <i class="bi bi-check-lg text-success"></i>
-      </div>
-      <span class="fw-semibold text-dark">Bloque encontrado</span>
-      <span class="badge bg-light text-dark ms-2 px-2 py-1 rounded-pill">
-        {{ resultadoBusqueda.length }}
-        {{ resultadoBusqueda.length === 1 ? "resultado" : "resultados" }}
-      </span>
-    </div>
-
-    <!-- Tarjetas de resultados -->
+  @if (resultadoBusqueda() && resultadoBusqueda().length > 0 && !cargando()) {
     <div
-      *ngFor="let boveda of resultadoBusqueda"
-      class="card border-0 shadow-sm mb-3 overflow-hidden"
-    >
-      <div class="card-body p-0">
-        <!-- Cabecera de la tarjeta con código -->
-        <div class="bg-success bg-opacity-10 px-3 py-2 border-bottom">
-          <div class="d-flex align-items-center justify-content-between">
-            <span class="small text-muted">Código de Bloque</span>
-            <span
-              class="badge bg-success text-white px-3 py-2 rounded-3 fw-bold"
-            >
-              {{ formatoDosDigitos(boveda.sector) }}.{{
-                formatoDosDigitos(boveda.manzana)
-              }}.{{ formatoDosDigitos(boveda.bloque) }}
-            </span>
-          </div>
+      class="mt-3"
+      >
+      <!-- Header de resultados -->
+      <div class="d-flex align-items-center mb-3">
+        <div class="bg-success bg-opacity-10 p-2 rounded-3 me-2">
+          <i class="bi bi-check-lg text-success"></i>
         </div>
-
-        <!-- Información detallada en grid -->
-        <div class="p-3">
-          <div class="row g-3">
-            <!-- Ubicación -->
-            <div class="col-12">
-              <!-- Encabezados -->
-              <div class="d-flex justify-content-center align-items-center">
-                <div class="text-center">
-                  <div class="text-muted small fw-semibold">SECTOR</div>
-                </div>
-                <div class="mx-3 fw-bold text-secondary">.</div>
-                <div class="text-center">
-                  <div class="text-muted small fw-semibold">MANZANA</div>
-                </div>
-                <div class="mx-3 fw-bold text-secondary">.</div>
-                <div class="text-center">
-                  <div class="text-muted small fw-semibold">BLOQUE</div>
-                </div>
-              </div>
-              <!-- Código -->
-              <div class="text-center mt-1">
-                <div class="fw-bold fs-3 font-monospace text-success">
-                  {{ formatoDosDigitos(boveda.sector) }}.{{
-                    formatoDosDigitos(boveda.manzana)
-                  }}.{{ formatoDosDigitos(boveda.bloque) }}
-                </div>
-              </div>
-              <div class="col-12">
-                <div class="text-center">
-                  <div class="d-inline-block bg-light rounded-3 mb-1"></div>
-                  <div class="text-muted small">ESPACIO</div>
-                  <div class="fw-bold fs-3">
-                    {{ boveda.espacio }}
-                  </div>
-                </div>
-              </div>
-            </div>
-            <!-- Espacio -->
-          </div>
-
-          <!-- Imagen del bloque -->
-          <div class="mt-3">
-            <div class="d-flex align-items-center mb-2">
-              <i class="bi bi-image-fill text-success me-2"></i>
-              <span class="text-muted small fw-semibold">Vista del bloque</span>
-            </div>
-            <div
-              class="text-center bg-light rounded-3 p-3 border position-relative"
-            >
-              <img
-                [src]="imagenBloqueUrl"
-                class="img-fluid rounded-3 shadow-sm"
-                alt="Imagen del Bloque"
-                style="max-height: 150px; cursor: pointer"
-                (click)="openImageModal()"
-                *ngIf="!imagenError"
-              />
-              <div *ngIf="imagenError" class="py-3 text-muted">
-                <i class="bi bi-image fs-2 d-block mb-2"></i>
-                <small>No hay imagen disponible para este bloque</small>
-              </div>
-              <!-- Badge de zoom -->
-              <div class="position-absolute bottom-0 end-0 m-2">
+        <span class="fw-semibold text-dark">Bloque encontrado</span>
+        <span class="badge bg-light text-dark ms-2 px-2 py-1 rounded-pill">
+          {{ resultadoBusqueda()!.length }}
+          {{ resultadoBusqueda()!.length === 1 ? "resultado" : "resultados" }}
+        </span>
+      </div>
+      <!-- Tarjetas de resultados -->
+      @for (boveda of resultadoBusqueda(); track $index) {
+        <div
+          class="card border-0 shadow-sm mb-3 overflow-hidden"
+          >
+          <div class="card-body p-0">
+            <!-- Cabecera de la tarjeta con código -->
+            <div class="bg-success bg-opacity-10 px-3 py-2 border-bottom">
+              <div class="d-flex align-items-center justify-content-between">
+                <span class="small text-muted">Código de Bloque</span>
                 <span
-                  class="badge bg-dark bg-opacity-50 text-white px-2 py-1 rounded-pill small"
-                  style="cursor: pointer"
-                  (click)="openImageModal()"
-                >
-                  <i class="bi bi-arrows-fullscreen me-1"></i>Ampliar
+                  class="badge bg-success text-white px-3 py-2 rounded-3 fw-bold"
+                  >
+                  {{ formatoDosDigitos(boveda.sector) }}.{{
+                  formatoDosDigitos(boveda.manzana)
+                  }}.{{ formatoDosDigitos(boveda.bloque) }}
                 </span>
               </div>
             </div>
-          </div>
-
-          <!-- Botón de localización -->
-          <div class="d-grid mt-3">
-            <button
-              class="btn btn-success fw-bold"
-              (click)="localizarEnMapa(boveda)"
-            >
-              <i class="me-2"></i>
-              Localizar en Mapa
-              <i class="ms-2"></i>
-            </button>
+            <!-- Información detallada en grid -->
+            <div class="p-3">
+              <div class="row g-3">
+                <!-- Ubicación -->
+                <div class="col-12">
+                  <!-- Encabezados -->
+                  <div class="d-flex justify-content-center align-items-center">
+                    <div class="text-center">
+                      <div class="text-muted small fw-semibold">SECTOR</div>
+                    </div>
+                    <div class="mx-3 fw-bold text-secondary">.</div>
+                    <div class="text-center">
+                      <div class="text-muted small fw-semibold">MANZANA</div>
+                    </div>
+                    <div class="mx-3 fw-bold text-secondary">.</div>
+                    <div class="text-center">
+                      <div class="text-muted small fw-semibold">BLOQUE</div>
+                    </div>
+                  </div>
+                  <!-- Código -->
+                  <div class="text-center mt-1">
+                    <div class="fw-bold fs-3 font-monospace text-success">
+                      {{ formatoDosDigitos(boveda.sector) }}.{{
+                      formatoDosDigitos(boveda.manzana)
+                      }}.{{ formatoDosDigitos(boveda.bloque) }}
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <div class="text-center">
+                      <div class="d-inline-block bg-light rounded-3 mb-1"></div>
+                      <div class="text-muted small">ESPACIO</div>
+                      <div class="fw-bold fs-3">
+                        {{ boveda.espacio }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Espacio -->
+              </div>
+              <!-- Imagen del bloque -->
+              <div class="mt-3">
+                <div class="d-flex align-items-center mb-2">
+                  <i class="bi bi-image-fill text-success me-2"></i>
+                  <span class="text-muted small fw-semibold">Vista del bloque</span>
+                </div>
+                <div
+                  class="text-center bg-light rounded-3 p-3 border position-relative"
+                  >
+                  @if (!imagenError()) {
+                    <img
+                      [src]="imagenBloqueUrl()"
+                      class="img-fluid rounded-3 shadow-sm"
+                      alt="Imagen del Bloque"
+                      style="max-height: 150px; cursor: pointer"
+                      (click)="openImageModal()"
+                      />
+                  }
+                  @if (imagenError()) {
+                    <div class="py-3 text-muted">
+                      <i class="bi bi-image fs-2 d-block mb-2"></i>
+                      <small>No hay imagen disponible para este bloque</small>
+                    </div>
+                  }
+                  <!-- Badge de zoom -->
+                  <div class="position-absolute bottom-0 end-0 m-2">
+                    <span
+                      class="badge bg-dark bg-opacity-50 text-white px-2 py-1 rounded-pill small"
+                      style="cursor: pointer"
+                      (click)="openImageModal()"
+                      >
+                      <i class="bi bi-arrows-fullscreen me-1"></i>Ampliar
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <!-- Botón de localización -->
+              <div class="d-grid mt-3">
+                <button
+                  class="btn btn-success fw-bold"
+                  (click)="localizarEnMapa(boveda)"
+                  >
+                  <i class="me-2"></i>
+                  Localizar en Mapa
+                  <i class="ms-2"></i>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      }
     </div>
-  </div>
+  }
 
   <!-- Mensaje de error mejorado -->
-  <div
-    *ngIf="mensajeError && !cargando"
-    class="alert alert-danger border-0 bg-danger bg-opacity-10 d-flex align-items-center p-3 my-2"
-  >
-    <div class="bg-danger text-white p-2 rounded-3 me-3">
-      <i class="bi bi-exclamation-triangle-fill"></i>
-    </div>
-    <div>
-      <span class="fw-semibold text-danger d-block mb-1"
-        >Error en la búsqueda</span
+  @if (mensajeError() && !cargando()) {
+    <div
+      class="alert alert-danger border-0 bg-danger bg-opacity-10 d-flex align-items-center p-3 my-2"
       >
-      <span class="small text-danger">{{ mensajeError }}</span>
-    </div>
-  </div>
+      <div class="bg-danger text-white p-2 rounded-3 me-3">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+      </div>
+      <div>
+        <span class="fw-semibold text-danger d-block mb-1"
+          >Error en la búsqueda</span
+          >
+          <span class="small text-danger">{{ mensajeError() }}</span>
+        </div>
+      </div>
+    }
 
-  <!-- Mensaje informativo mejorado -->
-  <div
-    *ngIf="!cargando && !resultadoBusqueda.length && !mensajeError"
-    class="text-center py-4"
-  >
-    <div class="bg-light p-4 rounded-3">
-      <i class="bi fs-1 text-success opacity-50 mb-3"></i>
-      <p class="text-muted mb-2">¿No se encontró el fallecido?</p>
-      <p class="text-muted small mb-3">
-        Escribe el nombre completo o al menos un nombre y apellido.
-      </p>
-    </div>
+    <!-- Mensaje informativo mejorado -->
+    @if (!cargando() && !resultadoBusqueda().length && !mensajeError()) {
+      <div
+        class="text-center py-4"
+        >
+        <div class="bg-light p-4 rounded-3">
+          <i class="bi fs-1 text-success opacity-50 mb-3"></i>
+          <p class="text-muted mb-2">¿No se encontró el fallecido?</p>
+          <p class="text-muted small mb-3">
+            Escribe el nombre completo o al menos un nombre y apellido.
+          </p>
+        </div>
+      </div>
+    }
   </div>
-</div>

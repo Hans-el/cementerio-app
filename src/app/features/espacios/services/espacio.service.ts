@@ -1,31 +1,33 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import { Espacio } from '../models/espacio.model';
+import { RespuestaApi } from '../../../core/models/respuesta.model';
 @Injectable({
   providedIn: 'root',
 })
 export class EspacioService {
-  private apiUrl = environment.apiUrl + '/espacios'; // Usamos la URL del entorno
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private apiUrl = environment.apiUrl + '/espacios';
 
   // Obtener todos los espacios (opcionalmente por bloque)
-  getEspacios(idBloque?: number): Observable<any[]> {
-    const params: any = {};
+  getEspacios(idBloque?: number): Observable<Espacio[]> {
+    const params: Record<string, number> = {};
     if (idBloque) {
-      params.id_bloque = idBloque;
+      params['id_bloque'] = idBloque;
     }
-    return this.http.get<any[]>(this.apiUrl, { params });
+    return this.http.get<Espacio[]>(this.apiUrl, { params });
   }
 
   // Obtener solo los espacios disponibles (opcional por bloque)
-  getEspaciosDisponibles(idBloque?: number): Observable<any[]> {
-    const params: any = {};
+  getEspaciosDisponibles(idBloque?: number): Observable<Espacio[]> {
+    const params: Record<string, number> = {};
     if (idBloque) {
-      params.id_bloque = idBloque;
+      params['id_bloque'] = idBloque;
     }
-    return this.http.get<any[]>(`${this.apiUrl}/disponibles`, { params });
+    return this.http.get<Espacio[]>(`${this.apiUrl}/disponibles`, { params });
   }
 
   getResumenEspacios(): Observable<{
@@ -42,7 +44,7 @@ export class EspacioService {
     }>(`${this.apiUrl}/resumen`);
   }
   //eliminar espacio por id
-  eliminarEspacio(id_espacio: number): Observable<any> {
-    return this.http.delete<any>(`${this.apiUrl}/${id_espacio}`);
+  eliminarEspacio(id_espacio: number): Observable<RespuestaApi> {
+    return this.http.delete<RespuestaApi>(`${this.apiUrl}/${id_espacio}`);
   }
 }

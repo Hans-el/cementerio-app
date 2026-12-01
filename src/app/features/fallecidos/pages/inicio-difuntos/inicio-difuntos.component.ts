@@ -1,4 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subject, Subscription, debounceTime } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
@@ -8,19 +10,22 @@ import { FallecidoService } from '../../services/fallecido.service';
 import Swal from 'sweetalert2';
 
 @Component({
-  selector: 'app-inicio-difuntos',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './inicio-difuntos.component.html',
-  styleUrls: ['./inicio-difuntos.component.css'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-inicio-difuntos',
+    imports: [CommonModule, FormsModule],
+    templateUrl: './inicio-difuntos.component.html',
+    styleUrls: ['./inicio-difuntos.component.css']
 })
 export class InicioDifuntosComponent implements OnInit {
-  difuntos: any[] = [];
-  totalFallecidos: number = 0;
-  loading = false;
-  currentPage: number = 1;
+  private modalService = inject(NgbModal);
+  private fallecidoService = inject(FallecidoService);
+
+  difuntos = signal<any[]>([]);
+  totalFallecidos = signal(0);
+  loading = signal(false);
+  currentPage = signal(1);
   limit: number = 30;
-  totalPages: number = 0;
+  totalPages = signal(0);
   searchQuery: string = '';
   today: Date = new Date();
   fechaInicio: string = '';
@@ -28,20 +33,30 @@ export class InicioDifuntosComponent implements OnInit {
 
   filtros = { busqueda: '' };
 
-  constructor(
-    private modalService: NgbModal,
-    private fallecidoService: FallecidoService,
-  ) {}
+  // Búsqueda con debounce: espera a que el usuario deje de escribir antes de llamar al backend
+  private busqueda$ = new Subject<void>();
+  private peticionActual?: Subscription;
+
+  constructor() {
+    this.busqueda$
+      .pipe(debounceTime(350), takeUntilDestroyed())
+      .subscribe(() => {
+        this.currentPage.set(1);
+        this.cargarDifuntos();
+      });
+  }
 
   ngOnInit(): void {
     this.cargarDifuntos();
   }
 
   cargarDifuntos(): void {
-    this.loading = true;
-    this.fallecidoService
+    this.loading.set(true);
+    // Cancela la petición anterior: evita que una respuesta vieja pise a la nueva
+    this.peticionActual?.unsubscribe();
+    this.peticionActual = this.fallecidoService
       .getFallecidos(
-        this.currentPage,
+        this.currentPage(),
         this.limit,
         this.searchQuery || undefined,
         this.fechaInicio || undefined,
@@ -49,16 +64,16 @@ export class InicioDifuntosComponent implements OnInit {
       )
       .subscribe({
         next: (response) => {
-          this.difuntos = response.data.filter(
+          this.difuntos.set(response.data.filter(
             (d) => d.nombre_completo.toUpperCase() !== 'S/N',
-          );
-          this.totalFallecidos = response.total;
-          this.totalPages = response.totalPages;
-          this.loading = false;
+          ));
+          this.totalFallecidos.set(response.total);
+          this.totalPages.set(response.totalPages);
+          this.loading.set(false);
         },
         error: () => {
           console.error('Error al cargar los difuntos');
-          this.loading = false;
+          this.loading.set(false);
         },
       });
   }
@@ -71,7 +86,7 @@ export class InicioDifuntosComponent implements OnInit {
       )
       .subscribe({
         next: (data) => {
-          this.totalFallecidos = data.total;
+          this.totalFallecidos.set(data.total);
         },
         error: () => {
           console.error('Error al cargar el total de difuntos');
@@ -80,27 +95,26 @@ export class InicioDifuntosComponent implements OnInit {
   }
 
   onPageChange(page: number): void {
-    if (page >= 1 && page <= this.totalPages) {
-      this.currentPage = page;
+    if (page >= 1 && page <= this.totalPages()) {
+      this.currentPage.set(page);
       this.cargarDifuntos();
     }
   }
   onSearch(): void {
-    this.currentPage = 1;
-    this.cargarDifuntos();
+    this.busqueda$.next();
   }
   // Nuevo — limpiar todos los filtros
   limpiarFiltros(): void {
     this.searchQuery = '';
     this.fechaInicio = '';
     this.fechaFin = '';
-    this.currentPage = 1;
+    this.currentPage.set(1);
     this.cargarDifuntos();
   }
 
   get difuntosFiltrados(): any[] {
-    if (!this.filtros.busqueda) return this.difuntos;
-    return this.difuntos.filter((d) =>
+    if (!this.filtros.busqueda) return this.difuntos();
+    return this.difuntos().filter((d) =>
       d.nombre_completo
         .toLowerCase()
         .includes(this.filtros.busqueda.toLowerCase()),

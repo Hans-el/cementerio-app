@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -11,9 +11,9 @@ import {
   providedIn: 'root',
 })
 export class ExhumacionService {
-  private apiUrl = environment.apiUrl + '/exhumaciones';
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private apiUrl = environment.apiUrl + '/exhumaciones';
   crearSolicitud(archivos: File[]): Observable<any> {
     const formData = new FormData();
     archivos.forEach((archivo) => formData.append('documentos', archivo));

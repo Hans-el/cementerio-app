@@ -25,7 +25,7 @@
             </div>
             <div>
               <h6 class="resumen-label mb-1">Bóvedas</h6>
-              <h4 class="resumen-valor mb-0">{{ resumenEspacios.bovedas }}</h4>
+              <h4 class="resumen-valor mb-0">{{ resumenEspacios().bovedas }}</h4>
             </div>
           </div>
         </div>
@@ -42,7 +42,7 @@
             </div>
             <div>
               <h6 class="resumen-label mb-1">Nichos</h6>
-              <h4 class="resumen-valor mb-0">{{ resumenEspacios.nichos }}</h4>
+              <h4 class="resumen-valor mb-0">{{ resumenEspacios().nichos }}</h4>
             </div>
           </div>
         </div>
@@ -59,7 +59,7 @@
             </div>
             <div>
               <h6 class="resumen-label mb-1">Cruces</h6>
-              <h4 class="resumen-valor mb-0">{{ resumenEspacios.cruces }}</h4>
+              <h4 class="resumen-valor mb-0">{{ resumenEspacios().cruces }}</h4>
             </div>
           </div>
         </div>
@@ -76,7 +76,7 @@
             </div>
             <div>
               <h6 class="resumen-label mb-1">Lotes</h6>
-              <h4 class="resumen-valor mb-0">{{ resumenEspacios.lote }}</h4>
+              <h4 class="resumen-valor mb-0">{{ resumenEspacios().lote }}</h4>
             </div>
           </div>
         </div>
@@ -113,43 +113,49 @@
               <i class="bi bi-search text-muted"></i>
             </span>
             <input type="text" class="form-control form-control bg-light border-start-1 ps-2"
-              placeholder="Código de Bloque (Ej. 01.02.03) o Nombre del fallecido" [(ngModel)]="filtros.busqueda"
-              (ngModelChange)="buscarTexto()" />
+              placeholder="Código de Bloque (Ej. 01.02.03) o Nombre del fallecido" [(ngModel)]="filtros().busqueda"
+              (ngModelChange)="onBusquedaInput()" />
           </div>
         </div>
 
         <!-- SECTOR -->
         <div class="col-md-2">
           <label class="form-label text-muted small fw-semibold mb-1">Sector</label>
-          <select class="form-select form-select bg-light" [(ngModel)]="filtros.sector" (change)="onSectorChange()">
+          <select class="form-select form-select bg-light" [(ngModel)]="filtros().sector" (change)="onSectorChange()">
             <option [ngValue]="null">Todos</option>
-            <option *ngFor="let s of sectores" [ngValue]="s.codigo">
-              {{ ("0" + s.codigo).slice(-2) }}
-            </option>
+            @for (s of sectores(); track s.id_sector) {
+              <option [ngValue]="s.codigo">
+                {{ ("0" + s.codigo).slice(-2) }}
+              </option>
+            }
           </select>
         </div>
 
         <!-- MANZANA -->
         <div class="col-md-2">
           <label class="form-label text-muted small fw-semibold mb-1">Manzana</label>
-          <select class="form-select form-select bg-light" [(ngModel)]="filtros.manzana" (change)="onManzanaChange()"
-            [disabled]="!manzanas.length">
+          <select class="form-select form-select bg-light" [(ngModel)]="filtros().manzana" (change)="onManzanaChange()"
+            [disabled]="!manzanas().length">
             <option [ngValue]="null">Todas</option>
-            <option *ngFor="let m of manzanas" [ngValue]="m.numero_manzana">
-              {{ m.numero_manzana }}
-            </option>
+            @for (m of manzanas(); track m.id_manzana) {
+              <option [ngValue]="m.numero_manzana">
+                {{ m.numero_manzana }}
+              </option>
+            }
           </select>
         </div>
 
         <!-- BLOQUE -->
         <div class="col-md-2">
           <label class="form-label text-muted small fw-semibold mb-1">Bloque</label>
-          <select class="form-select form-select bg-light" [(ngModel)]="filtros.bloque" (change)="onBloqueChange()"
-            [disabled]="!bloques.length">
+          <select class="form-select form-select bg-light" [(ngModel)]="filtros().bloque" (change)="onBloqueChange()"
+            [disabled]="!bloques().length">
             <option [ngValue]="null">Todos</option>
-            <option *ngFor="let b of bloques" [ngValue]="b.numero_bloque">
-              {{ b.numero_bloque }}
-            </option>
+            @for (b of bloques(); track b.id_bloque) {
+              <option [ngValue]="b.numero_bloque">
+                {{ b.numero_bloque }}
+              </option>
+            }
           </select>
         </div>
       </div>
@@ -157,52 +163,59 @@
   </div>
 
   <!-- Panel imagen del bloque -->
-  <div *ngIf="imagenBloqueUrl" class="card card-imagen border-0 shadow-sm mb-4">
-    <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
-      <div class="d-flex align-items-center">
-        <i class="bi bi-image me-2 text-success"></i>
-        <h6 class="fw-semibold text-dark mb-0">
-          Vista del bloque
-          <span class="badge bg-success bg-opacity-10 text-success ms-2">{{ filtros.bloque }}</span>
-        </h6>
-      </div>
-      <div class="d-flex gap-2">
-        <button class="btn btn-outline-secondary btn-sm" (click)="verImagenBloque()" title="Ver imagen completa">
-          <i class="bi bi-arrows-fullscreen me-1"></i>Ampliar
-        </button>
-        <label class="btn btn-outline-success btn-sm mb-0" title="Actualizar imagen del bloque" style="cursor: pointer">
-          <i class="bi bi-cloud-upload me-1"></i>Actualizar
-          <input type="file" accept="image/*" class="d-none" (change)="actualizarImagenBloque($event)" />
-        </label>
-      </div>
-    </div>
-    <div class="card-body text-center py-3">
-      <img [src]="imagenBloqueUrl" class="img-fluid rounded-3" alt="Imagen del bloque"
-        style="max-height: 220px; cursor: pointer" (click)="verImagenBloque()" (error)="imagenError = true"
-        *ngIf="!imagenError" />
-      <div *ngIf="imagenError" class="py-4 text-muted">
-        <i class="bi bi-image fs-1 d-block mb-2"></i>
-        <small>No hay imagen disponible para este bloque</small>
-      </div>
-    </div>
-
-    <!-- QR del bloque -->
-    <div *ngIf="qrUrl" class="card-qr">
-      <div class="card-body text-center py-3">
-        <p class="text-muted small fw-semibold mb-2">
-          <i class="bi bi-qr-code me-1"></i>Código QR del bloque
-        </p>
-        <div>
-          <button class="btn btn-outline-success btn-sm" (click)="descargarQR()">
-            <i class="bi bi-download me-1"></i>Descargar QR
-          </button>
+  @if (imagenBloqueUrl()) {
+    <div class="card card-imagen border-0 shadow-sm mb-4">
+      <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+          <i class="bi bi-image me-2 text-success"></i>
+          <h6 class="fw-semibold text-dark mb-0">
+            Vista del bloque
+            <span class="badge bg-success bg-opacity-10 text-success ms-2">{{ filtros().bloque }}</span>
+          </h6>
         </div>
-        <p class="text-muted mt-2 mb-0" style="font-size:11px;">
-          Escanea para ver la información pública del bloque
-        </p>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary btn-sm" (click)="verImagenBloque()" title="Ver imagen completa">
+            <i class="bi bi-arrows-fullscreen me-1"></i>Ampliar
+          </button>
+          <label class="btn btn-outline-success btn-sm mb-0" title="Actualizar imagen del bloque" style="cursor: pointer">
+            <i class="bi bi-cloud-upload me-1"></i>Actualizar
+            <input type="file" accept="image/*" class="d-none" (change)="actualizarImagenBloque($event)" />
+          </label>
+        </div>
       </div>
+      <div class="card-body text-center py-3">
+        @if (!imagenError()) {
+          <img [src]="imagenBloqueUrl()" class="img-fluid rounded-3" alt="Imagen del bloque"
+            style="max-height: 220px; cursor: pointer" (click)="verImagenBloque()" (error)="imagenError.set(true)"
+            />
+        }
+        @if (imagenError()) {
+          <div class="py-4 text-muted">
+            <i class="bi bi-image fs-1 d-block mb-2"></i>
+            <small>No hay imagen disponible para este bloque</small>
+          </div>
+        }
+      </div>
+      <!-- QR del bloque -->
+      @if (qrUrl()) {
+        <div class="card-qr">
+          <div class="card-body text-center py-3">
+            <p class="text-muted small fw-semibold mb-2">
+              <i class="bi bi-qr-code me-1"></i>Código QR del bloque
+            </p>
+            <div>
+              <button class="btn btn-outline-success btn-sm" (click)="descargarQR()">
+                <i class="bi bi-download me-1"></i>Descargar QR
+              </button>
+            </div>
+            <p class="text-muted mt-2 mb-0" style="font-size:11px;">
+              Escanea para ver la información pública del bloque
+            </p>
+          </div>
+        </div>
+      }
     </div>
-  </div>
+  }
 
   <!-- Tabla de registros -->
   <div class="card card-tabla border-0 shadow-sm">
@@ -212,7 +225,7 @@
         <h6 class="fw-semibold text-dark mb-0">Listado de Ocupaciones</h6>
       </div>
       <span class="badge bg-light text-dark px-3 py-2 rounded-pill">
-        <i class="bi bi-list-ol me-2"></i>{{ ocupaciones.length }} registros
+        <i class="bi bi-list-ol me-2"></i>{{ ocupaciones().length }} registros
       </span>
     </div>
 
@@ -234,69 +247,77 @@
           </thead>
 
           <tbody class="border-0">
-            <tr *ngFor="let o of ocupacionesAgrupadas" class="border-bottom">
-              <td class="px-4">
-                <span class="badge badge-codigo px-3 py-2 rounded-3">
-                  {{ o.codigo_bloque }}
-                </span>
-              </td>
-              <td class="fw-medium">{{ "0" + o.sector_cementerio }}</td>
-              <td class="fw-medium">{{ o.manzana }}</td>
-              <td class="fw-medium">{{ o.bloque_lote }}</td>
-              <td>
+            @for (o of ocupacionesAgrupadas(); track $index) {
+              <tr class="border-bottom">
+                <td class="px-4">
+                  <span class="badge badge-codigo px-3 py-2 rounded-3">
+                    {{ o.codigo_bloque }}
+                  </span>
+                </td>
+                <td class="fw-medium">{{ "0" + o.sector_cementerio }}</td>
+                <td class="fw-medium">{{ o.manzana }}</td>
+                <td class="fw-medium">{{ o.bloque_lote }}</td>
+                <td>
                 <span class="badge" [ngClass]="{
                     'badge-tipo-boveda': o.tipo_ubicacion === 'BOVEDA',
                     'badge-tipo-nicho': o.tipo_ubicacion === 'NICHO',
                     'badge-tipo-cruz': o.tipo_ubicacion === 'CRUZ',
                     'badge-tipo-lote': o.tipo_ubicacion === 'LOTE',
                   }">
-                  {{ o.tipo_ubicacion }}
-                </span>
-              </td>
-              <td class="fw-medium">{{ o.numero }}</td>
-              <td>
-                <ng-container *ngIf="o.fallecidos.length > 0; else sinFallecido">
-                  <div *ngFor="let nombre of o.fallecidos" class="small">{{ nombre }}</div>
-                </ng-container>
-                <ng-template #sinFallecido>
-                  <span class="text-muted">—</span>
-                </ng-template>
-              </td>
-              <td>
-                <ng-container *ngIf="o.fechas.length > 0; else sinFecha">
-                  <div *ngFor="let fecha of o.fechas" class="small">
-                    {{ fecha ? (fecha | date: "dd MMM yyyy" : "UTC") : "—" }}
+                    {{ o.tipo_ubicacion }}
+                  </span>
+                </td>
+                <td class="fw-medium">{{ o.numero }}</td>
+                <td>
+                  @if (o.fallecidos.length > 0) {
+                    @for (nombre of o.fallecidos; track $index) {
+                      <div class="small">{{ nombre }}</div>
+                    }
+                  } @else {
+                    <span class="text-muted">—</span>
+                  }
+                </td>
+                <td>
+                  @if (o.fechas.length > 0) {
+                    @for (fecha of o.fechas; track $index) {
+                      <div class="small">
+                        {{ fecha ? (fecha | date: "dd MMM yyyy" : "UTC") : "—" }}
+                      </div>
+                    }
+                  } @else {
+                    <span class="text-muted">—</span>
+                  }
+                </td>
+                <td class="px-4">
+                  <div class="d-flex gap-2 justify-content-end">
+                    <button class="btn btn-eliminar btn-sm" (click)="eliminar(o)" title="Eliminar">
+                      <i class="bi bi-trash"></i>
+                    </button>
                   </div>
-                </ng-container>
-                <ng-template #sinFecha>
-                  <span class="text-muted">—</span>
-                </ng-template>
-              </td>
-              <td class="px-4">
-                <div class="d-flex gap-2 justify-content-end">
-                  <button class="btn btn-eliminar btn-sm" (click)="eliminar(o)" title="Eliminar">
-                    <i class="bi bi-trash"></i>
-                  </button>
-                </div>
-              </td>
-            </tr>
+                </td>
+              </tr>
+            }
 
-            <tr *ngIf="!ocupacionesAgrupadas.length && !loading">
-              <td colspan="9" class="text-center py-5">
-                <div class="py-4">
-                  <i class="bi bi-inbox fs-1 text-muted"></i>
-                  <p class="text-muted mb-0 mt-3">No se encontraron resultados</p>
-                </div>
-              </td>
-            </tr>
+            @if (!ocupacionesAgrupadas().length && !loading()) {
+              <tr>
+                <td colspan="9" class="text-center py-5">
+                  <div class="py-4">
+                    <i class="bi bi-inbox fs-1 text-muted"></i>
+                    <p class="text-muted mb-0 mt-3">No se encontraron resultados</p>
+                  </div>
+                </td>
+              </tr>
+            }
 
-            <tr *ngIf="loading">
-              <td colspan="9" class="text-center py-5">
-                <div class="spinner-border text-success" role="status">
-                  <span class="visually-hidden">Cargando...</span>
-                </div>
-              </td>
-            </tr>
+            @if (loading()) {
+              <tr>
+                <td colspan="9" class="text-center py-5">
+                  <div class="spinner-border text-success" role="status">
+                    <span class="visually-hidden">Cargando...</span>
+                  </div>
+                </td>
+              </tr>
+            }
           </tbody>
         </table>
       </div>
@@ -306,20 +327,20 @@
   <!-- Paginación -->
   <div class="d-flex justify-content-between align-items-center mt-4">
     <div class="text-muted small">
-      Mostrando página {{ page }} de {{ totalPages || 1 }}
+      Mostrando página {{ page() }} de {{ totalPages() || 1 }}
     </div>
     <nav aria-label="Navegación de páginas">
       <ul class="pagination pagination-sm mb-0">
-        <li class="page-item" [class.disabled]="page === 1">
+        <li class="page-item" [class.disabled]="page() === 1">
           <button class="page-link border-0 bg-light text-dark" (click)="paginaAnterior()">
             <i class="bi bi-chevron-left"></i>
             <span class="ms-1 d-none d-md-inline">Anterior</span>
           </button>
         </li>
         <li class="page-item">
-          <span class="page-link border-0 bg-success text-white fw-semibold">{{ page }}</span>
+          <span class="page-link border-0 bg-success text-white fw-semibold">{{ page() }}</span>
         </li>
-        <li class="page-item" [class.disabled]="page === totalPages">
+        <li class="page-item" [class.disabled]="page() === totalPages()">
           <button class="page-link border-0 bg-light text-dark" (click)="siguientePagina()">
             <span class="me-1 d-none d-md-inline">Siguiente</span>
             <i class="bi bi-chevron-right"></i>

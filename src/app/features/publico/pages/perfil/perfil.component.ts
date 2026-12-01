@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+
 import {
   ReactiveFormsModule,
   FormBuilder,
@@ -14,39 +14,36 @@ import { Cementerio } from '../../models/cementerio.model';
 import Swal from 'sweetalert2';
 
 @Component({
-  selector: 'app-perfil',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, NgbNavModule],
-  templateUrl: './perfil.component.html',
-  styleUrls: ['./perfil.component.css'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-perfil',
+    imports: [ReactiveFormsModule, NgbNavModule],
+    templateUrl: './perfil.component.html',
+    styleUrls: ['./perfil.component.css']
 })
 export class PerfilComponent implements OnInit {
-  tabActivo: 'datos' | 'contrasena' = 'datos';
-  guardando = false;
-  cambiando = false;
-  cargando = true;
+  private fb = inject(FormBuilder);
+  private perfilService = inject(PerfilService);
+  private authService = inject(AuthService);
+  private cementerioService = inject(CementerioService);
+
+  tabActivo = signal<'datos' | 'contrasena'>('datos');
+  guardando = signal(false);
+  cambiando = signal(false);
+  cargando = signal(true);
   userId: number = 0;
   userRol = '';
-  cementerioActivo: Cementerio | null = null;
+  cementerioActivo = signal<Cementerio | null>(null);
 
   // Mostrar/ocultar contraseñas
-  verActual = false;
-  verNueva = false;
-  verConfirm = false;
+  verActual = signal(false);
+  verNueva = signal(false);
+  verConfirm = signal(false);
 
   datosForm!: FormGroup;
   contrasenaForm!: FormGroup;
 
-  constructor(
-    private fb: FormBuilder,
-    private perfilService: PerfilService,
-    private authService: AuthService,
-    private cementerioService: CementerioService,
-  ) {}
-
   ngOnInit(): void {
-    this.cementerioActivo =
-      this.cementerioService.getCementerioActivoSnapshot();
+    this.cementerioActivo.set(this.cementerioService.getCementerioActivoSnapshot());
     this.userRol = this.authService.getUserRole();
 
     this.datosForm = this.fb.group({
@@ -83,14 +80,14 @@ export class PerfilComponent implements OnInit {
   }
 
   cargarPerfil(id: number): void {
-    this.cargando = true;
+    this.cargando.set(true);
     this.perfilService.getPerfil(id).subscribe({
       next: (data) => {
         this.datosForm.patchValue(data);
-        this.cargando = false;
+        this.cargando.set(false);
       },
       error: () => {
-        this.cargando = false;
+        this.cargando.set(false);
         Swal.fire('Error', 'No se pudo cargar el perfil.', 'error');
       },
     });
@@ -118,13 +115,13 @@ export class PerfilComponent implements OnInit {
       confirmButtonColor: '#2d5a27',
     }).then((result) => {
       if (!result.isConfirmed) return;
-      this.guardando = true;
+      this.guardando.set(true);
 
       this.perfilService
         .updatePerfil(this.userId, this.datosForm.value)
         .subscribe({
           next: () => {
-            this.guardando = false;
+            this.guardando.set(false);
             Swal.fire({
               toast: true,
               position: 'top-end',
@@ -135,7 +132,7 @@ export class PerfilComponent implements OnInit {
             });
           },
           error: (err) => {
-            this.guardando = false;
+            this.guardando.set(false);
             Swal.fire(
               'Error',
               err.error?.mensaje || 'No se pudo actualizar el perfil.',
@@ -153,13 +150,13 @@ export class PerfilComponent implements OnInit {
     }
 
     const { contrasenaActual, contrasenaNueva } = this.contrasenaForm.value;
-    this.cambiando = true;
+    this.cambiando.set(true);
 
     this.perfilService
       .cambiarContrasena(contrasenaActual, contrasenaNueva)
       .subscribe({
         next: () => {
-          this.cambiando = false;
+          this.cambiando.set(false);
           this.contrasenaForm.reset();
           Swal.fire({
             toast: true,
@@ -171,7 +168,7 @@ export class PerfilComponent implements OnInit {
           });
         },
         error: (err) => {
-          this.cambiando = false;
+          this.cambiando.set(false);
           Swal.fire(
             'Error',
             err.error?.mensaje || 'No se pudo cambiar la contraseña.',

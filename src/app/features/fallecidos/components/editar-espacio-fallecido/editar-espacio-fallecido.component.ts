@@ -1,5 +1,5 @@
 //modal de editar espacio de fallecido, permite seleccionar un fallecido y cambiar su espacio a otro.
-import { Component } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subject, debounceTime, distinctUntilChanged, switchMap } from 'rxjs';
@@ -10,41 +10,44 @@ import { BloquesService } from '../../../espacios/services/bloques.service';
 import { EspacioService } from '../../../espacios/services/espacio.service';
 import { FallecidoService } from '../../services/fallecido.service';
 import Swal from 'sweetalert2';
+import { Sector } from '../../../espacios/models/sector.model';
+import { Manzana } from '../../../espacios/models/manzana.model';
+import { Bloque } from '../../../espacios/models/bloque.model';
+import { Espacio } from '../../../espacios/models/espacio.model';
+import { FallecidoBusqueda } from '../../models/fallecido.models';
 
 @Component({
-  selector: 'app-editar-espacio-fallecido',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './editar-espacio-fallecido.component.html',
-  styleUrl: './editar-espacio-fallecido.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-editar-espacio-fallecido',
+    imports: [CommonModule, FormsModule],
+    templateUrl: './editar-espacio-fallecido.component.html',
+    styleUrl: './editar-espacio-fallecido.component.css'
 })
 export class EditarEspacioFallecidoComponent {
-  nombreFallecido: string = '';
-  fallecidoSeleccionado: any = null;
-  sugerenciasFallecidos: any[] = [];
-  imagenBloqueUrl: string = '';
-  imagenError: boolean = false;
+  activeModal = inject(NgbActiveModal);
+  private fallecidoService = inject(FallecidoService);
+  private sectoresService = inject(SectoresService);
+  private manzanasService = inject(ManzanasService);
+  private bloquesService = inject(BloquesService);
+  private espaciosService = inject(EspacioService);
 
-  sectores: any[] = [];
-  nuevasManzanas: any[] = [];
-  nuevosBloques: any[] = [];
-  nuevosEspacios: any[] = [];
+  nombreFallecido: string = '';
+  fallecidoSeleccionado = signal<any>(null);
+  sugerenciasFallecidos = signal<FallecidoBusqueda[]>([]);
+  imagenBloqueUrl = signal<string>('');
+  imagenError = signal<boolean>(false);
+
+  sectores = signal<Sector[]>([]);
+  nuevasManzanas = signal<Manzana[]>([]);
+  nuevosBloques = signal<Bloque[]>([]);
+  nuevosEspacios = signal<Espacio[]>([]);
 
   nuevoSector: number = 0;
-  nuevaManzana: number = 0;
-  nuevoBloque: number = 0;
-  nuevoEspacio: number = 0;
+  nuevaManzana = signal<number>(0);
+  nuevoBloque = signal<number>(0);
+  nuevoEspacio = signal<number>(0);
 
   private searchTerms = new Subject<string>();
-
-  constructor(
-    public activeModal: NgbActiveModal,
-    private fallecidoService: FallecidoService,
-    private sectoresService: SectoresService,
-    private manzanasService: ManzanasService,
-    private bloquesService: BloquesService,
-    private espaciosService: EspacioService,
-  ) {}
 
   ngOnInit(): void {
     this.cargarSectores();
@@ -57,13 +60,13 @@ export class EditarEspacioFallecidoComponent {
         ),
       )
       .subscribe((fallecidos) => {
-        this.sugerenciasFallecidos = fallecidos;
+        this.sugerenciasFallecidos.set(fallecidos);
       });
   }
 
   cargarSectores(): void {
     this.sectoresService.getSectores().subscribe((sectores) => {
-      this.sectores = sectores;
+      this.sectores.set(sectores);
     });
   }
 
@@ -72,7 +75,7 @@ export class EditarEspacioFallecidoComponent {
   }
 
   seleccionarFallecido(fallecido: any): void {
-    this.fallecidoSeleccionado = {
+    this.fallecidoSeleccionado.set({
       id_fallecido: fallecido.id_fallecido,
       nombre_completo: fallecido.nombre_completo,
       codigo_bloque: fallecido.codigo_bloque,
@@ -80,58 +83,58 @@ export class EditarEspacioFallecidoComponent {
       manzana: fallecido.codigo_bloque.split('.')[1],
       bloque: fallecido.codigo_bloque.split('.')[2],
       espacio: fallecido.numero,
-    };
+    });
 
-    this.sugerenciasFallecidos = [];
+    this.sugerenciasFallecidos.set([]);
 
     this.cargarFotoBloque(
-      this.fallecidoSeleccionado.sector,
-      this.fallecidoSeleccionado.manzana,
-      this.fallecidoSeleccionado.bloque,
+      this.fallecidoSeleccionado().sector,
+      this.fallecidoSeleccionado().manzana,
+      this.fallecidoSeleccionado().bloque,
     );
   }
 
   onNuevoSectorChange(): void {
-    this.nuevaManzana = 0;
-    this.nuevoBloque = 0;
-    this.nuevoEspacio = 0;
-    this.nuevasManzanas = [];
-    this.nuevosBloques = [];
-    this.nuevosEspacios = [];
+    this.nuevaManzana.set(0);
+    this.nuevoBloque.set(0);
+    this.nuevoEspacio.set(0);
+    this.nuevasManzanas.set([]);
+    this.nuevosBloques.set([]);
+    this.nuevosEspacios.set([]);
 
     if (this.nuevoSector) {
       this.manzanasService
         .getManzanasid(this.nuevoSector)
         .subscribe((manzanas) => {
-          this.nuevasManzanas = manzanas;
+          this.nuevasManzanas.set(manzanas);
         });
     }
   }
 
   onNuevaManzanaChange(): void {
-    this.nuevoBloque = 0;
-    this.nuevoEspacio = 0;
-    this.nuevosBloques = [];
-    this.nuevosEspacios = [];
+    this.nuevoBloque.set(0);
+    this.nuevoEspacio.set(0);
+    this.nuevosBloques.set([]);
+    this.nuevosEspacios.set([]);
 
-    if (this.nuevaManzana) {
+    if (this.nuevaManzana()) {
       this.bloquesService
-        .getBloquesid(this.nuevaManzana)
+        .getBloquesid(this.nuevaManzana())
         .subscribe((bloques) => {
-          this.nuevosBloques = bloques;
+          this.nuevosBloques.set(bloques);
         });
     }
   }
 
   onNuevoBloqueChange(): void {
-    this.nuevoEspacio = 0;
-    this.nuevosEspacios = [];
+    this.nuevoEspacio.set(0);
+    this.nuevosEspacios.set([]);
 
-    if (this.nuevoBloque) {
+    if (this.nuevoBloque()) {
       this.espaciosService
-        .getEspacios(this.nuevoBloque)
+        .getEspacios(this.nuevoBloque())
         .subscribe((espacios) => {
-          this.nuevosEspacios = espacios;
+          this.nuevosEspacios.set(espacios);
         });
     }
   }
@@ -151,18 +154,18 @@ export class EditarEspacioFallecidoComponent {
 
     this.bloquesService.getFotoBloque(s, m, b).subscribe({
       next: (response) => {
-        this.imagenBloqueUrl = response.foto_url ?? '';
-        this.imagenError = !response.foto_url;
+        this.imagenBloqueUrl.set(response.foto_url ?? '');
+        this.imagenError.set(!response.foto_url);
       },
       error: () => {
-        this.imagenBloqueUrl = '';
-        this.imagenError = true;
+        this.imagenBloqueUrl.set('');
+        this.imagenError.set(true);
       },
     });
   }
   //usamos Swal alert para mostrar mensajes de éxito o error al guardar los cambios. En caso de éxito, se cierra el modal y se muestra un mensaje de confirmación. En caso de error, se muestra un mensaje con el detalle del error.
   guardarCambios(): void {
-    if (!this.fallecidoSeleccionado || !this.nuevoEspacio) {
+    if (!this.fallecidoSeleccionado() || !this.nuevoEspacio()) {
       Swal.fire(
         'Error',
         'Por favor, seleccione un fallecido y un nuevo espacio.',
@@ -172,13 +175,13 @@ export class EditarEspacioFallecidoComponent {
     }
 
     const data = {
-      id_fallecido: this.fallecidoSeleccionado.id_fallecido,
-      id_espacio_nuevo: this.nuevoEspacio,
+      id_fallecido: this.fallecidoSeleccionado().id_fallecido,
+      id_espacio_nuevo: this.nuevoEspacio(),
     };
 
     Swal.fire({
       title: '¿Confirmar cambio de espacio?',
-      text: `¿Desea cambiar el espacio del fallecido ${this.fallecidoSeleccionado.nombre_completo}?`,
+      text: `¿Desea cambiar el espacio del fallecido ${this.fallecidoSeleccionado().nombre_completo}?`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Sí, cambiar',

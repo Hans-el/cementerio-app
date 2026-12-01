@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
@@ -8,9 +8,9 @@ import { BitacoraResponse } from '../models/bitacora.model';
   providedIn: 'root',
 })
 export class BitacoraService {
-  private apiUrl = environment.apiUrl + '/bitacora';
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private apiUrl = environment.apiUrl + '/bitacora';
   getBitacora(filtros: {
     page?: number;
     limit?: number;

@@ -1,3 +1,4 @@
+import { proveedoresTest } from '../../../../../testing/proveedores-test';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EditarEspaciosComponent } from './editar-espacios.component';
@@ -8,7 +9,8 @@ describe('EditarEspaciosComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [EditarEspaciosComponent]
+      imports: [EditarEspaciosComponent],
+      providers: proveedoresTest
     })
     .compileComponents();
 

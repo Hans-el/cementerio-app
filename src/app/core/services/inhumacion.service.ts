@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { Observable } from 'rxjs';
@@ -11,8 +11,9 @@ import {
   providedIn: 'root',
 })
 export class InhumacionService {
-  private apiUrl = environment.apiUrl + '/inhumaciones'; // Usamos la URL del entorno
-  constructor(private http: HttpClient) {}
+  private http = inject(HttpClient);
+
+  private apiUrl = environment.apiUrl + '/inhumaciones';
 
   /**
    * Usuario envía solicitud con los 7 PDFs.

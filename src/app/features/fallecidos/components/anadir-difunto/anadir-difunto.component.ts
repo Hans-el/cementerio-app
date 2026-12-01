@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import Swal from 'sweetalert2';
@@ -8,15 +8,26 @@ import { ManzanasService } from '../../../espacios/services/manzanas.service';
 import { BloquesService } from '../../../espacios/services/bloques.service';
 import { EspacioService } from '../../../espacios/services/espacio.service';
 import { FallecidoService } from '../../services/fallecido.service';
+import { Sector } from '../../../espacios/models/sector.model';
+import { Manzana } from '../../../espacios/models/manzana.model';
+import { Bloque } from '../../../espacios/models/bloque.model';
+import { Espacio } from '../../../espacios/models/espacio.model';
 
 @Component({
-  selector: 'app-anadir-difunto',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './anadir-difunto.component.html',
-  styleUrls: ['./anadir-difunto.component.css'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-anadir-difunto',
+    imports: [FormsModule],
+    templateUrl: './anadir-difunto.component.html',
+    styleUrls: ['./anadir-difunto.component.css']
 })
 export class AnadirDifuntoComponent implements OnInit {
+  activeModal = inject(NgbActiveModal);
+  private sectoresService = inject(SectoresService);
+  private manzanasService = inject(ManzanasService);
+  private bloquesService = inject(BloquesService);
+  private espacioService = inject(EspacioService);
+  private fallecidoService = inject(FallecidoService);
+
   // Variable para limitar la fecha de fallecimiento a hoy
   today: string = new Date().toISOString().split('T')[0];
   // Datos del difunto
@@ -30,24 +41,15 @@ export class AnadirDifuntoComponent implements OnInit {
   };
 
   // Selectores
-  sectores: any[] = [];
-  manzanas: any[] = [];
-  bloques: any[] = [];
-  espacios: any[] = [];
+  sectores = signal<Sector[]>([]);
+  manzanas = signal<Manzana[]>([]);
+  bloques = signal<Bloque[]>([]);
+  espacios = signal<Espacio[]>([]);
 
   // Valores seleccionados
   selectedSector: number | null = null;
-  selectedManzana: number | null = null;
-  selectedBloque: number | null = null;
-
-  constructor(
-    public activeModal: NgbActiveModal,
-    private sectoresService: SectoresService,
-    private manzanasService: ManzanasService,
-    private bloquesService: BloquesService,
-    private espacioService: EspacioService,
-    private fallecidoService: FallecidoService,
-  ) {}
+  selectedManzana = signal<number | null>(null);
+  selectedBloque = signal<number | null>(null);
 
   ngOnInit(): void {
     this.cargarSectores();
@@ -57,7 +59,7 @@ export class AnadirDifuntoComponent implements OnInit {
     this.sectoresService.getSectores().subscribe({
       // Sin parámetros
       next: (sectores) => {
-        this.sectores = sectores;
+        this.sectores.set(sectores);
       },
       error: () => {
         Swal.fire('Error', 'No se pudieron cargar los sectores', 'error');
@@ -69,10 +71,10 @@ export class AnadirDifuntoComponent implements OnInit {
     if (!this.selectedSector) return;
     this.manzanasService.getManzanasid(this.selectedSector).subscribe({
       next: (manzanas) => {
-        this.manzanas = manzanas;
-        this.selectedManzana = null;
-        this.bloques = [];
-        this.espacios = [];
+        this.manzanas.set(manzanas);
+        this.selectedManzana.set(null);
+        this.bloques.set([]);
+        this.espacios.set([]);
       },
       error: () => {
         Swal.fire('Error', 'No se pudieron cargar las manzanas', 'error');
@@ -81,12 +83,13 @@ export class AnadirDifuntoComponent implements OnInit {
   }
 
   onManzanaChange(): void {
-    if (!this.selectedManzana) return;
-    this.bloquesService.getBloquesid(this.selectedManzana).subscribe({
+    const selectedManzana = this.selectedManzana();
+    if (!selectedManzana) return;
+    this.bloquesService.getBloquesid(selectedManzana).subscribe({
       next: (bloques) => {
-        this.bloques = bloques;
-        this.selectedBloque = null;
-        this.espacios = [];
+        this.bloques.set(bloques);
+        this.selectedBloque.set(null);
+        this.espacios.set([]);
       },
       error: () => {
         Swal.fire('Error', 'No se pudieron cargar los bloques', 'error');
@@ -95,10 +98,11 @@ export class AnadirDifuntoComponent implements OnInit {
   }
 
   onBloqueChange(): void {
-    if (!this.selectedBloque) return;
-    this.espacioService.getEspacios(this.selectedBloque).subscribe({
+    const selectedBloque = this.selectedBloque();
+    if (!selectedBloque) return;
+    this.espacioService.getEspacios(selectedBloque).subscribe({
       next: (espacios) => {
-        this.espacios = espacios;
+        this.espacios.set(espacios);
       },
       error: (err) => {
         console.error('Error al cargar espacios:', err);

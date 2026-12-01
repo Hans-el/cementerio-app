@@ -1,7 +1,7 @@
 <section class="login-wrapper">
   <!-- Botón para regresar a la selección de cementerio -->
   <div class="back-button-wrapper mb-3 d-flex justify-content-start">
-    <a [routerLink]="['/cementerios']" class="back-button">
+    <a [routerLink]="['/cementerios()']" class="back-button">
       <!-- <i class="bi bi-arrow-left"></i> -->
       Cementerios
     </a>
@@ -13,12 +13,14 @@
         <img src="assets/favicon.png" alt="Logo-cementerio" class="logo mb-2" />
       </div>
       <h4 class="mb-3 text-center fw-bold">
-        {{ cementerioActivo?.nombre }}
+        {{ cementerioActivo()?.nombre }}
       </h4>
 
-      <p class="text-white text-center small mb-3" *ngIf="cementerioActivo">
-        {{ cementerioActivo.direccion }}
-      </p>
+      @if (cementerioActivo(); as cem) {
+        <p class="text-white text-center small mb-3">
+          {{ cem.direccion }}
+        </p>
+      }
 
       <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="mt-4">
         <!-- Cédula -->
@@ -26,29 +28,33 @@
           <input type="text" class="form-control" id="cedula" formControlName="cedula" placeholder="Cédula"
             maxlength="10" inputmode="numeric" pattern="[0-9]{10}" />
           <label for="cedula">Cédula</label>
-          <div *ngIf="
-              loginForm.get('cedula')?.invalid &&
-              loginForm.get('cedula')?.touched
-            " class="text-danger">
-            La cédula es obligatoria.
-          </div>
+          @if (
+            loginForm.get('cedula')?.invalid &&
+            loginForm.get('cedula')?.touched
+            ) {
+            <div class="text-danger">
+              La cédula es obligatoria.
+            </div>
+          }
         </div>
 
         <!-- Contraseña con icono -->
         <div class="mb-3 position-relative form-floating">
-          <input [type]="showPassword ? 'text' : 'password'" class="form-control" id="contrasena"
+          <input [type]="showPassword() ? 'text' : 'password'" class="form-control" id="contrasena"
             formControlName="contrasena" placeholder="Contraseña" />
           <label for="contrasena">Contraseña</label>
           <button type="button" class="toggle-password btn btn-link position-absolute end-5 top-5 h-100"
             (click)="togglePasswordVisibility()">
-            <i class="bi" [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
+            <i class="bi" [ngClass]="showPassword() ? 'bi-eye-slash' : 'bi-eye'"></i>
           </button>
-          <div *ngIf="
-              loginForm.get('contrasena')?.invalid &&
-              loginForm.get('contrasena')?.touched
-            " class="text-danger">
-            La contraseña es obligatoria.
-          </div>
+          @if (
+            loginForm.get('contrasena')?.invalid &&
+            loginForm.get('contrasena')?.touched
+            ) {
+            <div class="text-danger">
+              La contraseña es obligatoria.
+            </div>
+          }
         </div>
 
         <!-- Recordarme -->
@@ -60,12 +66,14 @@
         <!-- Botón -->
         <div class="d-grid">
           <button class="btn btn-primary btn-lg" type="submit">
-            <ng-container *ngIf="!loading"> Iniciar Sesión </ng-container>
-            <ng-container *ngIf="loading">
+            @if (!loading()) {
+              Iniciar Sesión
+            }
+            @if (loading()) {
               <span class="spinner-border spinner-border-sm me-2" role="status">
               </span>
               Iniciando sesión...
-            </ng-container>
+            }
           </button>
         </div>
       </form>

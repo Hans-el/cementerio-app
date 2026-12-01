@@ -1,6 +1,8 @@
+// Manzana tal como la devuelve GET /api/manzanas
 export interface Manzana {
     id_manzana: number;
-    id_sector: number;
     numero_manzana: number;
-    descripcion: string;
+    sector_codigo: number;
+    id_sector?: number;
+    descripcion?: string;
 }

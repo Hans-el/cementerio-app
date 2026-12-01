@@ -1,35 +1,34 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { OnInit } from '@angular/core';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { SectoresService } from '../../services/sectores.service';
 import { ManzanasService } from '../../services/manzanas.service';
 import Swal from 'sweetalert2';
+import { Sector } from '../../models/sector.model';
 
 @Component({
-  selector: 'app-anadir-manzana',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './anadir-manzana.component.html',
-  styleUrl: './anadir-manzana.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-anadir-manzana',
+    imports: [FormsModule],
+    templateUrl: './anadir-manzana.component.html',
+    styleUrl: './anadir-manzana.component.css'
 })
 export class AnadirManzanaComponent implements OnInit {
+  activeModal = inject(NgbActiveModal);
+  private sectoresService = inject(SectoresService);
+  private manzanasService = inject(ManzanasService);
+
   // Modelo para la nueva manzana
-  nuevaManzana: any = {
+  nuevaManzana = signal<any>({
     id_sector: null,
     numero_manzana: null,
     descripcion: '',
-  };
+  });
   // Listas para los selectores
-  sectores: any[] = [];
+  sectores = signal<Sector[]>([]);
   manzanas: any[] = [];
-
-  constructor(
-    public activeModal: NgbActiveModal,
-    private sectoresService: SectoresService,
-    private manzanasService: ManzanasService,
-  ) {}
 
   ngOnInit(): void {
     this.cargarSectores();
@@ -39,7 +38,7 @@ export class AnadirManzanaComponent implements OnInit {
   cargarSectores(): void {
     this.sectoresService.getSectores().subscribe({
       next: (sectores) => {
-        this.sectores = sectores;
+        this.sectores.set(sectores);
       },
       error: () => {
         Swal.fire('Error', 'No se pudieron cargar los sectores', 'error');
@@ -48,11 +47,11 @@ export class AnadirManzanaComponent implements OnInit {
   }
   // Cuando el sector es seleccionado, cargamos las manzanas de ese sector
   onSectorChange(): void {
-    if (!this.nuevaManzana.id_sector) return;
-    this.manzanasService.getManzanasid(this.nuevaManzana.id_sector).subscribe({
+    if (!this.nuevaManzana().id_sector) return;
+    this.manzanasService.getManzanasid(this.nuevaManzana().id_sector).subscribe({
       next: (manzanas) => {
         this.manzanas = manzanas;
-        this.nuevaManzana.numero_manzana = this.obtenerSiguienteNumeroManzana();
+        this.nuevaManzana.update((o) => ({ ...o, numero_manzana: this.obtenerSiguienteNumeroManzana() }));
       },
       error: () => {
         Swal.fire('Error', 'No se pudieron cargar las manzanas', 'error');
@@ -75,12 +74,12 @@ export class AnadirManzanaComponent implements OnInit {
 
   // Enviar el formulario para crear la nueva manzana
   onSubmit(): void {
-    if (!this.nuevaManzana.id_sector || !this.nuevaManzana.numero_manzana) {
+    if (!this.nuevaManzana().id_sector || !this.nuevaManzana().numero_manzana) {
       Swal.fire('Error', 'Todos los campos son obligatorios', 'error');
       return;
     }
 
-    this.manzanasService.createManzana(this.nuevaManzana).subscribe({
+    this.manzanasService.createManzana(this.nuevaManzana()).subscribe({
       next: (response) => {
         Swal.fire('Éxito', 'Manzana creada correctamente', 'success');
         this.activeModal.close(response);

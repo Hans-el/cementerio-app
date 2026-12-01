@@ -1,5 +1,6 @@
-import { Component, OnInit, ElementRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, ElementRef, inject, signal, ChangeDetectionStrategy, DestroyRef, afterNextRender, Injector } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
 import { HttpClient } from '@angular/common/http';
 import { Router, ActivatedRoute } from '@angular/router';
 import {
@@ -10,61 +11,61 @@ import {
 import { CementerioService } from '../../../auth/services/cementerio.service';
 
 @Component({
-  selector: 'app-mapa-bovedas',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './mapa-bovedas.component.html',
-  styleUrl: './mapa-bovedas.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-mapa-bovedas',
+    imports: [],
+    templateUrl: './mapa-bovedas.component.html',
+    styleUrl: './mapa-bovedas.component.css'
 })
 export class MapaBovedasComponent implements OnInit {
-  cargando = true;
-  errorCarga = false;
+  private http = inject(HttpClient);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private elRef = inject(ElementRef);
+  private cementerioService = inject(CementerioService);
+  private destroyRef = inject(DestroyRef);
+  private injector = inject(Injector);
 
-  urlMapa = '';
-  urlMapaNatural = '';
-  anchoImg = 0;
-  altoImg = 0;
-  manzanas: ManzanaMapa[] = [];
-  caminoPoints = '';
-  caminoActivo = false;
+  cargando = signal(true);
+  errorCarga = signal(false);
 
-  manzanaActiva: ManzanaMapa | null = null;
-  manzanaPulsando: boolean = false; // controla la animación de pulso
+  urlMapa = signal('');
+  urlMapaNatural = signal('');
+  anchoImg = signal(0);
+  altoImg = signal(0);
+  manzanas = signal<ManzanaMapa[]>([]);
+  caminoPoints = signal('');
+  caminoActivo = signal(false);
 
-  fallecidoLocalizado: {
+  manzanaActiva = signal<ManzanaMapa | null>(null);
+  manzanaPulsando = signal<boolean>(false); // controla la animación de pulso
+
+  fallecidoLocalizado = signal<{
     nombre: string;
     codigo: string;
     espacio: string | null;
-  } | null = null;
+  } | null>(null);
 
   //Controla qué capa se muestra. Inicialmente se miuestra la capa con las coordenadas.
-  vistaNatural = false;
-
-  constructor(
-    private http: HttpClient,
-    private router: Router,
-    private route: ActivatedRoute,
-    private elRef: ElementRef,
-    private cementerioService: CementerioService,
-  ) {}
+  vistaNatural = signal(false);
 
   ngOnInit(): void {
     this.cargarMapaDelCementerio();
 
-    this.route.queryParams.subscribe((params) => {
+    this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       if (params['sector'] && params['manzana']) {
         // Guardar datos del fallecido si vienen en la URL
         if (params['nombre'] && params['codigo']) {
-          this.fallecidoLocalizado = {
+          this.fallecidoLocalizado.set({
             nombre: params['nombre'],
             codigo: params['codigo'],
             espacio: params['espacio'] ?? null,
-          };
+          });
         } else {
-          this.fallecidoLocalizado = null;
+          this.fallecidoLocalizado.set(null);
         }
 
-        if (!this.cargando) {
+        if (!this.cargando()) {
           this.resaltarYScrollear(
             parseInt(params['sector'], 10),
             parseInt(params['manzana'], 10),
@@ -87,45 +88,44 @@ export class MapaBovedasComponent implements OnInit {
 
     this.http.get<MapaConfigJson>(`assets/mapas/${slug}.json`).subscribe({
       next: (config) => {
-        this.urlMapa = config.urlMapa;
-        this.urlMapaNatural = config.urlMapaNatural;
-        this.anchoImg = config.anchoImg;
-        this.altoImg = config.altoImg;
-        this.caminoPoints = this.convertirCoords(config.camino.coords);
+        this.urlMapa.set(config.urlMapa);
+        this.urlMapaNatural.set(config.urlMapaNatural);
+        this.anchoImg.set(config.anchoImg);
+        this.altoImg.set(config.altoImg);
+        this.caminoPoints.set(this.convertirCoords(config.camino.coords));
 
-        this.manzanas = config.manzanas.map((m) => ({
+        this.manzanas.set(config.manzanas.map((m) => ({
           sector: m.sector,
           manzana: m.manzana,
           codigo: `${String(m.sector).padStart(2, '0')}.${String(m.manzana).padStart(2, '0')}`,
           points: this.convertirCoords(m.coords),
-        }));
+        })));
 
-        this.cargando = false;
+        this.cargando.set(false);
 
         // Si llegó un query param mientras cargaba, resaltamos ahora
-        if (this.pendienteResaltar) {
-          setTimeout(
-            () =>
-              this.resaltarYScrollear(
-                this.pendienteResaltar!.sector,
-                this.pendienteResaltar!.manzana,
-              ),
-            100,
-          );
+        // (antes el setTimeout leía pendienteResaltar después de ponerlo a null y fallaba)
+        const pendiente = this.pendienteResaltar;
+        if (pendiente) {
           this.pendienteResaltar = null;
+          // Esperar a que Angular pinte los polígonos antes de resaltar
+          afterNextRender(
+            () => this.resaltarYScrollear(pendiente.sector, pendiente.manzana),
+            { injector: this.injector },
+          );
         }
       },
       error: () => {
-        this.errorCarga = true;
-        this.cargando = false;
+        this.errorCarga.set(true);
+        this.cargando.set(false);
       },
     });
   }
   //alternar entre la imagen del mapa con coordenadas y la imagen del mapa natural
   toggleVista(): void {
-    this.vistaNatural = !this.vistaNatural;
+    this.vistaNatural.set(!this.vistaNatural());
     // Al pasar a vista natural, cerramos cualquier popup activo
-    if (this.vistaNatural) {
+    if (this.vistaNatural()) {
       this.cerrarPopup();
     }
   }
@@ -141,17 +141,17 @@ export class MapaBovedasComponent implements OnInit {
   }
 
   resaltarYScrollear(sector: number, manzana: number): void {
-    const item = this.manzanas.find(
+    const item = this.manzanas().find(
       (m) => m.sector === sector && m.manzana === manzana,
     );
     if (!item) return;
 
-    this.manzanaActiva = item;
-    this.manzanaPulsando = true;
+    this.manzanaActiva.set(item);
+    this.manzanaPulsando.set(true);
 
     // Apagar el pulso después de la animación (3 ciclos de ~1s)
     setTimeout(() => {
-      this.manzanaPulsando = false;
+      this.manzanaPulsando.set(false);
     }, 3000);
 
     setTimeout(() => {
@@ -170,30 +170,31 @@ export class MapaBovedasComponent implements OnInit {
   }
 
   seleccionarManzana(manzana: ManzanaMapa): void {
-    this.manzanaActiva = manzana;
-    this.manzanaPulsando = false; // click manual no necesita pulso
-    this.caminoActivo = false;
-    this.fallecidoLocalizado = null; // click manual limpia la info de localización
+    this.manzanaActiva.set(manzana);
+    this.manzanaPulsando.set(false); // click manual no necesita pulso
+    this.caminoActivo.set(false);
+    this.fallecidoLocalizado.set(null); // click manual limpia la info de localización
   }
   seleccionarCamino(): void {
-    this.manzanaActiva = null;
-    this.manzanaPulsando = false;
-    this.caminoActivo = true;
-    this.fallecidoLocalizado = null;
+    this.manzanaActiva.set(null);
+    this.manzanaPulsando.set(false);
+    this.caminoActivo.set(true);
+    this.fallecidoLocalizado.set(null);
   }
 
   cerrarPopup(): void {
-    this.manzanaActiva = null;
-    this.caminoActivo = false;
-    this.fallecidoLocalizado = null;
+    this.manzanaActiva.set(null);
+    this.caminoActivo.set(false);
+    this.fallecidoLocalizado.set(null);
   }
 
   irABloques(): void {
-    if (!this.manzanaActiva) return;
+    const activa = this.manzanaActiva();
+    if (!activa) return;
     this.router.navigate(['/bloques'], {
       queryParams: {
-        sector: this.manzanaActiva.sector,
-        manzana: this.manzanaActiva.manzana,
+        sector: activa.sector,
+        manzana: activa.manzana,
       },
     });
   }

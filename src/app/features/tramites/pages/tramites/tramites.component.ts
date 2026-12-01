@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy, computed } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -11,46 +11,44 @@ import {
 import Swal from 'sweetalert2';
 
 @Component({
-  selector: 'app-tramites',
-  standalone: true,
-  imports: [CommonModule, FormsModule, DatePipe],
-  templateUrl: './tramites.component.html',
-  styleUrl: './tramites.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-tramites',
+    imports: [CommonModule, FormsModule, DatePipe],
+    templateUrl: './tramites.component.html',
+    styleUrl: './tramites.component.css'
 })
 export class TramitesComponent implements OnInit {
-  tipos: TipoTramite[] = [];
-  cargando = true;
+  private tramiteService = inject(TramiteService);
+  private router = inject(Router);
+
+  tipos = signal<TipoTramite[]>([]);
+  cargando = signal(true);
   // ── Tabs
-  tabActivo: 'tramites' | 'historial' = 'tramites';
-  solicitudes: Solicitud[] = [];
-  cargandoHistorial = false;
-  filtroEstado: string = 'TODOS';
-  filtroTipo: number | null = null;
+  tabActivo = signal<'tramites' | 'historial'>('tramites');
+  solicitudes = signal<Solicitud[]>([]);
+  cargandoHistorial = signal(false);
+  filtroEstado = signal<string>('TODOS');
+  filtroTipo = signal<number | null>(null);
 
-  solicitudExpandida: number | null = null;
-  documentosCache: { [id: number]: DocumentoSolicitud[] } = {};
-  cargandoDocumento: { [id: number]: boolean } = {};
-
-  constructor(
-    private tramiteService: TramiteService,
-    private router: Router,
-  ) {}
+  solicitudExpandida = signal<number | null>(null);
+  documentosCache = signal<{ [id: number]: DocumentoSolicitud[] }>({});
+  cargandoDocumento = signal<{ [id: number]: boolean }>({});
 
   ngOnInit(): void {
     this.tramiteService.getTipos().subscribe({
       next: (data) => {
-        this.tipos = data;
-        this.cargando = false;
+        this.tipos.set(data);
+        this.cargando.set(false);
       },
       error: () => {
-        this.cargando = false;
+        this.cargando.set(false);
       },
     });
   }
 
   cambiarTab(tab: 'tramites' | 'historial'): void {
-    this.tabActivo = tab;
-    if (tab === 'historial' && !this.solicitudes.length) {
+    this.tabActivo.set(tab);
+    if (tab === 'historial' && !this.solicitudes().length) {
       this.cargarHistorial();
     }
   }
@@ -58,90 +56,90 @@ export class TramitesComponent implements OnInit {
   // ── Historial ─────────────────────────────────────────────
 
   cargarHistorial(): void {
-    this.cargandoHistorial = true;
-    this.solicitudExpandida = null;
+    this.cargandoHistorial.set(true);
+    this.solicitudExpandida.set(null);
     this.tramiteService
       .getMisSolicitudes(
-        this.filtroEstado !== 'TODOS' ? this.filtroEstado : undefined,
-        this.filtroTipo ?? undefined,
+        this.filtroEstado() !== 'TODOS' ? this.filtroEstado() : undefined,
+        this.filtroTipo() ?? undefined,
       )
       .subscribe({
         next: (data) => {
-          this.solicitudes = data;
-          this.cargandoHistorial = false;
+          this.solicitudes.set(data);
+          this.cargandoHistorial.set(false);
         },
         error: () => {
-          this.cargandoHistorial = false;
+          this.cargandoHistorial.set(false);
         },
       });
   }
 
   aplicarFiltros(): void {
-    this.solicitudes = [];
-    this.solicitudExpandida = null;
+    this.solicitudes.set([]);
+    this.solicitudExpandida.set(null);
     this.cargarHistorial();
   }
 
   limpiarFiltros(): void {
-    this.filtroEstado = 'TODOS';
-    this.filtroTipo = null;
+    this.filtroEstado.set('TODOS');
+    this.filtroTipo.set(null);
     this.aplicarFiltros();
   }
 
   toggleDetalle(solicitud: Solicitud): void {
     const id = solicitud.id_solicitud;
 
-    if (this.solicitudExpandida === id) {
-      this.solicitudExpandida = null;
+    if (this.solicitudExpandida() === id) {
+      this.solicitudExpandida.set(null);
       return;
     }
 
-    this.solicitudExpandida = id;
+    this.solicitudExpandida.set(id);
 
-    if (!this.documentosCache[id]) {
-      this.cargandoDocumento[id] = true;
+    if (!this.documentosCache()[id]) {
+      this.cargandoDocumento.update((m) => ({ ...m, [id]: true }));
 
       this.tramiteService.getDocumentos(id).subscribe({
         next: (docs) => {
-          this.documentosCache[id] = docs;
-          this.cargandoDocumento[id] = false;
+          this.documentosCache.update((m) => ({ ...m, [id]: docs }));
+          this.cargandoDocumento.update((m) => ({ ...m, [id]: false }));
         },
         error: () => {
-          this.documentosCache[id] = [];
-          this.cargandoDocumento[id] = false;
+          this.documentosCache.update((m) => ({ ...m, [id]: [] }));
+          this.cargandoDocumento.update((m) => ({ ...m, [id]: false }));
         },
       });
     }
   }
-  cargandoRespuesta: { [id: number]: boolean } = {};
+  cargandoRespuesta = signal<{ [id: number]: boolean }>({});
 
   verDocumento(doc: DocumentoSolicitud): void {
     const id = doc.id_documento;
-    this.cargandoDocumento[id] = true;
+    this.cargandoDocumento.update((m) => ({ ...m, [id]: true }));
     this.tramiteService.verDocumento(id).subscribe({
       next: (blob) => {
-        this.cargandoDocumento[id] = false;
+        this.cargandoDocumento.update((m) => ({ ...m, [id]: false }));
         const url = window.URL.createObjectURL(blob);
         window.open(url, '_blank');
       },
       error: () => {
-        this.cargandoDocumento[id] = false;
+        this.cargandoDocumento.update((m) => ({ ...m, [id]: false }));
         Swal.fire('Error', 'No se pudo abrir el documento.', 'error');
       },
     });
   }
   verDocumentoRespuesta(solicitud: Solicitud): void {
     const id = solicitud.id_solicitud;
-    this.cargandoRespuesta[id] = true;
+    this.cargandoRespuesta.update((m) => ({ ...m, [id]: true }));
     this.tramiteService.verRespuesta(id).subscribe({
       next: (blob) => {
-        this.cargandoRespuesta[id] = false;
+        this.cargandoRespuesta.update((m) => ({ ...m, [id]: false }));
 
         const url = window.URL.createObjectURL(blob);
         window.open(url, '_blank');
       },
       error: () => {
-        this.cargandoRespuesta[id] = false;
+        this.cargandoRespuesta.update((m) => ({ ...m, [id]: false }));
         Swal.fire(
           'Error',
           'No se pudo abrir el documento de respuesta.',
@@ -156,9 +154,9 @@ export class TramitesComponent implements OnInit {
   }
 
   // ── Helpers
-  get hayFiltros(): boolean {
-    return this.filtroEstado !== 'TODOS' || this.filtroTipo !== null;
-  }
+  hayFiltros = computed<boolean>(() => {
+    return this.filtroEstado() !== 'TODOS' || this.filtroTipo() !== null;
+  });
   badgeClass(estado: string): string {
     switch (estado) {
       case 'APROBADA':

@@ -1,25 +1,22 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule, DatePipe } from '@angular/common';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy, computed } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../../environments/environment';
 
 @Component({
-  selector: 'app-bloque-publico',
-  standalone: true,
-  imports: [CommonModule, DatePipe, RouterLink],
-  templateUrl: './bloque-publico.component.html',
-  styleUrl: './bloque-publico.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-bloque-publico',
+    imports: [RouterLink],
+    templateUrl: './bloque-publico.component.html',
+    styleUrl: './bloque-publico.component.css'
 })
 export class BloquePublicoComponent implements OnInit {
-  cargando = true;
-  error = false;
-  datos: any = null;
+  private route = inject(ActivatedRoute);
+  private http = inject(HttpClient);
 
-  constructor(
-    private route: ActivatedRoute,
-    private http: HttpClient,
-  ) {}
+  cargando = signal(true);
+  error = signal(false);
+  datos = signal<any>(null);
 
   ngOnInit(): void {
     const slug = this.route.snapshot.params['slug'];
@@ -30,27 +27,27 @@ export class BloquePublicoComponent implements OnInit {
       .get(`${environment.apiUrl}/publico/bloque/${slug}/${codigo}`)
       .subscribe({
         next: (data) => {
-          this.datos = data;
-          this.cargando = false;
+          this.datos.set(data);
+          this.cargando.set(false);
         },
         error: () => {
-          this.error = true;
-          this.cargando = false;
+          this.error.set(true);
+          this.cargando.set(false);
         },
       });
   }
 
-  get espaciosOcupados(): number {
+  espaciosOcupados = computed<number>(() => {
     return (
-      this.datos?.fallecidos?.filter((f: any) => f.nombre_completo).length ?? 0
+      this.datos()?.fallecidos?.filter((f: any) => f.nombre_completo).length ?? 0
     );
-  }
+  });
 
-  get espaciosLibres(): number {
+  espaciosLibres = computed<number>(() => {
     return (
-      this.datos?.fallecidos?.filter((f: any) => !f.nombre_completo).length ?? 0
+      this.datos()?.fallecidos?.filter((f: any) => !f.nombre_completo).length ?? 0
     );
-  }
+  });
 
   formatearFecha(fecha: string | null): string {
     if (!fecha) return '—';

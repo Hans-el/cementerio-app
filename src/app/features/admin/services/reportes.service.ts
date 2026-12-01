@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
@@ -8,12 +8,10 @@ import { CementerioService } from '../../../features/auth/services/cementerio.se
   providedIn: 'root',
 })
 export class ReportesService {
-  private apiUrl = environment.apiUrl + '/reportes'; // Usamos la URL del entorno
+  private http = inject(HttpClient);
+  private cementerioService = inject(CementerioService);
 
-  constructor(
-    private http: HttpClient,
-    private cementerioService: CementerioService,
-  ) {}
+  private apiUrl = environment.apiUrl + '/reportes';
 
   // Reportes de ocupaciones
   getReporteOcupaciones(

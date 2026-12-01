@@ -16,7 +16,7 @@
       type="button"
       class="btn btn-outline-success fw-bold bi-plus-square-dotted w-50"
       (click)="abrirModalAnadir()"
-    >
+      >
       Inhumar Fallecido
     </button>
   </div>
@@ -25,7 +25,7 @@
       type="button"
       class="btn btn-outline-success fw-bold w-50 bi-pencil-square"
       (click)="abrirModalEditar()"
-    >
+      >
       Exhumar fallecido
     </button>
   </div>
@@ -34,17 +34,18 @@
       type="button"
       class="btn btn-danger fw-semibold"
       (click)="activeModal.dismiss()"
-    >
+      >
       Cerrar
     </button>
   </div>
 
   <!-- Error si no hay resultados -->
-  <div
-    *ngIf="mensajeError && !cargando"
-    class="alert alert-danger d-flex align-items-center p-2 my-2"
-  >
-    <i class="bi bi-exclamation-triangle-fill me-2"></i>
-    <div class="small">{{ mensajeError }}</div>
-  </div>
+  @if (mensajeError && !cargando) {
+    <div
+      class="alert alert-danger d-flex align-items-center p-2 my-2"
+      >
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      <div class="small">{{ mensajeError }}</div>
+    </div>
+  }
 </div>

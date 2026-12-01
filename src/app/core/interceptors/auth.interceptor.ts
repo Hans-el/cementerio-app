@@ -1,5 +1,9 @@
-//creamos este interceptor para el token del usuario, para que se envie automaticamente el token y valide la informacion.
-//tambien renovamos el token automaticamente si el token expira
+// Interceptor de autenticación.
+// El token de acceso viaja en una cookie httpOnly que pone el backend: el frontend nunca lo ve,
+// así que un ataque XSS no puede robarlo. Aquí solo:
+//  - enviamos las cookies (withCredentials) a nuestra API,
+//  - añadimos la cabecera anti-CSRF que exige el backend,
+//  - renovamos la sesión automáticamente si el acceso expiró (401).
 import {
   HttpInterceptorFn,
   HttpRequest,
@@ -10,62 +14,48 @@ import { inject } from '@angular/core';
 import { AuthService } from '../../features/auth/services/auth.service';
 import { catchError, switchMap, throwError } from 'rxjs';
 import { CementerioService } from '../../features/auth/services/cementerio.service';
+import { environment } from '../../../environments/environment';
 
 export const authInterceptor: HttpInterceptorFn = (
   req: HttpRequest<any>,
   next: HttpHandlerFn,
 ) => {
-  const authService = inject(AuthService);
-  const cementerioService = inject(CementerioService);
-  const token = localStorage.getItem('token');
-
-  // No interceptar el endpoint de refresh para evitar bucles
-  if (req.url.includes('/auth/refresh') || req.url.includes('/auth/login')) {
+  // Solo modificamos las peticiones a nuestra API (no a assets ni a servicios externos)
+  if (!req.url.startsWith(environment.apiUrl)) {
     return next(req);
   }
 
-  let headers: Record<string, string> = {};
+  const authService = inject(AuthService);
+  const cementerioService = inject(CementerioService);
 
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
+  const headers: Record<string, string> = {
+    'X-Requested-With': 'XMLHttpRequest', // protección CSRF exigida por el backend
+  };
 
-    // Superadmin — agregar cementerio activo
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      if (payload.rol === 'superadmin') {
-        const cementerio = cementerioService.getCementerioActivoSnapshot();
-        if (cementerio?.id_cementerio) {
-          headers['x-cementerio-id'] = String(cementerio.id_cementerio);
-        }
-      }
-    } catch {}
+  // Superadmin — agregar cementerio activo
+  if (authService.getUserRole() === 'superadmin') {
+    const cementerio = cementerioService.getCementerioActivoSnapshot();
+    if (cementerio?.id_cementerio) {
+      headers['x-cementerio-id'] = String(cementerio.id_cementerio);
+    }
   }
 
   const authReq = req.clone({
     setHeaders: headers,
-    withCredentials: true, // enviar cookies en todas las requests
+    withCredentials: true, // enviar las cookies de sesión
   });
 
   return next(authReq).pipe(
     catchError((error: HttpErrorResponse) => {
-      console.log('Error status:', error.status, 'URL:', req.url);
-      // Si recibimos 401 — intentar renovar el token automáticamente
-      if (error.status === 401 && token && !req.url.includes('/auth/')) {
-        console.log('Intentando renovar token...');
-        return authService.renovarToken().pipe(
-          switchMap((response) => {
-            // Reintentar la request original con el nuevo token
-            const retryReq = req.clone({
-              setHeaders: { Authorization: `Bearer ${response.token}` },
-              withCredentials: true,
-            });
-            return next(retryReq);
-          }),
-          catchError((refreshError) => {
-            // Si el refresh también falla — sesión expirada definitivamente
-            return throwError(() => refreshError);
-          }),
-        );
+      // 401 en una ruta protegida con sesión activa — renovar cookies y reintentar una vez
+      if (
+        error.status === 401 &&
+        authService.isAuthenticated() &&
+        !req.url.includes('/auth/')
+      ) {
+        return authService
+          .renovarToken()
+          .pipe(switchMap(() => next(authReq)));
       }
       return throwError(() => error);
     }),

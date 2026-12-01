@@ -27,7 +27,7 @@
           [(ngModel)]="nuevoDifunto.nombre_completo"
           name="nombre_completo"
           required
-        />
+          />
       </div>
 
       <!-- Fecha de fallecimiento. Agregamos el atributo max para limitar la fecha a hoy, evitando fechas futuras. -->
@@ -42,7 +42,7 @@
           [(ngModel)]="nuevoDifunto.fecha_fallecimiento"
           name="fecha_fallecimiento"
           max="{{ today }}"
-        />
+          />
       </div>
     </div>
 
@@ -58,11 +58,13 @@
           [(ngModel)]="selectedSector"
           name="sector"
           (change)="onSectorChange()"
-        >
+          >
           <option value="" disabled selected>Seleccione un sector</option>
-          <option *ngFor="let sector of sectores" [value]="sector.id_sector">
-            {{ sector.codigo }}
-          </option>
+          @for (sector of sectores(); track sector.id_sector) {
+            <option [value]="sector.id_sector">
+              {{ sector.codigo }}
+            </option>
+          }
         </select>
       </div>
 
@@ -75,11 +77,13 @@
           name="manzana"
           (change)="onManzanaChange()"
           [disabled]="!selectedSector"
-        >
+          >
           <option value="" disabled selected>Seleccione una manzana</option>
-          <option *ngFor="let manzana of manzanas" [value]="manzana.id_manzana">
-            {{ manzana.numero_manzana }}
-          </option>
+          @for (manzana of manzanas(); track manzana.id_manzana) {
+            <option [value]="manzana.id_manzana">
+              {{ manzana.numero_manzana }}
+            </option>
+          }
         </select>
       </div>
     </div>
@@ -93,12 +97,14 @@
           [(ngModel)]="selectedBloque"
           name="bloque"
           (change)="onBloqueChange()"
-          [disabled]="!selectedManzana"
-        >
+          [disabled]="!selectedManzana()"
+          >
           <option value="" disabled selected>Seleccione un bloque</option>
-          <option *ngFor="let bloque of bloques" [value]="bloque.id_bloque">
-            {{ bloque.numero_bloque }}
-          </option>
+          @for (bloque of bloques(); track bloque.id_bloque) {
+            <option [value]="bloque.id_bloque">
+              {{ bloque.numero_bloque }}
+            </option>
+          }
         </select>
       </div>
 
@@ -109,12 +115,14 @@
           class="form-select"
           [(ngModel)]="nuevoDifunto.id_espacio"
           name="espacio"
-          [disabled]="!selectedBloque"
-        >
+          [disabled]="!selectedBloque()"
+          >
           <option value="" disabled selected>Seleccione un espacio</option>
-          <option *ngFor="let espacio of espacios" [value]="espacio.id_espacio">
-            {{ espacio.tipo_espacio }} - {{ espacio.numero_espacio }}
-          </option>
+          @for (espacio of espacios(); track espacio.id_espacio) {
+            <option [value]="espacio.id_espacio">
+              {{ espacio.tipo_espacio }} - {{ espacio.numero_espacio }}
+            </option>
+          }
         </select>
       </div>
       <!-- Observaciones-->
@@ -138,7 +146,7 @@
     type="button"
     class="btn btn-danger fw-semibold"
     (click)="activeModal.dismiss()"
-  >
+    >
     Cancelar
   </button>
 
@@ -146,7 +154,7 @@
     type="button"
     class="btn btn-success fw-semibold"
     (click)="onSubmit()"
-  >
+    >
     <i class="bi bi-save me-1"></i>
     Guardar difunto
   </button>

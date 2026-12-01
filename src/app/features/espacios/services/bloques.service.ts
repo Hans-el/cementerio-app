@@ -1,33 +1,35 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import { Bloque, BloqueEnVenta } from '../models/bloque.model';
+import { RespuestaApi } from '../../../core/models/respuesta.model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class BloquesService {
-  private apiUrl = environment.apiUrl + '/bloques'; // Usamos la URL del entorno
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private apiUrl = environment.apiUrl + '/bloques';
 
   // Obtener todos los bloques
-  getBloques(): Observable<any[]> {
-    return this.http.get<any[]>(this.apiUrl);
+  getBloques(): Observable<Bloque[]> {
+    return this.http.get<Bloque[]>(this.apiUrl);
   }
   //este lo uso para el modal de añadir difunto
-  getBloquesid(idManzana?: number): Observable<any[]> {
-    const params: any = {};
+  getBloquesid(idManzana?: number): Observable<Bloque[]> {
+    const params: Record<string, number> = {};
     if (idManzana) {
-      params.id_manzana = idManzana;
+      params['id_manzana'] = idManzana;
     }
-    return this.http.get<any[]>(this.apiUrl, { params });
+    return this.http.get<Bloque[]>(this.apiUrl, { params });
   }
 
   // Obtener bloques por ID de manzana
-  getBloquesByManzanaId(idManzana: number): Observable<any[]> {
+  getBloquesByManzanaId(idManzana: number): Observable<Bloque[]> {
     const params = new HttpParams().set('id_manzana', idManzana.toString());
-    return this.http.get<any[]>(this.apiUrl, { params });
+    return this.http.get<Bloque[]>(this.apiUrl, { params });
   }
 
   // este es para los contadores de los badges y obtener el resumen de estados de todos los tipos de bloques
@@ -42,24 +44,27 @@ export class BloquesService {
     cantidad_espacios: number;
     id_tipo_espacio: number;
     observaciones?: string;
-  }): Observable<any> {
-    return this.http.post<any>(this.apiUrl, data);
+  }): Observable<RespuestaApi> {
+    return this.http.post<RespuestaApi>(this.apiUrl, data);
   }
   // Actualizar bloque para añadir mas espacios por si algun dia se quiere ampliar
-  anadirEspacios(idBloque: number, espacios: any): Observable<any> {
-    return this.http.post(`${this.apiUrl}/${idBloque}/espacios`, espacios);
+  anadirEspacios(
+    idBloque: number,
+    espacios: { cantidad_espacios: number; id_tipo_espacio: number },
+  ): Observable<RespuestaApi> {
+    return this.http.post<RespuestaApi>(`${this.apiUrl}/${idBloque}/espacios`, espacios);
   }
 
   //esta parte es para los bloques en venta
-  ponerEnVenta(bloqueData: any): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/poner-en-venta`, bloqueData);
+  ponerEnVenta(bloqueData: { id_bloque: number; descripcion?: string }): Observable<RespuestaApi> {
+    return this.http.post<RespuestaApi>(`${this.apiUrl}/poner-en-venta`, bloqueData);
   }
 
-  getBloquesEnVenta(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/bloques-en-venta`);
+  getBloquesEnVenta(): Observable<BloqueEnVenta[]> {
+    return this.http.get<BloqueEnVenta[]>(`${this.apiUrl}/bloques-en-venta`);
   }
-  borrarBloqueEnVenta(id_bloque_venta: number): Observable<any> {
-    return this.http.delete<any>(
+  borrarBloqueEnVenta(id_bloque_venta: number): Observable<RespuestaApi> {
+    return this.http.delete<RespuestaApi>(
       `${this.apiUrl}/bloques-en-venta/${id_bloque_venta}`,
     );
   }
@@ -68,10 +73,10 @@ export class BloquesService {
     manzana: string,
     bloque: string,
     archivo: File,
-  ): Observable<any> {
+  ): Observable<{ message: string; url: string }> {
     const formData = new FormData();
     formData.append('imagen', archivo);
-    return this.http.post<any>(
+    return this.http.post<{ message: string; url: string }>(
       `${this.apiUrl}/imagen/${sector}/${manzana}/${bloque}`,
       formData,
     );

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -14,28 +14,28 @@ import { Cementerio } from '../../../publico/models/cementerio.model';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
-  selector: 'app-login',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, NgbAlertModule, RouterModule],
-  templateUrl: './login.component.html',
-  styleUrls: ['./login.component.css'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-login',
+    imports: [CommonModule, ReactiveFormsModule, NgbAlertModule, RouterModule],
+    templateUrl: './login.component.html',
+    styleUrls: ['./login.component.css']
 })
 export class LoginComponent implements OnInit {
-  loginForm: FormGroup;
-  showPassword: boolean = false;
-  errorMessage: string = '';
-  cementerios: Cementerio[] = [];
-  cargando = false;
-  loading = false;
-  error = false;
-  cementerioActivo: Cementerio | null = null;
+  private fb = inject(FormBuilder);
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  private cementerioService = inject(CementerioService);
 
-  constructor(
-    private fb: FormBuilder,
-    private authService: AuthService,
-    private router: Router,
-    private cementerioService: CementerioService,
-  ) {
+  loginForm: FormGroup;
+  showPassword = signal<boolean>(false);
+  errorMessage = signal<string>('');
+  cementerios = signal<Cementerio[]>([]);
+  cargando = false;
+  loading = signal(false);
+  error = false;
+  cementerioActivo = signal<Cementerio | null>(null);
+
+  constructor() {
     this.loginForm = this.fb.group({
       cedula: ['', Validators.required],
       contrasena: ['', Validators.required],
@@ -44,24 +44,22 @@ export class LoginComponent implements OnInit {
   }
 
   ngOnInit() {
-    const token = localStorage.getItem('token');
-    this.cementerioActivo =
-      this.cementerioService.getCementerioActivoSnapshot();
+    this.cementerioActivo.set(this.cementerioService.getCementerioActivoSnapshot());
 
+    // "Recuérdame" solo recuerda la cédula: guardar la contraseña en el navegador
+    // permitiría robarla con un ataque XSS.
     const savedCedula = localStorage.getItem('rememberedCedula');
-    const savedContrasena = localStorage.getItem('rememberedContrasena');
     const rememberMe = localStorage.getItem('rememberMe') === 'true';
 
-    if (rememberMe && savedCedula && savedContrasena) {
+    if (rememberMe && savedCedula) {
       this.loginForm.patchValue({
         cedula: savedCedula,
-        contrasena: savedContrasena,
         rememberMe: true,
       });
     }
     this.cementerioService.getCementerios().subscribe({
       next: (data) => {
-        this.cementerios = data;
+        this.cementerios.set(data);
         this.cargando = false;
       },
       error: () => {
@@ -72,30 +70,25 @@ export class LoginComponent implements OnInit {
   }
 
   togglePasswordVisibility() {
-    this.showPassword = !this.showPassword;
+    this.showPassword.set(!this.showPassword());
   }
 
   onSubmit() {
-    this.loading = true;
+    this.loading.set(true);
     if (this.loginForm.valid) {
       const { cedula, contrasena, rememberMe } = this.loginForm.value;
 
       this.authService.login(cedula, contrasena).subscribe(
         (response: any) => {
-          localStorage.setItem('token', response.token);
-          this.authService.getUserRole(); // Guarda el rol en localStorage
-          // Si el usuario eligió "Recuérdame", guarda sus credenciales en localStorage
-
+          // La sesión ya la guardó AuthService (cookies httpOnly + datos de interfaz)
           if (rememberMe) {
             localStorage.setItem('rememberedCedula', cedula);
-            localStorage.setItem('rememberedContrasena', contrasena);
             localStorage.setItem('rememberMe', 'true');
           } else {
             localStorage.removeItem('rememberedCedula');
-            localStorage.removeItem('rememberedContrasena');
             localStorage.removeItem('rememberMe');
           }
-          this.loading = false;
+          this.loading.set(false);
 
           Swal.fire({
             toast: true, //Con este atributo se muestra como una notificación en la esquina, es mucho más elegante que un alert tradicional
@@ -121,11 +114,11 @@ export class LoginComponent implements OnInit {
             icon: 'error',
           });
           console.error('Error al iniciar sesión:', error);
-          this.loading = false;
+          this.loading.set(false);
         },
       );
     } else {
-      this.errorMessage = 'Por favor, completa todos los campos.';
+      this.errorMessage.set('Por favor, completa todos los campos.');
     }
   }
 }

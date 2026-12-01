@@ -1,27 +1,60 @@
-import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, BehaviorSubject, throwError } from 'rxjs';
-import { tap, catchError, switchMap } from 'rxjs/operators';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, throwError } from 'rxjs';
+import { tap, catchError, finalize, shareReplay } from 'rxjs/operators';
 import { Router } from '@angular/router';
-import { ApiService } from '../../../core/services/api.service';
 import { environment } from '../../../../environments/environment';
 import { CementerioService } from '../services/cementerio.service';
+
+/**
+ * Datos de la sesión que el frontend usa para pintar la interfaz.
+ * NO es una credencial: el token real viaja en cookies httpOnly que JavaScript no puede leer,
+ * así que un ataque XSS no puede robarlo. El backend valida rol y permisos en cada petición.
+ */
+export interface SesionUsuario {
+  id: number;
+  rol: string;
+  id_cementerio: number | null;
+  exp?: number;
+}
+
+const CLAVE_SESION = 'sesion';
+
+export interface RespuestaLogin {
+  usuario: SesionUsuario;
+  id_cementerio: number | null;
+  nombre_cementerio: string | null;
+}
+
+export interface DatosRegistro {
+  nombre: string;
+  cedula: string;
+  correo: string;
+  contrasena: string;
+  genero: string;
+  fechaNacimiento: string;
+  slug?: string;
+}
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
+  private http = inject(HttpClient);
+  private cementerioService = inject(CementerioService);
+  private router = inject(Router);
+
   private apiUrl = environment.apiUrl; // Usamos la URL del entorno
-  private renovando$ = new BehaviorSubject<boolean>(false);
+  private refrescando$: Observable<{ usuario: SesionUsuario }> | null = null;
 
-  constructor(
-    private http: HttpClient,
-    private apiService: ApiService,
-    private cementerioService: CementerioService,
-    private router: Router,
-  ) {}
+  constructor() {
+    // Limpieza de versiones anteriores que guardaban el token y la contraseña en localStorage
+    ['token', 'userRole', 'rememberedContrasena'].forEach((k) =>
+      localStorage.removeItem(k),
+    );
+  }
 
-  login(cedula: string, contrasena: string): Observable<any> {
+  login(cedula: string, contrasena: string): Observable<RespuestaLogin> {
     const slug = this.cementerioService.getSlugActivo();
     if (!slug) {
       this.router.navigate(['/cementerios']);
@@ -29,26 +62,12 @@ export class AuthService {
     }
 
     return this.http
-      .post<any>(
-        `${this.apiUrl}/auth/login`,
-        {
-          cedula,
-          contrasena,
-          slug,
-        },
-        {
-          withCredentials: true, // necesario para recibir la cookie
-        },
-      )
-      .pipe(
-        tap((response) => {
-          localStorage.setItem('token', response.token);
-        }),
-      );
+      .post<RespuestaLogin>(`${this.apiUrl}/auth/login`, { cedula, contrasena, slug })
+      .pipe(tap((response) => this.guardarSesion(response.usuario)));
   }
 
   // Método para registrar un nuevo usuario
-  registrar(userData: any): Observable<any> {
+  registrar(userData: DatosRegistro): Observable<{ mensaje: string }> {
     const slug = this.cementerioService.getSlugActivo();
     if (!slug) {
       // Redirigir a selección de cementerio si no hay slug
@@ -57,125 +76,88 @@ export class AuthService {
     }
 
     userData.slug = slug; // Agregar el slug al objeto de datos del usuario
-    return this.http.post(`${this.apiUrl}/auth/registrar`, userData);
+    return this.http.post<{ mensaje: string }>(`${this.apiUrl}/auth/registrar`, userData);
   }
 
-  /* Método para solicitar un enlace de recuperación de contraseña. //Esto se implementará en versiones posteriores con Nodemailer.
-  requestPasswordReset(email: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/forgot-password`, { email });
-  }*/
-
-  // Método para obtener todos los usuarios (ejemplo de ruta protegida)
-  getUsuarios(): Observable<any> {
-    const token = localStorage.getItem('token');
-    const headers = new HttpHeaders({
-      Authorization: `Bearer ${token}`,
-    });
-    return this.http.get(`${this.apiUrl}/usuarios`, { headers });
+  // Método para obtener todos los usuarios (ruta protegida, solo admin)
+  getUsuarios(): Observable<unknown[]> {
+    return this.http.get<unknown[]>(`${this.apiUrl}/usuarios`);
   }
 
-  renovarToken(): Observable<any> {
-    return this.http
-      .post<any>(
-        `${this.apiUrl}/auth/refresh`,
-        {},
-        {
-          withCredentials: true, // envía la cookie automáticamente
-        },
-      )
-      .pipe(
-        tap((response) => {
-          localStorage.setItem('token', response.token);
-        }),
-        catchError((err) => {
-          // Si el refresh falla — cerrar sesión
-          this.logout();
-          this.router.navigate(['/login']);
-          return throwError(() => err);
-        }),
-      );
+  /**
+   * Pide al backend nuevas cookies de sesión usando la cookie de refresh.
+   * Si varias peticiones reciben 401 a la vez, todas comparten UNA sola renovación:
+   * el refresh token se rota en cada uso y dos renovaciones simultáneas cerrarían la sesión.
+   */
+  renovarToken(): Observable<{ usuario: SesionUsuario }> {
+    if (!this.refrescando$) {
+      this.refrescando$ = this.http
+        .post<{ usuario: SesionUsuario }>(`${this.apiUrl}/auth/refresh`, {})
+        .pipe(
+          tap((response) => this.guardarSesion(response.usuario)),
+          catchError((err) => {
+            // Si el refresh falla — cerrar sesión
+            this.logout();
+            this.router.navigate(['/login']);
+            return throwError(() => err);
+          }),
+          finalize(() => (this.refrescando$ = null)),
+          shareReplay(1),
+        );
+    }
+    return this.refrescando$;
   }
 
   logout(): void {
-    // Notificar al backend para invalidar el refresh token
+    // El backend invalida el refresh token y borra las cookies httpOnly
     this.http
-      .post(
-        `${this.apiUrl}/auth/logout`,
-        {},
-        {
-          withCredentials: true,
-        },
-      )
+      .post(`${this.apiUrl}/auth/logout`, {})
       .subscribe({ error: () => {} }); // silencioso si falla
 
-    localStorage.removeItem('token');
-    localStorage.removeItem('userRole');
+    localStorage.removeItem(CLAVE_SESION);
     this.cementerioService.limpiar();
   }
-  // Método para verificar si el usuario está autenticado
+
+  // ¿Hay una sesión iniciada (de cualquier rol)?
   isAuthenticated(): boolean {
-    const token = localStorage.getItem('token');
-    return !!token; // Devuelve true si hay un token, false en caso contrario
+    return this.getSesion() !== null;
   }
 
   // Método para verificar si el usuario es administrador (mas sencillo y practico)
   isAdmin(): boolean {
-    return (
-      this.getUserRole() === 'admin' || this.getUserRole() === 'superadmin'
-    ); // Consideramos superadmin como admin también
+    const rol = this.getUserRole();
+    return rol === 'admin' || rol === 'superadmin'; // Consideramos superadmin como admin también
   }
 
-  // Método para verificar si el usuario es administrador
+  // Se mantiene el comportamiento anterior: true solo para admin/superadmin
   isLoggedIn(): boolean {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      return false;
-    }
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      return payload.rol === 'admin' || payload.rol === 'superadmin';
-    } catch (e) {
-      return false;
-    }
+    return this.isAdmin();
   }
 
-  // Método para obtener el rol del usuario desde el token
+  // Rol del usuario actual, o 'Invitado' si no hay sesión. De igual forma podrá ver el mapa.
   getUserRole(): string {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      return 'Invitado'; // Valor por defecto si no hay token
-    }
+    return this.getSesion()?.rol || 'Invitado';
+  }
+
+  // Datos del usuario actual (id, rol, id_cementerio)
+  getUserFromToken(): SesionUsuario | null {
+    return this.getSesion();
+  }
+
+  private guardarSesion(usuario: SesionUsuario | undefined): void {
+    if (!usuario) return;
+    const { id, rol, id_cementerio, exp } = usuario;
+    localStorage.setItem(
+      CLAVE_SESION,
+      JSON.stringify({ id, rol, id_cementerio, exp }),
+    );
+  }
+
+  private getSesion(): SesionUsuario | null {
     try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      return payload.rol || 'Invitado'; // Retorna el rol o 'Invitado' si no existe. De igual forma podrá ver el mapa.
-    } catch (e) {
-      return 'Invitado';
-    }
-  }
-
-  // Método para obtener el token
-  getToken(): string | null {
-    return localStorage.getItem('token');
-  }
-
-  // Método para obtener los headers con el token
-  getHeaders(): HttpHeaders {
-    const token = this.getToken();
-    return new HttpHeaders({
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    });
-  }
-  // Método para obtener el usuario completo desde el token (id, nombre, rol, etc.)
-  getUserFromToken(): any | null {
-    const token = localStorage.getItem('token');
-    if (!token) return null;
-
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      return payload; // Aquí estará { id, nombre, rol, ... }
-    } catch (e) {
-      console.error('Error al decodificar token:', e);
+      const data = localStorage.getItem(CLAVE_SESION);
+      return data ? (JSON.parse(data) as SesionUsuario) : null;
+    } catch {
       return null;
     }
   }

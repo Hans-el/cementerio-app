@@ -1,31 +1,30 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { Subject, debounceTime, distinctUntilChanged, switchMap } from 'rxjs';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { FallecidoService } from '../../services/fallecido.service';
 import Swal from 'sweetalert2';
+import { FallecidoBusqueda } from '../../models/fallecido.models';
 
 @Component({
-  selector: 'app-traslado-fallecido',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './traslado-fallecido.component.html',
-  styleUrl: './traslado-fallecido.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-traslado-fallecido',
+    imports: [FormsModule],
+    templateUrl: './traslado-fallecido.component.html',
+    styleUrl: './traslado-fallecido.component.css'
 })
 export class TrasladoFallecidoComponent implements OnInit {
-  nombreFallecido: string = '';
-  fallecidoSeleccionado: any = null;
-  sugerenciasFallecidos: any[] = [];
-  destino: string = '';
-  guardando: boolean = false;
+  activeModal = inject(NgbActiveModal);
+  private fallecidoService = inject(FallecidoService);
+
+  nombreFallecido = signal<string>('');
+  fallecidoSeleccionado = signal<any>(null);
+  sugerenciasFallecidos = signal<FallecidoBusqueda[]>([]);
+  destino = signal<string>('');
+  guardando = signal<boolean>(false);
 
   private searchTerms = new Subject<string>();
-
-  constructor(
-    public activeModal: NgbActiveModal,
-    private fallecidoService: FallecidoService,
-  ) {}
 
   ngOnInit(): void {
     this.searchTerms
@@ -37,40 +36,40 @@ export class TrasladoFallecidoComponent implements OnInit {
         ),
       )
       .subscribe((fallecidos) => {
-        this.sugerenciasFallecidos = fallecidos;
+        this.sugerenciasFallecidos.set(fallecidos);
       });
   }
 
   buscarFallecido(): void {
-    this.fallecidoSeleccionado = null;
-    this.searchTerms.next(this.nombreFallecido);
+    this.fallecidoSeleccionado.set(null);
+    this.searchTerms.next(this.nombreFallecido());
   }
 
   seleccionarFallecido(fallecido: any): void {
-    this.fallecidoSeleccionado = fallecido;
-    this.nombreFallecido = fallecido.nombre_completo;
-    this.sugerenciasFallecidos = [];
+    this.fallecidoSeleccionado.set(fallecido);
+    this.nombreFallecido.set(fallecido.nombre_completo);
+    this.sugerenciasFallecidos.set([]);
   }
 
   limpiarSeleccion(): void {
-    this.fallecidoSeleccionado = null;
-    this.nombreFallecido = '';
-    this.destino = '';
+    this.fallecidoSeleccionado.set(null);
+    this.nombreFallecido.set('');
+    this.destino.set('');
   }
 
   guardarTraslado(): void {
-    if (!this.fallecidoSeleccionado) {
+    if (!this.fallecidoSeleccionado()) {
       Swal.fire('Error', 'Debes seleccionar un fallecido.', 'warning');
       return;
     }
-    if (!this.destino.trim()) {
+    if (!this.destino().trim()) {
       Swal.fire('Error', 'Debes indicar el destino del traslado.', 'warning');
       return;
     }
 
     Swal.fire({
       title: '¿Confirmar traslado?',
-      html: `Se registrará el traslado de <strong>${this.fallecidoSeleccionado.nombre_completo}</strong> hacia:<br><strong>${this.destino}</strong>`,
+      html: `Se registrará el traslado de <strong>${this.fallecidoSeleccionado().nombre_completo}</strong> hacia:<br><strong>${this.destino()}</strong>`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Sí, registrar',
@@ -79,15 +78,15 @@ export class TrasladoFallecidoComponent implements OnInit {
     }).then((result) => {
       if (!result.isConfirmed) return;
 
-      this.guardando = true;
+      this.guardando.set(true);
       this.fallecidoService
         .registrarTraslado(
-          this.fallecidoSeleccionado.id_fallecido,
-          this.destino.trim(),
+          this.fallecidoSeleccionado().id_fallecido,
+          this.destino().trim(),
         )
         .subscribe({
           next: () => {
-            this.guardando = false;
+            this.guardando.set(false);
             Swal.fire(
               'Registrado',
               'El traslado fue registrado correctamente.',
@@ -96,7 +95,7 @@ export class TrasladoFallecidoComponent implements OnInit {
             this.activeModal.close();
           },
           error: (err) => {
-            this.guardando = false;
+            this.guardando.set(false);
             Swal.fire(
               'Error',
               err.error?.message || 'No se pudo registrar el traslado.',

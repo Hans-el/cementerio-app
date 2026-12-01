@@ -3,62 +3,72 @@
     <div class="card-body p-4 p-md-5">
       <h3 class="mb-3 text-center fw-bold">Registrarse</h3>
       <!-- Error -->
-      <ngb-alert *ngIf="errorMessage" type="danger" (closed)="errorMessage = ''" class="mb-3">
-        {{ errorMessage }}
-      </ngb-alert>
+      @if (errorMessage()) {
+        <ngb-alert type="danger" (closed)="errorMessage.set('')" class="mb-3">
+          {{ errorMessage() }}
+        </ngb-alert>
+      }
 
       <form [formGroup]="registroForm" (ngSubmit)="onSubmit()" class="mt-4">
         <!-- Nombre -->
         <div class="mb-3 form-floating">
           <input type="text" class="form-control" id="nombre" formControlName="nombre" placeholder="Nombre Completo" />
           <label for="nombre">Nombre Completo</label>
-          <div *ngIf="
-              registroForm.get('nombre')?.invalid &&
-              registroForm.get('nombre')?.touched
-            " class="text-danger mt-1">
-            Solo se permiten letras y espacios.
-          </div>
+          @if (
+            registroForm.get('nombre')?.invalid &&
+            registroForm.get('nombre')?.touched
+            ) {
+            <div class="text-danger mt-1">
+              Solo se permiten letras y espacios.
+            </div>
+          }
         </div>
         <!-- Cedula -->
         <div class="mb-3 form-floating">
           <input type="text" class="form-control" id="cedula" formControlName="cedula" placeholder="Cédula"
             maxlength="10" inputmode="numeric" (input)="onlyNumbers($event)" />
           <label for="cedula">Cédula</label>
-          <div *ngIf="
-              registroForm.get('cedula')?.invalid &&
-              registroForm.get('cedula')?.touched
-            " class="text-danger mt-1">
-            La cédula debe contener exactamente 10 dígitos.
-          </div>
+          @if (
+            registroForm.get('cedula')?.invalid &&
+            registroForm.get('cedula')?.touched
+            ) {
+            <div class="text-danger mt-1">
+              La cédula debe contener exactamente 10 dígitos.
+            </div>
+          }
         </div>
         <!-- Correo -->
         <div class="mb-3 form-floating">
           <input type="email" class="form-control" id="correo" formControlName="correo"
             placeholder="Correo electrónico" />
           <label for="correo">Correo electrónico</label>
-          <div *ngIf="
-              registroForm.get('correo')?.invalid &&
-              registroForm.get('correo')?.touched
-            " class="text-danger mt-1">
-            Introduce un correo electrónico válido.
-          </div>
+          @if (
+            registroForm.get('correo')?.invalid &&
+            registroForm.get('correo')?.touched
+            ) {
+            <div class="text-danger mt-1">
+              Introduce un correo electrónico válido.
+            </div>
+          }
         </div>
         <!-- Contraseña -->
         <div class="mb-3 position-relative form-floating">
-          <input [type]="showPassword ? 'text' : 'password'" class="form-control" id="contrasena"
+          <input [type]="showPassword() ? 'text' : 'password'" class="form-control" id="contrasena"
             formControlName="contrasena" placeholder="Contraseña" />
           <label for="contrasena">Contraseña</label>
           <button type="button" class="toggle-password btn btn-link position-absolute end-5 top-5 h-100"
             (click)="togglePasswordVisibility()">
-            <i class="bi" [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'">
+            <i class="bi" [ngClass]="showPassword() ? 'bi-eye-slash' : 'bi-eye'">
             </i>
           </button>
-          <div *ngIf="
-              registroForm.get('contrasena')?.invalid &&
-              registroForm.get('contrasena')?.touched
-            " class="text-danger mt-1">
-            La contraseña es obligatoria.
-          </div>
+          @if (
+            registroForm.get('contrasena')?.invalid &&
+            registroForm.get('contrasena')?.touched
+            ) {
+            <div class="text-danger mt-1">
+              La contraseña es obligatoria.
+            </div>
+          }
         </div>
 
         <!-- Género -->
@@ -71,12 +81,14 @@
           </select>
 
           <label for="genero">Género</label>
-          <div *ngIf="
-              registroForm.get('genero')?.invalid &&
-              registroForm.get('genero')?.touched
-            " class="text-danger mt-1">
-            Selecciona un género.
-          </div>
+          @if (
+            registroForm.get('genero')?.invalid &&
+            registroForm.get('genero')?.touched
+            ) {
+            <div class="text-danger mt-1">
+              Selecciona un género.
+            </div>
+          }
         </div>
 
         <!-- Fecha nacimiento -->
@@ -86,12 +98,14 @@
           <label for="fechaNacimiento">
             Fecha de nacimiento
           </label>
-          <div *ngIf="
-              registroForm.get('fechaNacimiento')?.invalid &&
-              registroForm.get('fechaNacimiento')?.touched
-            " class="text-danger mt-1">
-            Selecciona tu fecha de nacimiento.
-          </div>
+          @if (
+            registroForm.get('fechaNacimiento')?.invalid &&
+            registroForm.get('fechaNacimiento')?.touched
+            ) {
+            <div class="text-danger mt-1">
+              Selecciona tu fecha de nacimiento.
+            </div>
+          }
         </div>
 
         <!-- Terminos -->
@@ -104,35 +118,39 @@
             </a>
           </label>
 
-          <div *ngIf="
-              registroForm.get('acceptTerms')?.invalid &&
-              registroForm.get('acceptTerms')?.touched
-            " class="text-danger mt-1">
-            Debes aceptar los términos y condiciones.
-          </div>
+          @if (
+            registroForm.get('acceptTerms')?.invalid &&
+            registroForm.get('acceptTerms')?.touched
+            ) {
+            <div class="text-danger mt-1">
+              Debes aceptar los términos y condiciones.
+            </div>
+          }
         </div>
         <!-- Éxito -->
-        <ngb-alert *ngIf="successMessage" type="success" class="mb-3">
-          <div class="d-flex align-items-center">
-            <i class="bi bi-check-circle-fill me-2 fs-5"></i>
-            <div>
-              <strong>Cuenta creada correctamente.</strong>
-              <div>Serás redirigido al inicio de sesión en unos segundos.</div>
+        @if (successMessage()) {
+          <ngb-alert type="success" class="mb-3">
+            <div class="d-flex align-items-center">
+              <i class="bi bi-check-circle-fill me-2 fs-5"></i>
+              <div>
+                <strong>Cuenta creada correctamente.</strong>
+                <div>Serás redirigido al inicio de sesión en unos segundos.</div>
+              </div>
             </div>
-          </div>
-        </ngb-alert>
+          </ngb-alert>
+        }
 
         <!-- Botón -->
         <div class="d-grid">
-          <button class="btn btn-primary btn-lg" type="submit" [disabled]="registroForm.invalid || loading">
-            <ng-container *ngIf="!loading">
+          <button class="btn btn-primary btn-lg" type="submit" [disabled]="registroForm.invalid || loading()">
+            @if (!loading()) {
               Registrarse
-            </ng-container>
-            <ng-container *ngIf="loading">
+            }
+            @if (loading()) {
               <span class="spinner-border spinner-border-sm me-2" role="status">
               </span>
               Creando cuenta...
-            </ng-container>
+            }
           </button>
         </div>
       </form>

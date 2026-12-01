@@ -1,8 +1,8 @@
 import Swal from 'sweetalert2';
-import { Component } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { SectoresService } from '../../../features/espacios/services/sectores.service';
 import { ManzanasService } from '../../../features/espacios//services/manzanas.service';
@@ -10,40 +10,41 @@ import { BloquesService } from '../../../features/espacios//services/bloques.ser
 import { ImageModalComponent } from '../../components/image-modal/image-modal.component';
 import { environment } from '../../../../environments/environment'; // Para acceder a la URL del API en el template
 import { AuthService } from '../../../features/auth/services/auth.service';
+import { Sector } from '../../../features/espacios/models/sector.model';
+import { Manzana } from '../../../features/espacios/models/manzana.model';
+import { Bloque } from '../../../features/espacios/models/bloque.model';
 
 @Component({
-  selector: 'app-disponibilidad-modal',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './disponibilidad-modal.component.html',
-  styleUrls: ['./disponibilidad-modal.component.css'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-disponibilidad-modal',
+    imports: [FormsModule],
+    templateUrl: './disponibilidad-modal.component.html',
+    styleUrls: ['./disponibilidad-modal.component.css']
 })
 export class DisponibilidadModalComponent {
-  userRole: string = 'Invitado'; // Valor por defecto si no inicia sesión
+  activeModal = inject(NgbActiveModal);
+  private modalService = inject(NgbModal);
+  private sectoresService = inject(SectoresService);
+  private manzanasService = inject(ManzanasService);
+  private bloquesService = inject(BloquesService);
+  private authService = inject(AuthService);
+
+  userRole = signal<string>('Invitado'); // Valor por defecto si no inicia sesión
   @Input() admin: boolean = false; // Indica si el usuario es admin o no
   // Selectores
-  sectores: any[] = [];
-  manzanas: any[] = [];
-  bloques: any[] = [];
+  sectores = signal<Sector[]>([]);
+  manzanas = signal<Manzana[]>([]);
+  bloques = signal<Bloque[]>([]);
   // Valores seleccionados
   selectedSector: number | null = null;
-  selectedManzana: number | null = null;
-  selectedBloque: number | null = null;
+  selectedManzana = signal<number | null>(null);
+  selectedBloque = signal<number | null>(null);
   environment = environment; // Para acceder a la URL del API en el template
 
-  espaciosDisponibles: any[] = [];
-
-  constructor(
-    public activeModal: NgbActiveModal,
-    private modalService: NgbModal,
-    private sectoresService: SectoresService,
-    private manzanasService: ManzanasService,
-    private bloquesService: BloquesService,
-    private authService: AuthService,
-  ) {}
+  espaciosDisponibles = signal<any[]>([]);
 
   ngOnInit(): void {
-    this.userRole = this.authService.getUserRole(); // Obtiene el rol al inicializar, si sí es...
+    this.userRole.set(this.authService.getUserRole()); // Obtiene el rol al inicializar, si sí es...
     this.cargarSectores(); //... carga los sectores. Luego de seleccionar sector y manzana se cargan los demás.
     this.cargarBloquesEnVenta(); // Carga los bloques en venta al iniciar el modal en caso de que sea admin
   }
@@ -52,7 +53,7 @@ export class DisponibilidadModalComponent {
     this.sectoresService.getSectores().subscribe({
       // Sin parámetros
       next: (sectores) => {
-        this.sectores = sectores;
+        this.sectores.set(sectores);
       },
       error: () => {
         Swal.fire('Error', 'No se pudieron cargar los sectores', 'error');
@@ -64,9 +65,9 @@ export class DisponibilidadModalComponent {
     if (!this.selectedSector) return;
     this.manzanasService.getManzanasid(this.selectedSector).subscribe({
       next: (manzanas) => {
-        this.manzanas = manzanas;
-        this.selectedManzana = null;
-        this.bloques = [];
+        this.manzanas.set(manzanas);
+        this.selectedManzana.set(null);
+        this.bloques.set([]);
       },
       error: () => {
         Swal.fire('Error', 'No se pudieron cargar las manzanas', 'error');
@@ -75,11 +76,12 @@ export class DisponibilidadModalComponent {
   }
 
   onManzanaChange(): void {
-    if (!this.selectedManzana) return;
-    this.bloquesService.getBloquesid(this.selectedManzana).subscribe({
+    const selectedManzana = this.selectedManzana();
+    if (!selectedManzana) return;
+    this.bloquesService.getBloquesid(selectedManzana).subscribe({
       next: (bloques) => {
-        this.bloques = bloques;
-        this.selectedBloque = null;
+        this.bloques.set(bloques);
+        this.selectedBloque.set(null);
       },
       error: () => {
         Swal.fire('Error', 'No se pudieron cargar los bloques', 'error');
@@ -107,7 +109,7 @@ export class DisponibilidadModalComponent {
   }
 
   ponerEnVenta(): void {
-    if (!this.selectedSector || !this.selectedManzana || !this.selectedBloque) {
+    if (!this.selectedSector || !this.selectedManzana() || !this.selectedBloque()) {
       Swal.fire(
         'Error',
         'Por favor, seleccione un sector, manzana y bloque.',
@@ -133,8 +135,10 @@ export class DisponibilidadModalComponent {
     }).then((result) => {
       if (result.isConfirmed) {
         const descripcion = result.value;
+        const id_bloque = this.selectedBloque();
+        if (!id_bloque) return;
         const bloqueData = {
-          id_bloque: this.selectedBloque,
+          id_bloque,
           descripcion: descripcion,
         };
 
@@ -154,29 +158,15 @@ export class DisponibilidadModalComponent {
   cargarBloquesEnVenta(): void {
     this.bloquesService.getBloquesEnVenta().subscribe({
       next: (bloques) => {
-        this.espaciosDisponibles = bloques.map((bloque) => ({
+        this.espaciosDisponibles.set(bloques.map((bloque) => ({
           id_bloque_venta: bloque.id_bloque_venta,
           sector: bloque.sector,
           manzana: bloque.numero_manzana,
           bloque: bloque.numero_bloque,
           descripcion: bloque.descripcion,
-          imagenUrl: '',
-        }));
-
-        this.espaciosDisponibles.forEach((espacio) => {
-          const s = String(espacio.sector).padStart(2, '0');
-          const m = String(espacio.manzana).padStart(2, '0');
-          const b = String(espacio.bloque).padStart(2, '0');
-
-          this.bloquesService.getFotoBloque(s, m, b).subscribe({
-            next: (response) => {
-              espacio.imagenUrl = response.foto_url ?? '';
-            },
-            error: () => {
-              espacio.imagenUrl = '';
-            },
-          });
-        });
+          // La foto llega en la misma respuesta (antes: una petición extra por bloque)
+          imagenUrl: bloque.foto_url ?? '',
+        })));
       },
 
       error: () => {

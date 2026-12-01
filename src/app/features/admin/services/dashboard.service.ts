@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { DashboardResumen } from '../models/dashboard.model';
@@ -9,9 +9,9 @@ import { InhumacionAnio } from '../models/dashboard.model';
   providedIn: 'root',
 })
 export class DashboardService {
-  private apiUrl = environment.apiUrl + '/reportes';
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private apiUrl = environment.apiUrl + '/reportes';
 
   /**
    * Obtener todos los KPIs del dashboard:

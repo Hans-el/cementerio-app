@@ -3,6 +3,10 @@
   <button type="button" class="btn-close" aria-label="Close" (click)="activeModal.close()"></button>
 </div>
 <div class="modal-body text-center">
-  <img *ngIf="selectedImageUrl" [src]="selectedImageUrl" class="img-fluid" alt="Imagen del bloque" />
-  <p *ngIf="!selectedImageUrl">No hay imagen disponible.</p>
+  @if (selectedImageUrl) {
+    <img [src]="selectedImageUrl" class="img-fluid" alt="Imagen del bloque" />
+  }
+  @if (!selectedImageUrl) {
+    <p>No hay imagen disponible.</p>
+  }
 </div>

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -15,31 +15,31 @@ import { parseISO, differenceInYears } from 'date-fns';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
-  selector: 'app-registro',
-  standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    FormsModule,
-    CommonModule,
-    NgbAlertModule,
-    RouterModule,
-  ],
-  templateUrl: './registro.component.html',
-  styleUrls: ['./registro.component.css'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-registro',
+    imports: [
+        ReactiveFormsModule,
+        FormsModule,
+        CommonModule,
+        NgbAlertModule,
+        RouterModule,
+    ],
+    templateUrl: './registro.component.html',
+    styleUrls: ['./registro.component.css']
 })
 export class RegistroComponent implements OnInit {
-  registroForm: FormGroup;
-  showPassword: boolean = false;
-  errorMessage: string = '';
-  model: any; // Para el datepicker
-  loading = false;
-  successMessage = '';
+  private fb = inject(FormBuilder);
+  private authService = inject(AuthService);
+  private router = inject(Router);
 
-  constructor(
-    private fb: FormBuilder,
-    private authService: AuthService,
-    private router: Router,
-  ) {
+  registroForm: FormGroup;
+  showPassword = signal<boolean>(false);
+  errorMessage = signal<string>('');
+  model: any; // Para el datepicker
+  loading = signal(false);
+  successMessage = signal('');
+
+  constructor() {
     this.registroForm = this.fb.group({
       nombre: [
         '',
@@ -64,7 +64,7 @@ export class RegistroComponent implements OnInit {
   ngOnInit(): void {}
 
   togglePasswordVisibility(): void {
-    this.showPassword = !this.showPassword;
+    this.showPassword.set(!this.showPassword());
   }
   onlyNumbers(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -153,17 +153,14 @@ export class RegistroComponent implements OnInit {
         if (digitoValidador === ultimoDigito) {
           return true;
         } else {
-          console.log('numero incorrecto.');
           return false;
         }
       } else {
         // imprimimos en consola si la region no pertenece
-        console.log('numero incorrecto 2.');
         return false;
       }
     } else {
       // Imprimimos en consola si la cedula tiene mas o menos de 10 digitos
-      console.log('numero incorrecto.');
       return false;
     }
   }
@@ -204,7 +201,7 @@ export class RegistroComponent implements OnInit {
 
   onSubmit(): void {
     if (this.registroForm.invalid) {
-      this.errorMessage = 'Por favor, completa todos los campos correctamente.';
+      this.errorMessage.set('Por favor, completa todos los campos correctamente.');
       return;
     }
 
@@ -254,23 +251,21 @@ export class RegistroComponent implements OnInit {
     };
 
     // Limpiar mensajes anteriores
-    this.errorMessage = '';
-    this.successMessage = '';
+    this.errorMessage.set('');
+    this.successMessage.set('');
 
     // Activar spinner
-    this.loading = true;
+    this.loading.set(true);
 
     // Evitar doble envío
     this.registroForm.disable();
 
     this.authService.registrar(userData).subscribe({
       next: (response) => {
-        console.log('Usuario registrado:', response);
 
-        this.loading = false;
+        this.loading.set(false);
 
-        this.successMessage =
-          'Cuenta creada correctamente. Serás redirigido al inicio de sesión.';
+        this.successMessage.set('Cuenta creada correctamente. Serás redirigido al inicio de sesión.');
 
         // Esperar 2.5 segundos antes de redirigir
         setTimeout(() => {
@@ -279,7 +274,7 @@ export class RegistroComponent implements OnInit {
       },
 
       error: (error) => {
-        this.loading = false;
+        this.loading.set(false);
 
         this.registroForm.enable();
 

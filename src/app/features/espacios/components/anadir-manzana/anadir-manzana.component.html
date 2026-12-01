@@ -21,15 +21,17 @@
         <label for="sector" class="form-label">Sector</label>
         <select
           class="form-select"
-          [(ngModel)]="nuevaManzana.id_sector"
+          [(ngModel)]="nuevaManzana().id_sector"
           name="sector"
           (change)="onSectorChange()"
           required
-        >
+          >
           <option value="" disabled selected>Seleccione un sector</option>
-          <option *ngFor="let sector of sectores" [value]="sector.id_sector">
-            {{ sector.codigo }} - {{ sector.nombre }}
-          </option>
+          @for (sector of sectores(); track sector.id_sector) {
+            <option [value]="sector.id_sector">
+              {{ sector.codigo }} - {{ sector.nombre }}
+            </option>
+          }
         </select>
       </div>
     </div>
@@ -45,11 +47,11 @@
         <input
           type="number"
           class="form-control"
-          [(ngModel)]="nuevaManzana.numero_manzana"
+          [(ngModel)]="nuevaManzana().numero_manzana"
           name="numero_manzana"
           required
           readonly
-        />
+          />
         <small class="text-muted">Se genera automáticamente</small>
       </div>
 
@@ -59,7 +61,7 @@
           class="form-control"
           rows="3"
           placeholder="Descripción de la manzana (opcional)"
-          [(ngModel)]="nuevaManzana.descripcion"
+          [(ngModel)]="nuevaManzana().descripcion"
           name="descripcion"
         ></textarea>
       </div>
@@ -72,7 +74,7 @@
     type="button"
     class="btn btn-danger fw-semibold"
     (click)="activeModal.dismiss()"
-  >
+    >
     Cancelar
   </button>
 
@@ -80,7 +82,7 @@
     type="button"
     class="btn btn-success fw-semibold"
     (click)="onSubmit()"
-  >
+    >
     <i class="bi bi-save me-1"></i>
     Guardar manzana
   </button>

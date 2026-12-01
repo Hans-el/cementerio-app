@@ -7,65 +7,73 @@
         src="assets/favicon.png"
         alt="Logo institucional"
         class="logo-institucional"
-      />
+        />
       <div class="header-texto">
         <span class="header-subtitulo"
           >Cementerios Municipales de Portoviejo</span
-        >
-        <h1 class="header-titulo">XXXXXXXX EP</h1>
-        <p class="header-descripcion">Portoviejo, Manabí</p>
-      </div>
-    </div>
-
-    <p class="instruccion">seleccione su cementerio</p>
-
-    <div *ngIf="cargando" class="estado-centro">
-      <div
-        class="spinner-border text-white"
-        style="width: 2rem; height: 2rem"
-      ></div>
-      <p class="text-white-50 mt-3 small">
-        Cargando unidades administrativas...
-      </p>
-    </div>
-
-    <div *ngIf="error" class="estado-centro">
-      <i class="bi bi-exclamation-triangle fs-1 text-warning d-block mb-3"></i>
-      <p class="text-white mb-2">No se pudieron cargar los cementerios.</p>
-      <button class="btn btn-outline-light btn-sm" (click)="recargar()">
-        <i class="bi bi-arrow-clockwise me-1"></i>Reintentar
-      </button>
-    </div>
-
-    <div *ngIf="!cargando && !error" class="glass-panel">
-      <div class="grid-cementerios">
-        <div
-          *ngFor="let c of cementerios; let i = index"
-          class="cementerio-card"
-          [style.--accent-color]="getAccentoCard(i)"
-          (click)="seleccionar(c)"
-        >
-          <div class="card-header-icon">
-            <i class="bi bi-geo-alt"></i>
-          </div>
-
-          <h3 class="card-nombre">{{ c.nombre }}</h3>
-
-          <div class="card-detalles">
-            <p *ngIf="c.direccion" class="card-detalle">{{ c.direccion }}</p>
-            <p *ngIf="c.telefono" class="card-detalle">Tel: {{ c.telefono }}</p>
-          </div>
-
-          <div class="card-btn">
-            <span>Ingresar</span>
-            <i class="bi bi-arrow-right"></i>
-          </div>
+          >
+          <h1 class="header-titulo">XXXXXXXX EP</h1>
+          <p class="header-descripcion">Portoviejo, Manabí</p>
         </div>
       </div>
-    </div>
 
-    <p class="footer-texto">
-      © {{ anioActual }} - Administración General de Portoviejo
-    </p>
+      <p class="instruccion">seleccione su cementerio</p>
+
+      @if (cargando()) {
+        <div class="estado-centro">
+          <div
+            class="spinner-border text-white"
+            style="width: 2rem; height: 2rem"
+          ></div>
+          <p class="text-white-50 mt-3 small">
+            Cargando unidades administrativas...
+          </p>
+        </div>
+      }
+
+      @if (error()) {
+        <div class="estado-centro">
+          <i class="bi bi-exclamation-triangle fs-1 text-warning d-block mb-3"></i>
+          <p class="text-white mb-2">No se pudieron cargar los cementerios.</p>
+          <button class="btn btn-outline-light btn-sm" (click)="recargar()">
+            <i class="bi bi-arrow-clockwise me-1"></i>Reintentar
+          </button>
+        </div>
+      }
+
+      @if (!cargando() && !error()) {
+        <div class="glass-panel">
+          <div class="grid-cementerios">
+            @for (c of cementerios(); track c.id_cementerio; let i = $index) {
+              <div
+                class="cementerio-card"
+                [style.--accent-color]="getAccentoCard(i)"
+                (click)="seleccionar(c)"
+                >
+                <div class="card-header-icon">
+                  <i class="bi bi-geo-alt"></i>
+                </div>
+                <h3 class="card-nombre">{{ c.nombre }}</h3>
+                <div class="card-detalles">
+                  @if (c.direccion) {
+                    <p class="card-detalle">{{ c.direccion }}</p>
+                  }
+                  @if (c.telefono) {
+                    <p class="card-detalle">Tel: {{ c.telefono }}</p>
+                  }
+                </div>
+                <div class="card-btn">
+                  <span>Ingresar</span>
+                  <i class="bi bi-arrow-right"></i>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <p class="footer-texto">
+        © {{ anioActual }} - Administración General de Portoviejo
+      </p>
+    </div>
   </div>
-</div>

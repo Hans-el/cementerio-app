@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy, computed, DestroyRef, afterNextRender, Injector } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { Chart, registerables } from 'chart.js';
 import { forkJoin } from 'rxjs';
@@ -8,62 +8,62 @@ import { DashboardResumen, InhumacionAnio } from '../../models/dashboard.model';
 Chart.register(...registerables);
 
 @Component({
-  selector: 'app-dashboard',
-  standalone: true,
-  imports: [CommonModule, DatePipe],
-  templateUrl: './dashboard.component.html',
-  styleUrl: './dashboard.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-dashboard',
+    imports: [CommonModule, DatePipe],
+    templateUrl: './dashboard.component.html',
+    styleUrl: './dashboard.component.css'
 })
 export class DashboardComponent implements OnInit {
+  private dashboardService = inject(DashboardService);
+  private injector = inject(Injector);
+
   fechaActual = new Date();
-  loading = true;
+  loading = signal(true);
 
-  resumen: DashboardResumen | null = null;
-  inhumaciones: InhumacionAnio[] = [];
+  resumen = signal<DashboardResumen | null>(null);
+  inhumaciones = signal<InhumacionAnio[]>([]);
 
-  totalOcupados = 0;
-  totalDisponibles = 0;
-  pctOcupacion = 0;
+  // KPIs derivados: se recalculan solos cuando cambia el resumen
+  totalOcupados = computed(() => {
+    const r = this.resumen();
+    return r ? r.bovedas_ocup + r.nichos_ocup + r.cruces_ocup : 0;
+  });
+  totalDisponibles = computed(() => (this.resumen()?.total ?? 0) - this.totalOcupados());
+  pctOcupacion = computed(() => {
+    const total = this.resumen()?.total ?? 0;
+    return total ? Math.round((this.totalOcupados() / total) * 100) : 0;
+  });
 
   private charts: Chart[] = [];
 
-  constructor(private dashboardService: DashboardService) {}
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.destruirGraficos());
+  }
 
   ngOnInit(): void {
     this.cargarDatos();
   }
 
   cargarDatos(): void {
-    this.loading = true;
+    this.loading.set(true);
 
     forkJoin({
       resumen: this.dashboardService.getDashboardResumen(),
       inhumaciones: this.dashboardService.getInhumacionesPorAnio(),
     }).subscribe({
       next: ({ resumen, inhumaciones }) => {
-        this.resumen = resumen;
-        this.inhumaciones = inhumaciones;
-        this.calcularKPIs();
-        this.loading = false;
-        setTimeout(() => this.renderizarGraficos(), 0);
+        this.resumen.set(resumen);
+        this.inhumaciones.set(inhumaciones);
+        this.loading.set(false);
+        // Dibujar cuando Angular haya pintado los <canvas> (no antes)
+        afterNextRender(() => this.renderizarGraficos(), { injector: this.injector });
       },
       error: (err) => {
         console.error('Error cargando dashboard:', err);
-        this.loading = false;
+        this.loading.set(false);
       },
     });
-  }
-
-  private calcularKPIs(): void {
-    if (!this.resumen) return;
-    this.totalOcupados =
-      this.resumen.bovedas_ocup +
-      this.resumen.nichos_ocup +
-      this.resumen.cruces_ocup;
-    this.totalDisponibles = this.resumen.total - this.totalOcupados;
-    this.pctOcupacion = this.resumen.total
-      ? Math.round((this.totalOcupados / this.resumen.total) * 100)
-      : 0;
   }
 
   pct(n: number, total: number): number {
@@ -77,8 +77,8 @@ export class DashboardComponent implements OnInit {
 
   private renderizarGraficos(): void {
     this.destruirGraficos();
-    if (!this.resumen) return;
-    const r = this.resumen;
+    const r = this.resumen();
+    if (!r) return;
 
     const ctxTipos = document.getElementById(
       'chart-tipos',
@@ -143,7 +143,7 @@ export class DashboardComponent implements OnInit {
             labels: ['Ocupados', 'Disponibles'],
             datasets: [
               {
-                data: [this.totalOcupados, this.totalDisponibles],
+                data: [this.totalOcupados(), this.totalDisponibles()],
                 backgroundColor: ['#E24B4A', '#639922'],
                 borderWidth: 0,
                 hoverOffset: 4,
@@ -213,11 +213,11 @@ export class DashboardComponent implements OnInit {
         new Chart(ctxAnios, {
           type: 'line',
           data: {
-            labels: this.inhumaciones.map((i) => i.anio),
+            labels: this.inhumaciones().map((i) => i.anio),
             datasets: [
               {
                 label: 'Inhumaciones',
-                data: this.inhumaciones.map((i) => i.n),
+                data: this.inhumaciones().map((i) => i.n),
                 borderColor: '#185FA5',
                 backgroundColor: 'rgba(24,95,165,0.08)',
                 borderWidth: 2,

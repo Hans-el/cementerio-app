@@ -1,26 +1,27 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { AuthService } from '../../services/auth.service';
+
 import { Router } from '@angular/router';
 import { CementerioService } from '../../services/cementerio.service';
 import { Cementerio } from '../../../publico/models/cementerio.model';
 
 @Component({
-  selector: 'app-cementerios',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './cementerios.component.html',
-  styleUrl: './cementerios.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-cementerios',
+    imports: [],
+    templateUrl: './cementerios.component.html',
+    styleUrl: './cementerios.component.css'
 })
 export class CementeriosComponent implements OnInit {
-  cementerios: Cementerio[] = [];
-  cargando = true;
-  error = false;
+  private cementerioService = inject(CementerioService);
+  private router = inject(Router);
+
+  cementerios = signal<Cementerio[]>([]);
+  cargando = signal(true);
+  error = signal(false);
   anioActual = new Date().getFullYear();
 
-  constructor(
-    private cementerioService: CementerioService,
-    private router: Router,
-  ) {}
+  private authService = inject(AuthService);
 
   getAccentoCard(index: number): string {
     const colores = [
@@ -36,23 +37,22 @@ export class CementeriosComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // Si ya hay cementerio seleccionado y hay token, ir directo al mapa
-    const token = localStorage.getItem('token');
+    // Si ya hay cementerio seleccionado y sesión iniciada, ir directo al mapa
     const cementerio = this.cementerioService.getCementerioActivoSnapshot();
 
-    if (token && cementerio) {
+    if (this.authService.isAuthenticated() && cementerio) {
       this.router.navigate(['/mapa']);
       return;
     }
 
     this.cementerioService.getCementerios().subscribe({
       next: (data) => {
-        this.cementerios = data;
-        this.cargando = false;
+        this.cementerios.set(data);
+        this.cargando.set(false);
       },
       error: () => {
-        this.error = true;
-        this.cargando = false;
+        this.error.set(true);
+        this.cargando.set(false);
       },
     });
   }

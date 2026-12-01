@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
@@ -23,10 +23,6 @@ export class UsuarioService {
   }
   // Método para obtener todos los usuarios (ejemplo de ruta protegida)
   getUsuarios(): Observable<any> {
-    const token = localStorage.getItem('token');
-    const headers = new HttpHeaders({
-      Authorization: `Bearer ${token}`,
-    });
-    return this.http.get(`${this.apiUrl}/usuarios`, { headers });
+    return this.http.get(`${this.apiUrl}/usuarios`);
   }
 }

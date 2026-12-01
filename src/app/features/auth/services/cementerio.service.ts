@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject } from 'rxjs';
 import { tap } from 'rxjs/operators';
@@ -9,14 +9,14 @@ import { Cementerio } from '../../../features/publico/models/cementerio.model';
   providedIn: 'root',
 })
 export class CementerioService {
+  private http = inject(HttpClient);
+
   private apiUrl = environment.apiUrl + '/cementerios';
 
   // Cementerio activo en memoria — accesible desde cualquier componente
   private cementerioActivo$ = new BehaviorSubject<Cementerio | null>(
     this.cargarDesdeStorage(),
   );
-
-  constructor(private http: HttpClient) {}
 
   // Obtiene todos los cementerios activos (endpoint público)
   getCementerios(): Observable<Cementerio[]> {

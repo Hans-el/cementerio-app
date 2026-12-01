@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CementerioService } from './features/auth/services/cementerio.service';
 import {
   Router,
@@ -8,32 +8,30 @@ import {
   NavigationError,
   RouterOutlet,
 } from '@angular/router';
-import { CommonModule } from '@angular/common';
+
 import { SwUpdate, VersionReadyEvent } from '@angular/service-worker';
 import { filter } from 'rxjs/operators';
 
 @Component({
-  selector: 'app-root',
-  standalone: true,
-  imports: [RouterOutlet, CommonModule],
-  templateUrl: './app.component.html',
-  styleUrl: './app.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-root',
+    imports: [RouterOutlet],
+    templateUrl: './app.component.html',
+    styleUrl: './app.component.css'
 })
 export class AppComponent implements OnInit {
+  private cementerioService = inject(CementerioService);
+  private router = inject(Router);
+  private swUpdate = inject(SwUpdate);
+
   title = 'cementerio-app';
   isSidebarCollapsed = false;
   loading = false;
-  mostrarBannerInstalar = false;
-  mostrarBannerUpdate = false;
+  mostrarBannerInstalar = signal(false);
+  mostrarBannerUpdate = signal(false);
   cargando = false;
 
   private deferredPrompt: any = null;
-
-  constructor(
-    private cementerioService: CementerioService,
-    private router: Router,
-    private swUpdate: SwUpdate,
-  ) {}
 
   ngOnInit(): void {
     // Restaurar tema del cementerio al recargar
@@ -62,7 +60,7 @@ export class AppComponent implements OnInit {
     window.addEventListener('beforeinstallprompt', (e: any) => {
       e.preventDefault();
       this.deferredPrompt = e;
-      this.mostrarBannerInstalar = true;
+      this.mostrarBannerInstalar.set(true);
     });
 
     // Detectar nueva versión del Service Worker
@@ -70,7 +68,7 @@ export class AppComponent implements OnInit {
       this.swUpdate.versionUpdates
         .pipe(filter((e): e is VersionReadyEvent => e.type === 'VERSION_READY'))
         .subscribe(() => {
-          this.mostrarBannerUpdate = true;
+          this.mostrarBannerUpdate.set(true);
         });
     }
   }
@@ -80,7 +78,7 @@ export class AppComponent implements OnInit {
     this.deferredPrompt.prompt();
     this.deferredPrompt.userChoice.then(() => {
       this.deferredPrompt = null;
-      this.mostrarBannerInstalar = false;
+      this.mostrarBannerInstalar.set(false);
     });
   }
 
@@ -89,10 +87,10 @@ export class AppComponent implements OnInit {
   }
 
   cerrarBannerInstalar(): void {
-    this.mostrarBannerInstalar = false;
+    this.mostrarBannerInstalar.set(false);
   }
   cerrarBannerUpdate(): void {
-    this.mostrarBannerUpdate = false;
+    this.mostrarBannerUpdate.set(false);
   }
 
   onToggleSidebar(collapsed: boolean): void {

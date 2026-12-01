@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+
 import {
   FormsModule,
   FormBuilder,
@@ -11,25 +11,28 @@ import { SuperadminService } from '../../services/superadmin.service';
 import Swal from 'sweetalert2';
 
 @Component({
-  selector: 'app-superadmin',
-  standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
-  templateUrl: './superadmin.component.html',
-  styleUrl: './superadmin.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-superadmin',
+    imports: [FormsModule, ReactiveFormsModule],
+    templateUrl: './superadmin.component.html',
+    styleUrl: './superadmin.component.css'
 })
 export class SuperadminComponent implements OnInit {
-  tabActivo: 'dashboard' | 'cementerios' | 'admins' = 'dashboard';
+  private fb = inject(FormBuilder);
+  private superadminService = inject(SuperadminService);
+
+  tabActivo = signal<'dashboard' | 'cementerios' | 'admins'>('dashboard');
 
   // Datos
-  cementerios: any[] = [];
-  admins: any[] = [];
-  cargando = false;
+  cementerios = signal<any[]>([]);
+  admins = signal<any[]>([]);
+  cargando = signal(false);
 
   // Modales
-  modalCementerio = false;
-  modalAdmin = false;
-  editandoCementerio: any = null;
-  editandoAdmin: any = null;
+  modalCementerio = signal(false);
+  modalAdmin = signal(false);
+  editandoCementerio = signal<any>(null);
+  editandoAdmin = signal<any>(null);
 
   // Formularios
   cementerioForm!: FormGroup;
@@ -40,14 +43,8 @@ export class SuperadminComponent implements OnInit {
   filtroAdmin = '';
 
   // Propiedades nuevas para el dashboard superadmin
-  dashboardGlobal: any = null;
-  cargandoDashboard = false;
-
-
-  constructor(
-    private fb: FormBuilder,
-    private superadminService: SuperadminService,
-  ) { }
+  dashboardGlobal = signal<any>(null);
+  cargandoDashboard = signal(false);
 
   ngOnInit(): void {
     this.iniciarForms();
@@ -86,46 +83,46 @@ export class SuperadminComponent implements OnInit {
 
 
   cargarDashboardGlobal(): void {
-    this.cargandoDashboard = true;
+    this.cargandoDashboard.set(true);
     this.superadminService.getDashboardGlobal().subscribe({
-      next: (data) => { this.dashboardGlobal = data; this.cargandoDashboard = false; },
-      error: () => { this.cargandoDashboard = false; },
+      next: (data) => { this.dashboardGlobal.set(data); this.cargandoDashboard.set(false); },
+      error: () => { this.cargandoDashboard.set(false); },
     });
   }
 
   // Actualizar cambiarTipo del tab para incluir dashboard
   cambiarTab(tab: 'dashboard' | 'cementerios' | 'admins'): void {
-    this.tabActivo = tab;
-    if (tab === 'dashboard' && !this.dashboardGlobal) {
+    this.tabActivo.set(tab);
+    if (tab === 'dashboard' && !this.dashboardGlobal()) {
       this.cargarDashboardGlobal();
     }
   }
   // ── Cementerios ───────────────────────────────────────────
 
   cargarCementerios(): void {
-    this.cargando = true;
+    this.cargando.set(true);
     this.superadminService.getCementerios().subscribe({
       next: (data) => {
-        this.cementerios = data;
-        this.cargando = false;
+        this.cementerios.set(data);
+        this.cargando.set(false);
       },
       error: () => {
-        this.cargando = false;
+        this.cargando.set(false);
       },
     });
   }
 
   get cementeriosFiltrados(): any[] {
-    if (!this.filtroCementerio) return this.cementerios;
+    if (!this.filtroCementerio) return this.cementerios();
     const t = this.filtroCementerio.toLowerCase();
-    return this.cementerios.filter(
+    return this.cementerios().filter(
       (c) =>
         c.nombre.toLowerCase().includes(t) || c.slug.toLowerCase().includes(t),
     );
   }
 
   abrirModalCementerio(cementerio?: any): void {
-    this.editandoCementerio = cementerio ?? null;
+    this.editandoCementerio.set(cementerio ?? null);
     this.cementerioForm.reset({ color_primario: '#2d5a27' });
     if (cementerio) {
       this.cementerioForm.patchValue(cementerio);
@@ -133,7 +130,7 @@ export class SuperadminComponent implements OnInit {
     } else {
       this.cementerioForm.get('slug')?.enable();
     }
-    this.modalCementerio = true;
+    this.modalCementerio.set(true);
   }
 
   guardarCementerio(): void {
@@ -143,22 +140,22 @@ export class SuperadminComponent implements OnInit {
     }
 
     const datos = this.cementerioForm.getRawValue();
-    const obs$ = this.editandoCementerio
+    const obs$ = this.editandoCementerio()
       ? this.superadminService.editarCementerio(
-        this.editandoCementerio.id_cementerio,
+        this.editandoCementerio().id_cementerio,
         datos,
       )
       : this.superadminService.crearCementerio(datos);
 
     obs$.subscribe({
       next: () => {
-        this.modalCementerio = false;
+        this.modalCementerio.set(false);
         this.cargarCementerios();
         Swal.fire({
           toast: true,
           position: 'top-end',
           icon: 'success',
-          title: this.editandoCementerio
+          title: this.editandoCementerio()
             ? 'Cementerio actualizado.'
             : 'Cementerio creado.',
           timer: 2500,
@@ -198,16 +195,16 @@ export class SuperadminComponent implements OnInit {
   cargarAdmins(): void {
     this.superadminService.getAdmins().subscribe({
       next: (data) => {
-        this.admins = data;
+        this.admins.set(data);
       },
       error: () => { },
     });
   }
 
   get adminsFiltrados(): any[] {
-    if (!this.filtroAdmin) return this.admins;
+    if (!this.filtroAdmin) return this.admins();
     const t = this.filtroAdmin.toLowerCase();
-    return this.admins.filter(
+    return this.admins().filter(
       (a) =>
         a.nombre.toLowerCase().includes(t) ||
         a.cedula.includes(t) ||
@@ -216,7 +213,7 @@ export class SuperadminComponent implements OnInit {
   }
 
   abrirModalAdmin(admin?: any): void {
-    this.editandoAdmin = admin ?? null;
+    this.editandoAdmin.set(admin ?? null);
     this.adminForm.reset();
 
     if (admin) {
@@ -228,7 +225,7 @@ export class SuperadminComponent implements OnInit {
         ?.setValidators([Validators.required, Validators.minLength(6)]);
     }
     this.adminForm.get('contrasena')?.updateValueAndValidity();
-    this.modalAdmin = true;
+    this.modalAdmin.set(true);
   }
 
   guardarAdmin(): void {
@@ -238,19 +235,19 @@ export class SuperadminComponent implements OnInit {
     }
 
     const datos = this.adminForm.value;
-    const obs$ = this.editandoAdmin
-      ? this.superadminService.editarAdmin(this.editandoAdmin.id, datos)
+    const obs$ = this.editandoAdmin()
+      ? this.superadminService.editarAdmin(this.editandoAdmin().id, datos)
       : this.superadminService.crearAdmin(datos);
 
     obs$.subscribe({
       next: () => {
-        this.modalAdmin = false;
+        this.modalAdmin.set(false);
         this.cargarAdmins();
         Swal.fire({
           toast: true,
           position: 'top-end',
           icon: 'success',
-          title: this.editandoAdmin ? 'Admin actualizado.' : 'Admin creado.',
+          title: this.editandoAdmin() ? 'Admin actualizado.' : 'Admin creado.',
           timer: 2500,
           showConfirmButton: false,
         });
@@ -335,7 +332,7 @@ export class SuperadminComponent implements OnInit {
     return this.adminForm.get(f);
   }
   cerrarModales(): void {
-    this.modalCementerio = false;
-    this.modalAdmin = false;
+    this.modalCementerio.set(false);
+    this.modalAdmin.set(false);
   }
 }

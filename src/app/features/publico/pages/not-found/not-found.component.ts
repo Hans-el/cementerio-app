@@ -1,24 +1,25 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { AuthService } from '../../../auth/services/auth.service';
+
 import { Router, RouterLink } from '@angular/router';
 import { CementerioService } from '../../../auth/services/cementerio.service';
 
 @Component({
-  selector: 'app-not-found',
-  standalone: true,
-  imports: [CommonModule, RouterLink],
-  templateUrl: './not-found.component.html',
-  styleUrl: './not-found.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-not-found',
+    imports: [RouterLink],
+    templateUrl: './not-found.component.html',
+    styleUrl: './not-found.component.css'
 })
 export class NotFoundComponent {
+  private router = inject(Router);
+  private cementerioService = inject(CementerioService);
+
   tieneSesion: boolean = false;
   tieneCementerio: boolean = false;
 
-  constructor(
-    private router: Router,
-    private cementerioService: CementerioService,
-  ) {
-    this.tieneSesion = !!localStorage.getItem('token');
+  constructor() {
+    this.tieneSesion = inject(AuthService).isAuthenticated();
     this.tieneCementerio =
       !!this.cementerioService.getCementerioActivoSnapshot();
   }

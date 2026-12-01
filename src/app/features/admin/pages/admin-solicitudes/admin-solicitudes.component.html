@@ -8,7 +8,7 @@
       </div>
     </div>
     <span class="badge bg-light text-dark px-3 py-2 rounded-pill">
-      {{ solicitudesFiltradas.length }} solicitudes
+      {{ solicitudesFiltradas().length }} solicitudes
     </span>
   </div>
 
@@ -16,14 +16,18 @@
   <div class="card card-tabs border-0 shadow-sm mb-3">
     <div class="card-body py-3 px-4">
       <div class="d-flex gap-2 flex-wrap">
-        <button *ngFor="let t of tipos" class="btn btn-sm fw-semibold px-4 btn-tipo"
-          [class.btn-tipo-active]="tipoActivo?.id_tipo_tramite === t.id_tipo_tramite"
-          [class.btn-tipo-inactive]="tipoActivo?.id_tipo_tramite !== t.id_tipo_tramite" (click)="cambiarTipo(t)">
-          {{ t.nombre }}
-          <span *ngIf="getPendientes(t.id_tipo_tramite) > 0" class="badge-pendientes">
-            {{ getPendientes(t.id_tipo_tramite) }}
-          </span>
-        </button>
+        @for (t of tipos(); track t.id_tipo_tramite) {
+          <button class="btn btn-sm fw-semibold px-4 btn-tipo"
+            [class.btn-tipo-active]="tipoActivo()?.id_tipo_tramite === t.id_tipo_tramite"
+            [class.btn-tipo-inactive]="tipoActivo()?.id_tipo_tramite !== t.id_tipo_tramite" (click)="cambiarTipo(t)">
+            {{ t.nombre }}
+            @if (getPendientes(t.id_tipo_tramite) > 0) {
+              <span class="badge-pendientes">
+                {{ getPendientes(t.id_tipo_tramite) }}
+              </span>
+            }
+          </button>
+        }
       </div>
     </div>
   </div>
@@ -66,173 +70,196 @@
 
   <div class="row g-3">
     <!-- Lista de solicitudes -->
-    <div [class]="solicitudSeleccionada ? 'col-md-5' : 'col-12'">
+    <div [class]="solicitudSeleccionada() ? 'col-md-5' : 'col-12'">
       <div class="card card-lista border-0 shadow-sm">
         <div class="card-body py-3 px-3">
-          <div *ngIf="loading" class="text-center py-5">
-            <div class="spinner-border text-success"></div>
-          </div>
+          @if (loading()) {
+            <div class="text-center py-5">
+              <div class="spinner-border text-success"></div>
+            </div>
+          }
 
-          <div *ngIf="!loading && !solicitudesFiltradas.length" class="text-center py-5 text-muted">
-            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
-            No hay solicitudes de {{ tipoActivo?.nombre }}
-          </div>
+          @if (!loading() && !solicitudesFiltradas().length) {
+            <div class="text-center py-5 text-muted">
+              <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+              No hay solicitudes de {{ tipoActivo()?.nombre }}
+            </div>
+          }
 
-          <div *ngFor="let s of solicitudesFiltradas"
-            class="solicitud-item d-flex align-items-center justify-content-between px-4 py-3"
-            [class.solicitud-item-active]="solicitudSeleccionada?.id_solicitud === s.id_solicitud"
-            (click)="verDocumentos(s)">
-            <div class="d-flex align-items-center">
-              <div class="solicitud-avatar me-3">
-                <i class="bi bi-person"></i>
-              </div>
-              <div>
-                <div class="fw-medium small solicitud-nombre">{{ s.nombre_usuario }}</div>
-                <div class="text-muted solicitud-meta">
-                  {{ s.cedula_usuario }} · {{ s.fecha_solicitud | date: "dd/MM/yyyy HH:mm" : "UTC" }}
+          @for (s of solicitudesFiltradas(); track s.id_solicitud) {
+            <div
+              class="solicitud-item d-flex align-items-center justify-content-between px-4 py-3"
+              [class.solicitud-item-active]="solicitudSeleccionada()?.id_solicitud === s.id_solicitud"
+              (click)="verDocumentos(s)">
+              <div class="d-flex align-items-center">
+                <div class="solicitud-avatar me-3">
+                  <i class="bi bi-person"></i>
+                </div>
+                <div>
+                  <div class="fw-medium small solicitud-nombre">{{ s.nombre_usuario }}</div>
+                  <div class="text-muted solicitud-meta">
+                    {{ s.cedula_usuario }} · {{ s.fecha_solicitud | date: "dd/MM/yyyy HH:mm" : "UTC" }}
+                  </div>
                 </div>
               </div>
+              <div class="d-flex flex-column align-items-end gap-1">
+                <span class="badge rounded-pill px-2 py-1 small" [class]="badgeClass(s.estado)">
+                  {{ s.estado }}
+                </span>
+                <span class="text-muted solicitud-docs">
+                  {{ s.total_documentos }} docs
+                </span>
+              </div>
             </div>
-
-            <div class="d-flex flex-column align-items-end gap-1">
-              <span class="badge rounded-pill px-2 py-1 small" [class]="badgeClass(s.estado)">
-                {{ s.estado }}
-              </span>
-              <span class="text-muted solicitud-docs">
-                {{ s.total_documentos }} docs
-              </span>
-            </div>
-          </div>
+          }
         </div>
       </div>
     </div>
 
     <!-- Panel de detalle -->
-    <div class="col-md-7" *ngIf="solicitudSeleccionada">
-      <div class="card card-detalle border-0 shadow-sm">
-        <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
-          <div class="d-flex align-items-center">
-            <div class="detalle-avatar me-3">
-              <i class="bi bi-person"></i>
-            </div>
-            <h6 class="fw-semibold text-dark mb-0">{{ solicitudSeleccionada.nombre_usuario }}</h6>
-          </div>
-          <button class="btn btn-cerrar btn-sm" (click)="solicitudSeleccionada = null">
-            <i class="bi bi-x-lg"></i>
-          </button>
-        </div>
-
-        <div class="card-body">
-          <!-- Info del usuario -->
-          <div class="info-grid mb-4">
-            <div class="info-item">
-              <div class="info-label">Cédula</div>
-              <div class="info-value">{{ solicitudSeleccionada.cedula_usuario }}</div>
-            </div>
-            <div class="info-item">
-              <div class="info-label">Correo</div>
-              <div class="info-value">{{ solicitudSeleccionada.correo_usuario }}</div>
-            </div>
-            <div class="info-item">
-              <div class="info-label">Teléfono</div>
-              <div class="info-value">{{ solicitudSeleccionada.telefono_usuario || "—" }}</div>
-            </div>
-            <div class="info-item">
-              <div class="info-label">Fecha solicitud</div>
-              <div class="info-value">
-                {{ solicitudSeleccionada.fecha_solicitud | date: "dd/MM/yyyy HH:mm" : "UTC" }}
+    @if (solicitudSeleccionada()) {
+      <div class="col-md-7">
+        <div class="card card-detalle border-0 shadow-sm">
+          <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+              <div class="detalle-avatar me-3">
+                <i class="bi bi-person"></i>
               </div>
+              <h6 class="fw-semibold text-dark mb-0">{{ solicitudSeleccionada()!.nombre_usuario }}</h6>
             </div>
-            <div class="info-item">
-              <div class="info-label">Estado</div>
-              <span class="badge rounded-pill px-2 py-1 small" [class]="badgeClass(solicitudSeleccionada.estado)">
-                {{ solicitudSeleccionada.estado }}
-              </span>
-            </div>
-            <div class="info-item">
-              <div class="info-label">Tipo de trámite</div>
-              <div class="info-value">
-                {{ tipoActivo?.nombre }}
-                <span *ngIf="!tipoActivo?.es_gratuito" class="text-success fw-bold"> — ${{ tipoActivo?.costo }}</span>
-                <span *ngIf="tipoActivo?.es_gratuito" class="text-info"> — Gratuito</span>
-              </div>
-            </div>
-            <div class="info-item info-full" *ngIf="solicitudSeleccionada.observaciones">
-              <div class="info-label">Observaciones</div>
-              <div class="info-value">{{ solicitudSeleccionada.observaciones }}</div>
-            </div>
+            <button class="btn btn-cerrar btn-sm" (click)="solicitudSeleccionada.set(null)">
+              <i class="bi bi-x-lg"></i>
+            </button>
           </div>
-
-          <!-- Documentos del usuario -->
-          <div class="seccion-documentos mb-4">
-            <h6 class="seccion-titulo mb-3">
-              <i class="bi bi-paperclip me-2"></i>Documentos del usuario
-            </h6>
-
-            <div *ngIf="loadingDocumentos" class="text-center py-3">
-              <div class="spinner-border spinner-border-sm text-success"></div>
-            </div>
-
-            <div *ngIf="!loadingDocumentos">
-              <div *ngFor="let doc of documentosSolicitudActual"
-                class="documento-item d-flex align-items-center justify-content-between py-2">
-                <div class="d-flex align-items-center gap-2">
-                  <div class="documento-icono">
-                    <i class="bi bi-file-earmark-pdf"></i>
-                  </div>
-                  <span class="small fw-medium">{{ doc.nombre_documento }}</span>
+          <div class="card-body">
+            <!-- Info del usuario -->
+            <div class="info-grid mb-4">
+              <div class="info-item">
+                <div class="info-label">Cédula</div>
+                <div class="info-value">{{ solicitudSeleccionada()!.cedula_usuario }}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Correo</div>
+                <div class="info-value">{{ solicitudSeleccionada()!.correo_usuario }}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Teléfono</div>
+                <div class="info-value">{{ solicitudSeleccionada()!.telefono_usuario || "—" }}</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Fecha solicitud</div>
+                <div class="info-value">
+                  {{ solicitudSeleccionada()!.fecha_solicitud | date: "dd/MM/yyyy HH:mm" : "UTC" }}
                 </div>
-                <button type="button" class="btn btn-ver-documento btn-sm" (click)="verDocumento(doc)"
-                  [disabled]="cargandoDocumento[doc.id_documento]">
-                  <span *ngIf="cargandoDocumento[doc.id_documento]"
-                    class="spinner-border spinner-border-sm me-1"></span>
-                  <i *ngIf="!cargandoDocumento[doc.id_documento]" class="bi bi-eye me-1"></i>
-                  {{ cargandoDocumento[doc.id_documento] ? 'Abriendo...' : 'Ver' }}
+              </div>
+              <div class="info-item">
+                <div class="info-label">Estado</div>
+                <span class="badge rounded-pill px-2 py-1 small" [class]="badgeClass(solicitudSeleccionada()!.estado)">
+                  {{ solicitudSeleccionada()!.estado }}
+                </span>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Tipo de trámite</div>
+                <div class="info-value">
+                  {{ tipoActivo()?.nombre }}
+                  @if (!tipoActivo()?.es_gratuito) {
+                    <span class="text-success fw-bold"> — ${{ tipoActivo()?.costo }}</span>
+                  }
+                  @if (tipoActivo()?.es_gratuito) {
+                    <span class="text-info"> — Gratuito</span>
+                  }
+                </div>
+              </div>
+              @if (solicitudSeleccionada()!.observaciones) {
+                <div class="info-item info-full">
+                  <div class="info-label">Observaciones</div>
+                  <div class="info-value">{{ solicitudSeleccionada()!.observaciones }}</div>
+                </div>
+              }
+            </div>
+            <!-- Documentos del usuario -->
+            <div class="seccion-documentos mb-4">
+              <h6 class="seccion-titulo mb-3">
+                <i class="bi bi-paperclip me-2"></i>Documentos del usuario
+              </h6>
+              @if (loadingDocumentos()) {
+                <div class="text-center py-3">
+                  <div class="spinner-border spinner-border-sm text-success"></div>
+                </div>
+              }
+              @if (!loadingDocumentos()) {
+                <div>
+                  @for (doc of documentosSolicitudActual(); track doc.id_documento) {
+                    <div
+                      class="documento-item d-flex align-items-center justify-content-between py-2">
+                      <div class="d-flex align-items-center gap-2">
+                        <div class="documento-icono">
+                          <i class="bi bi-file-earmark-pdf"></i>
+                        </div>
+                        <span class="small fw-medium">{{ doc.nombre_documento }}</span>
+                      </div>
+                      <button type="button" class="btn btn-ver-documento btn-sm" (click)="verDocumento(doc)"
+                        [disabled]="cargandoDocumento()[doc.id_documento]">
+                        @if (cargandoDocumento()[doc.id_documento]) {
+                          <span
+                          class="spinner-border spinner-border-sm me-1"></span>
+                        }
+                        @if (!cargandoDocumento()[doc.id_documento]) {
+                          <i class="bi bi-eye me-1"></i>
+                        }
+                        {{ cargandoDocumento()[doc.id_documento] ? 'Abriendo...' : 'Ver' }}
+                      </button>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+            <!-- Documento de respuesta del admin -->
+            <div class="seccion-respuesta mb-4">
+              <h6 class="seccion-titulo mb-3">
+                <i class="bi bi-file-earmark-check me-2"></i>Documento de respuesta
+              </h6>
+              @if (solicitudSeleccionada()!.documento_respuesta) {
+                <div
+                  class="alert alert-success d-flex align-items-center gap-2 py-2 mb-2">
+                  <i class="bi bi-check-circle-fill"></i>
+                  <span class="small">Ya existe un documento de respuesta subido.</span>
+                </div>
+              }
+              <label class="btn btn-subir-documento btn-sm mb-0" style="cursor: pointer">
+                @if (subiendoRespuesta()) {
+                  <span class="spinner-border spinner-border-sm me-1"></span>
+                }
+                @if (!subiendoRespuesta()) {
+                  <i class="bi bi-upload me-1"></i>
+                }
+                {{
+                solicitudSeleccionada()!.documento_respuesta
+                ? "Reemplazar documento"
+                : "Subir documento de respuesta"
+                }}
+                <input type="file" accept="application/pdf" class="d-none" (change)="onSubirRespuesta($event)"
+                  [disabled]="subiendoRespuesta()" />
+              </label>
+              <div class="text-muted mt-1" style="font-size: 11px">
+                PDF que el usuario verá como validación del trámite.
+              </div>
+            </div>
+            <!-- Acciones aprobar/rechazar -->
+            @if (solicitudSeleccionada()!.estado === 'PENDIENTE') {
+              <div class="acciones-finales d-flex gap-2 justify-content-end mt-4"
+                >
+                <button class="btn btn-rechazar btn-sm fw-semibold" (click)="rechazar(solicitudSeleccionada()!)">
+                  <i class="bi bi-x-circle me-1"></i>Rechazar
+                </button>
+                <button class="btn btn-aprobar btn-sm fw-semibold" (click)="aprobar(solicitudSeleccionada()!)">
+                  <i class="bi bi-check-circle me-1"></i>Aprobar
                 </button>
               </div>
-            </div>
-          </div>
-
-          <!-- Documento de respuesta del admin -->
-          <div class="seccion-respuesta mb-4">
-            <h6 class="seccion-titulo mb-3">
-              <i class="bi bi-file-earmark-check me-2"></i>Documento de respuesta
-            </h6>
-
-            <div *ngIf="solicitudSeleccionada.documento_respuesta"
-              class="alert alert-success d-flex align-items-center gap-2 py-2 mb-2">
-              <i class="bi bi-check-circle-fill"></i>
-              <span class="small">Ya existe un documento de respuesta subido.</span>
-            </div>
-
-            <label class="btn btn-subir-documento btn-sm mb-0" style="cursor: pointer">
-              <span *ngIf="subiendoRespuesta" class="spinner-border spinner-border-sm me-1"></span>
-              <i *ngIf="!subiendoRespuesta" class="bi bi-upload me-1"></i>
-              {{
-              solicitudSeleccionada.documento_respuesta
-              ? "Reemplazar documento"
-              : "Subir documento de respuesta"
-              }}
-              <input type="file" accept="application/pdf" class="d-none" (change)="onSubirRespuesta($event)"
-                [disabled]="subiendoRespuesta" />
-            </label>
-            <div class="text-muted mt-1" style="font-size: 11px">
-              PDF que el usuario verá como validación del trámite.
-            </div>
-          </div>
-
-          <!-- Acciones aprobar/rechazar -->
-          <div class="acciones-finales d-flex gap-2 justify-content-end mt-4"
-            *ngIf="solicitudSeleccionada.estado === 'PENDIENTE'">
-            <button class="btn btn-rechazar btn-sm fw-semibold" (click)="rechazar(solicitudSeleccionada)">
-              <i class="bi bi-x-circle me-1"></i>Rechazar
-            </button>
-            <button class="btn btn-aprobar btn-sm fw-semibold" (click)="aprobar(solicitudSeleccionada)">
-              <i class="bi bi-check-circle me-1"></i>Aprobar
-            </button>
+            }
           </div>
         </div>
       </div>
-    </div>
+    }
   </div>
 </div>

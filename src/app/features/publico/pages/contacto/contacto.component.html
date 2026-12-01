@@ -56,13 +56,13 @@
             src="/assets/qrfinalya.jpg"
             alt="Código QR"
             width="100"
-          />
+            />
           <br />
           <a
             href="https://wa.me/+593987654321?text=Hola,%20¿Me%20comunico%20con%20la%20Administración%20General%20de%20los%20Cementerios%20de%20Portoviejo?"
             target="_blank"
             class="btn btn-outline-light fw-semibold w-50 mt-2"
-          >
+            >
             <i class="bi bi-whatsapp me-2"></i>
             Contactar
           </a>
@@ -91,9 +91,9 @@
                   type="text"
                   class="form-control form-control-institucional"
                   name="nombre"
-                  [(ngModel)]="formData.nombre"
+                  [(ngModel)]="formData().nombre"
                   required
-                />
+                  />
               </div>
 
               <div class="col-md-6 mb-3">
@@ -104,9 +104,9 @@
                   type="email"
                   class="form-control form-control-institucional"
                   name="correo"
-                  [(ngModel)]="formData.email"
+                  [(ngModel)]="formData().email"
                   required
-                />
+                  />
               </div>
             </div>
 
@@ -118,8 +118,8 @@
                 type="text"
                 class="form-control form-control-institucional"
                 name="telefono"
-                [(ngModel)]="formData.telefono"
-              />
+                [(ngModel)]="formData().telefono"
+                />
             </div>
 
             <div class="mb-3">
@@ -130,8 +130,8 @@
                 type="text"
                 class="form-control form-control-institucional"
                 name="asunto"
-                [(ngModel)]="formData.asunto"
-              />
+                [(ngModel)]="formData().asunto"
+                />
             </div>
 
             <div class="mb-4">
@@ -142,7 +142,7 @@
                 class="form-control form-control-institucional"
                 rows="4"
                 name="mensaje"
-                [(ngModel)]="formData.mensaje"
+                [(ngModel)]="formData().mensaje"
                 required
               ></textarea>
             </div>
@@ -151,19 +151,23 @@
               type="submit"
               class="btn btn-outline-success w-100 fw-semibold"
               [disabled]="!formContact.valid"
-            >
+              >
               <i class="bi bi-send me-2"></i>
               Enviar mensaje
             </button>
           </form>
 
-          <div *ngIf="mensajeEnviado" class="alert alert-success mt-3">
-            {{ mensajeEnviado }}
-          </div>
+          @if (mensajeEnviado()) {
+            <div class="alert alert-success mt-3">
+              {{ mensajeEnviado() }}
+            </div>
+          }
 
-          <div *ngIf="error" class="alert alert-danger mt-3">
-            {{ error }}
-          </div>
+          @if (error()) {
+            <div class="alert alert-danger mt-3">
+              {{ error() }}
+            </div>
+          }
         </div>
       </div>
     </div>

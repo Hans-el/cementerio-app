@@ -1,9 +1,11 @@
 // Este está siendo usado por el componente difuntos en el sidebar.
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AuthService } from '../../auth/services/auth.service';
 import { environment } from '../../../../environments/environment';
+import { RespuestaApi } from '../../../core/models/respuesta.model';
+import { FallecidoBusqueda, BovedaEncontrada } from '../models/fallecido.models';
 import { CementerioService } from '../../../features/auth/services/cementerio.service';
 import { Router } from '@angular/router';
 
@@ -11,14 +13,12 @@ import { Router } from '@angular/router';
   providedIn: 'root',
 })
 export class FallecidoService {
-  private apiUrl = environment.apiUrl + '/fallecidos'; // Usamos la URL del entorno
+  private http = inject(HttpClient);
+  private authService = inject(AuthService);
+  private cementerioService = inject(CementerioService);
+  private router = inject(Router);
 
-  constructor(
-    private http: HttpClient,
-    private authService: AuthService,
-    private cementerioService: CementerioService,
-    private router: Router,
-  ) {}
+  private apiUrl = environment.apiUrl + '/fallecidos';
 
   getFallecidos(
     page: number,
@@ -62,25 +62,25 @@ export class FallecidoService {
     return this.http.get<{ total: number }>(`${this.apiUrl}/total`, { params });
   }
 
-  buscarFallecidos(q: string): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/buscar`, {
+  buscarFallecidos(q: string): Observable<FallecidoBusqueda[]> {
+    return this.http.get<FallecidoBusqueda[]>(`${this.apiUrl}/buscar`, {
       params: { q },
     });
   }
 
-  buscarBovedaPorNombre(nombre: string): Observable<any[]> {
+  buscarBovedaPorNombre(nombre: string): Observable<BovedaEncontrada[]> {
     const slug = this.cementerioService.getSlugActivo();
 
-    return this.http.get<any[]>(`${this.apiUrl}/buscar-boveda`, {
+    return this.http.get<BovedaEncontrada[]>(`${this.apiUrl}/buscar-boveda`, {
       params: { nombre, cementerio: slug || '' },
     });
   }
 
   obtenerSugerenciasNombres(term: string): Observable<string[]> {
     const cementerio = this.cementerioService.getCementerioActivoSnapshot();
-    let params: any = { term };
+    const params: Record<string, string | number> = { term };
     if (cementerio) {
-      params.id_cementerio = cementerio.id_cementerio;
+      params['id_cementerio'] = cementerio.id_cementerio;
     }
     return this.http.get<string[]>(`${this.apiUrl}/sugerencias-nombres`, {
       params,
@@ -95,17 +95,17 @@ export class FallecidoService {
     return this.http.put(`${this.apiUrl}/${id}`, data);
   }
 
-  editarEspacioFallecido(data: any): Observable<any> {
-    return this.http.put<any>(
-      `${this.apiUrl}/cambiar-espacio/:id_fallecido`,
+  editarEspacioFallecido(data: { id_fallecido: number; id_espacio_nuevo: number }): Observable<RespuestaApi> {
+    return this.http.put<RespuestaApi>(
+      `${this.apiUrl}/cambiar-espacio/${data.id_fallecido}`,
       data,
     );
   }
-  registrarTraslado(id_fallecido: number, destino: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/traslado`, { id_fallecido, destino });
+  registrarTraslado(id_fallecido: number, destino: string): Observable<RespuestaApi> {
+    return this.http.post<RespuestaApi>(`${this.apiUrl}/traslado`, { id_fallecido, destino });
   }
 
-  eliminarFallecido(id_fallecido: number): Observable<any> {
-    return this.http.delete<any>(`${this.apiUrl}/${id_fallecido}`);
+  eliminarFallecido(id_fallecido: number): Observable<RespuestaApi> {
+    return this.http.delete<RespuestaApi>(`${this.apiUrl}/${id_fallecido}`);
   }
 }

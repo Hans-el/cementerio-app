@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy, computed } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TramiteService } from '../../../../features/tramites/services/tramite.service';
@@ -10,37 +10,37 @@ import {
 import Swal from 'sweetalert2';
 
 @Component({
-  selector: 'app-admin-solicitudes',
-  standalone: true,
-  imports: [CommonModule, FormsModule, DatePipe],
-  templateUrl: './admin-solicitudes.component.html',
-  styleUrl: './admin-solicitudes.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-admin-solicitudes',
+    imports: [CommonModule, FormsModule, DatePipe],
+    templateUrl: './admin-solicitudes.component.html',
+    styleUrl: './admin-solicitudes.component.css'
 })
 export class AdminSolicitudesComponent implements OnInit {
+  private tramiteService = inject(TramiteService);
+
   // Tipos de trámite disponibles
-  tipos: TipoTramite[] = [];
-  tipoActivo: TipoTramite | null = null;
+  tipos = signal<TipoTramite[]>([]);
+  tipoActivo = signal<TipoTramite | null>(null);
 
   // Solicitudes
-  solicitudes: Solicitud[] = [];
-  documentosSolicitudActual: DocumentoSolicitud[] = [];
-  solicitudSeleccionada: Solicitud | null = null;
-  cargandoDocumento: { [id: number]: boolean } = {};
+  solicitudes = signal<Solicitud[]>([]);
+  documentosSolicitudActual = signal<DocumentoSolicitud[]>([]);
+  solicitudSeleccionada = signal<Solicitud | null>(null);
+  cargandoDocumento = signal<{ [id: number]: boolean }>({});
 
   // Conteo de pendientes por tipo
   pendientesPorTipo: Map<number, number> = new Map();
 
   // Flags
-  loading = false;
-  loadingDocumentos = false;
-  subiendoRespuesta = false;
+  loading = signal(false);
+  loadingDocumentos = signal(false);
+  subiendoRespuesta = signal(false);
 
   // Filtros
-  filtroEstado = 'TODOS';
-  filtroFechaInicio = '';
-  filtroFechaFin = '';
-
-  constructor(private tramiteService: TramiteService) {}
+  filtroEstado = signal('TODOS');
+  filtroFechaInicio = signal('');
+  filtroFechaFin = signal('');
 
   ngOnInit(): void {
     this.cargarTipos();
@@ -52,9 +52,9 @@ export class AdminSolicitudesComponent implements OnInit {
   cargarTipos(): void {
     this.tramiteService.getTipos().subscribe({
       next: (tipos) => {
-        this.tipos = tipos;
-        this.tipoActivo = tipos[0] ?? null;
-        if (this.tipoActivo) this.cargarSolicitudes();
+        this.tipos.set(tipos);
+        this.tipoActivo.set(tipos[0] ?? null);
+        if (this.tipoActivo()) this.cargarSolicitudes();
       },
       error: () =>
         Swal.fire(
@@ -66,10 +66,10 @@ export class AdminSolicitudesComponent implements OnInit {
   }
 
   cambiarTipo(tipo: TipoTramite): void {
-    if (this.tipoActivo?.id_tipo_tramite === tipo.id_tipo_tramite) return;
-    this.tipoActivo = tipo;
-    this.solicitudSeleccionada = null;
-    this.documentosSolicitudActual = [];
+    if (this.tipoActivo()?.id_tipo_tramite === tipo.id_tipo_tramite) return;
+    this.tipoActivo.set(tipo);
+    this.solicitudSeleccionada.set(null);
+    this.documentosSolicitudActual.set([]);
     this.limpiarFiltros();
     this.cargarSolicitudes();
   }
@@ -95,77 +95,78 @@ export class AdminSolicitudesComponent implements OnInit {
   // ── Solicitudes
 
   cargarSolicitudes(): void {
-    if (!this.tipoActivo) return;
-    this.loading = true;
-    this.solicitudes = [];
+    const tipoActivo = this.tipoActivo();
+    if (!tipoActivo) return;
+    this.loading.set(true);
+    this.solicitudes.set([]);
 
     this.tramiteService
-      .getSolicitudes(this.tipoActivo.id_tipo_tramite)
+      .getSolicitudes(tipoActivo.id_tipo_tramite)
       .subscribe({
         next: (data) => {
-          this.solicitudes = data;
-          this.loading = false;
+          this.solicitudes.set(data);
+          this.loading.set(false);
         },
         error: () => {
-          this.loading = false;
+          this.loading.set(false);
           Swal.fire('Error', 'No se pudieron cargar las solicitudes.', 'error');
         },
       });
   }
 
-  get solicitudesFiltradas(): Solicitud[] {
-    return this.solicitudes.filter((s) => {
-      if (this.filtroEstado !== 'TODOS' && s.estado !== this.filtroEstado)
+  solicitudesFiltradas = computed<Solicitud[]>(() => {
+    return this.solicitudes().filter((s) => {
+      if (this.filtroEstado() !== 'TODOS' && s.estado !== this.filtroEstado())
         return false;
-      if (this.filtroFechaInicio) {
-        const inicio = new Date(this.filtroFechaInicio);
+      if (this.filtroFechaInicio()) {
+        const inicio = new Date(this.filtroFechaInicio());
         inicio.setHours(0, 0, 0, 0);
         if (new Date(s.fecha_solicitud) < inicio) return false;
       }
-      if (this.filtroFechaFin) {
-        const fin = new Date(this.filtroFechaFin);
+      if (this.filtroFechaFin()) {
+        const fin = new Date(this.filtroFechaFin());
         fin.setHours(23, 59, 59, 999);
         if (new Date(s.fecha_solicitud) > fin) return false;
       }
       return true;
     });
-  }
+  });
 
   limpiarFiltros(): void {
-    this.filtroEstado = 'TODOS';
-    this.filtroFechaInicio = '';
-    this.filtroFechaFin = '';
+    this.filtroEstado.set('TODOS');
+    this.filtroFechaInicio.set('');
+    this.filtroFechaFin.set('');
   }
 
   // ── Detalle
   verDocumento(doc: DocumentoSolicitud): void {
     const id = doc.id_documento;
-    this.cargandoDocumento[id] = true;
+    this.cargandoDocumento.update((m) => ({ ...m, [id]: true }));
     this.tramiteService.verDocumento(id).subscribe({
       next: (blob) => {
-        this.cargandoDocumento[id] = false;
+        this.cargandoDocumento.update((m) => ({ ...m, [id]: false }));
         const url = window.URL.createObjectURL(blob);
         window.open(url, '_blank');
       },
       error: () => {
-        this.cargandoDocumento[id] = false;
+        this.cargandoDocumento.update((m) => ({ ...m, [id]: false }));
         Swal.fire('Error', 'No se pudo abrir el documento.', 'error');
       },
     });
   }
 
   verDocumentos(solicitud: Solicitud): void {
-    this.solicitudSeleccionada = solicitud;
-    this.loadingDocumentos = true;
-    this.documentosSolicitudActual = [];
+    this.solicitudSeleccionada.set(solicitud);
+    this.loadingDocumentos.set(true);
+    this.documentosSolicitudActual.set([]);
 
     this.tramiteService.getDocumentos(solicitud.id_solicitud).subscribe({
       next: (docs) => {
-        this.documentosSolicitudActual = docs;
-        this.loadingDocumentos = false;
+        this.documentosSolicitudActual.set(docs);
+        this.loadingDocumentos.set(false);
       },
       error: () => {
-        this.loadingDocumentos = false;
+        this.loadingDocumentos.set(false);
         Swal.fire('Error', 'No se pudieron cargar los documentos.', 'error');
       },
     });
@@ -174,11 +175,11 @@ export class AdminSolicitudesComponent implements OnInit {
   // ── Aprobar / Rechazar
 
   aprobar(solicitud: Solicitud): void {
-    const esPago = !this.tipoActivo?.es_gratuito;
+    const esPago = !this.tipoActivo()?.es_gratuito;
     Swal.fire({
       title: '¿Aprobar solicitud?',
       html: esPago
-        ? `Confirmas que <strong>${solicitud.nombre_usuario}</strong> realizó el pago de <strong>$${this.tipoActivo?.costo}</strong>.`
+        ? `Confirmas que <strong>${solicitud.nombre_usuario}</strong> realizó el pago de <strong>$${this.tipoActivo()?.costo}</strong>.`
         : `¿Confirmas la aprobación de la solicitud de <strong>${solicitud.nombre_usuario}</strong>?`,
       icon: 'question',
       showCancelButton: true,
@@ -198,7 +199,7 @@ export class AdminSolicitudesComponent implements OnInit {
             );
             this.cargarSolicitudes();
             this.cargarPendientesPorTipo();
-            this.solicitudSeleccionada = null;
+            this.solicitudSeleccionada.set(null);
           },
           error: () =>
             Swal.fire('Error', 'No se pudo aprobar la solicitud.', 'error'),
@@ -226,7 +227,7 @@ export class AdminSolicitudesComponent implements OnInit {
             Swal.fire('Rechazada', 'La solicitud fue rechazada.', 'info');
             this.cargarSolicitudes();
             this.cargarPendientesPorTipo();
-            this.solicitudSeleccionada = null;
+            this.solicitudSeleccionada.set(null);
           },
           error: () =>
             Swal.fire('Error', 'No se pudo rechazar la solicitud.', 'error'),
@@ -238,7 +239,7 @@ export class AdminSolicitudesComponent implements OnInit {
 
   onSubirRespuesta(event: Event): void {
     const input = event.target as HTMLInputElement;
-    if (!input.files?.[0] || !this.solicitudSeleccionada) return;
+    if (!input.files?.[0] || !this.solicitudSeleccionada()) return;
     const archivo = input.files[0];
 
     if (archivo.type !== 'application/pdf') {
@@ -265,15 +266,15 @@ export class AdminSolicitudesComponent implements OnInit {
         return;
       }
 
-      this.subiendoRespuesta = true;
+      this.subiendoRespuesta.set(true);
       this.tramiteService
         .subirDocumentoRespuesta(
-          this.solicitudSeleccionada!.id_solicitud,
+          this.solicitudSeleccionada()!.id_solicitud,
           archivo,
         )
         .subscribe({
           next: () => {
-            this.subiendoRespuesta = false;
+            this.subiendoRespuesta.set(false);
             input.value = '';
             Swal.fire({
               toast: true,
@@ -286,7 +287,7 @@ export class AdminSolicitudesComponent implements OnInit {
             this.cargarSolicitudes();
           },
           error: () => {
-            this.subiendoRespuesta = false;
+            this.subiendoRespuesta.set(false);
             input.value = '';
             Swal.fire('Error', 'No se pudo subir el documento.', 'error');
           },

@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import * as XLSX from 'xlsx';
+// xlsx (~280 KB) se carga solo al exportar, no al abrir la página de reportes
+import type { WorkBook, WorkSheet } from 'xlsx';
 import Swal from 'sweetalert2';
 import { ReportesService } from '../../services/reportes.service';
 import { BitacoraService } from '../../services/bitacora.service';
@@ -11,13 +12,16 @@ import {
 } from '../../models/bitacora.model';
 
 @Component({
-  selector: 'app-reportes',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './reportes.component.html',
-  styleUrl: './reportes.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-reportes',
+    imports: [CommonModule, FormsModule],
+    templateUrl: './reportes.component.html',
+    styleUrl: './reportes.component.css'
 })
 export class ReportesComponent {
+  private reportesService = inject(ReportesService);
+  private bitacoraService = inject(BitacoraService);
+
   startDate: string = '';
   endDate: string = '';
   reportType: string = 'Espacios';
@@ -27,85 +31,80 @@ export class ReportesComponent {
   filtroTipoSolicitud: string = 'TODOS'; // TODOS | inhumacion | exhumacion
   filtroEstadoSolicitud: string = 'TODOS'; // TODOS | PENDIENTE | APROBADA | RECHAZADA
   // Propiedades nuevas para la bitácora
-  bitacora: RegistroBitacora[] = [];
-  bitacoraTotal: number = 0;
-  bitacoraTotalPages: number = 0;
-  bitacoraPage: number = 1;
+  bitacora = signal<RegistroBitacora[]>([]);
+  bitacoraTotal = signal<number>(0);
+  bitacoraTotalPages = signal<number>(0);
+  bitacoraPage = signal<number>(1);
   bitacoraLimit: number = 10;
-  loadingBitacora = false;
+  loadingBitacora = signal(false);
 
-  filtrosBitacora = {
+  filtrosBitacora = signal({
     startDate: '',
     endDate: '',
     entidad: 'TODOS',
     accion: 'TODOS',
-  };
-
-  constructor(
-    private reportesService: ReportesService,
-    private bitacoraService: BitacoraService,
-  ) {}
+  });
 
   ngOnInit(): void {
     this.cargarBitacora();
   }
 
   cargarBitacora(): void {
-    this.loadingBitacora = true;
+    this.loadingBitacora.set(true);
     this.bitacoraService
       .getBitacora({
-        page: this.bitacoraPage,
+        page: this.bitacoraPage(),
         limit: this.bitacoraLimit,
-        startDate: this.filtrosBitacora.startDate || undefined,
-        endDate: this.filtrosBitacora.endDate || undefined,
+        startDate: this.filtrosBitacora().startDate || undefined,
+        endDate: this.filtrosBitacora().endDate || undefined,
         entidad:
-          this.filtrosBitacora.entidad !== 'TODOS'
-            ? this.filtrosBitacora.entidad
+          this.filtrosBitacora().entidad !== 'TODOS'
+            ? this.filtrosBitacora().entidad
             : undefined,
         accion:
-          this.filtrosBitacora.accion !== 'TODOS'
-            ? this.filtrosBitacora.accion
+          this.filtrosBitacora().accion !== 'TODOS'
+            ? this.filtrosBitacora().accion
             : undefined,
       })
       .subscribe({
         next: (res) => {
-          this.bitacora = res.data;
-          this.bitacoraTotal = res.total;
-          this.bitacoraTotalPages = res.totalPages;
-          this.loadingBitacora = false;
+          this.bitacora.set(res.data);
+          this.bitacoraTotal.set(res.total);
+          this.bitacoraTotalPages.set(res.totalPages);
+          this.loadingBitacora.set(false);
         },
         error: () => {
-          this.loadingBitacora = false;
+          this.loadingBitacora.set(false);
         },
       });
   }
 
   aplicarFiltrosBitacora(): void {
-    this.bitacoraPage = 1;
+    this.bitacoraPage.set(1);
     this.cargarBitacora();
   }
 
   limpiarFiltrosBitacora(): void {
-    this.filtrosBitacora = {
+    this.filtrosBitacora.set({
       startDate: '',
       endDate: '',
       entidad: 'TODOS',
       accion: 'TODOS',
-    };
-    this.bitacoraPage = 1;
+    });
+    this.bitacoraPage.set(1);
     this.cargarBitacora();
   }
 
   paginaAnteriorBitacora(): void {
-    if (this.bitacoraPage > 1) {
-      this.bitacoraPage--;
+    if (this.bitacoraPage() > 1) {
+      this.bitacoraPage.update((v) => v - 1);
       this.cargarBitacora();
     }
   }
 
   siguientePaginaBitacora(): void {
-    if (this.bitacoraPage < this.bitacoraTotalPages) {
-      this.bitacoraPage++;
+    if (this.bitacoraPage() < this.bitacoraTotalPages()) {
+      this.bitacoraPage.update((v) => v + 1);
       this.cargarBitacora();
     }
   }
@@ -244,7 +243,8 @@ export class ReportesComponent {
   //Este método se encarga de exportar los datos a un archivo de Excel, dependiendo del tipo de reporte seleccionado..
   //se definen los encabezados y los datos que se van a exportar,
   // luego se crea una hoja de cálculo con esos datos y se exporta el archivo con un nombre que incluye el tipo de reporte y las fechas seleccionadas (si es que se seleccionaron).
-  exportToExcel(data: any[], fileName: string): void {
+  async exportToExcel(data: any[], fileName: string): Promise<void> {
+    const XLSX = await import('xlsx');
     // Definir los encabezados según el tipo de reporte
     let headers: string[][] = [];
     let dataForExcel: any[][] = [];
@@ -343,13 +343,13 @@ export class ReportesComponent {
     }
 
     // Crear una hoja de cálculo con los encabezados y los datos
-    const ws: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet([
+    const ws: WorkSheet = XLSX.utils.aoa_to_sheet([
       ...headers,
       ...dataForExcel,
     ]);
 
     // Crear un libro de Excel y añadir la hoja de cálculo
-    const wb: XLSX.WorkBook = XLSX.utils.book_new();
+    const wb: WorkBook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(
       wb,
       ws,
@@ -365,8 +365,8 @@ export class ReportesComponent {
       : '';
     XLSX.writeFile(wb, `${fileName}${dateRange}.xlsx`);
   }
-  exportarBitacora(): void {
-    if (!this.bitacora.length) {
+  async exportarBitacora(): Promise<void> {
+    if (!this.bitacora().length) {
       Swal.fire(
         'Sin datos',
         'No hay registros en la bitácora para exportar.',
@@ -374,6 +374,7 @@ export class ReportesComponent {
       );
       return;
     }
+    const XLSX = await import('xlsx');
 
     const headers = [
       [
@@ -390,7 +391,7 @@ export class ReportesComponent {
       ],
     ];
 
-    const dataForExcel = this.bitacora.map((item) => [
+    const dataForExcel = this.bitacora().map((item) => [
       item.fecha ? new Date(item.fecha).toLocaleString('es-EC') : '—',
       item.nombre_usuario,
       item.cedula_usuario,
@@ -403,7 +404,7 @@ export class ReportesComponent {
       item.valor_nuevo ? JSON.stringify(item.valor_nuevo) : '—',
     ]);
 
-    const ws: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet([
+    const ws: WorkSheet = XLSX.utils.aoa_to_sheet([
       ...headers,
       ...dataForExcel,
     ]);
@@ -422,7 +423,7 @@ export class ReportesComponent {
       { wch: 35 }, // Valor Nuevo
     ];
 
-    const wb: XLSX.WorkBook = XLSX.utils.book_new();
+    const wb: WorkBook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Bitácora');
 
     // Nombre del archivo con fecha actual
@@ -430,16 +431,16 @@ export class ReportesComponent {
 
     // Incluir filtros activos en el nombre si aplica
     const filtroFecha =
-      this.filtrosBitacora.startDate && this.filtrosBitacora.endDate
-        ? `_${this.filtrosBitacora.startDate}_${this.filtrosBitacora.endDate}`
+      this.filtrosBitacora().startDate && this.filtrosBitacora().endDate
+        ? `_${this.filtrosBitacora().startDate}_${this.filtrosBitacora().endDate}`
         : '';
     const filtroEntidad =
-      this.filtrosBitacora.entidad !== 'TODOS'
-        ? `_${this.filtrosBitacora.entidad}`
+      this.filtrosBitacora().entidad !== 'TODOS'
+        ? `_${this.filtrosBitacora().entidad}`
         : '';
     const filtroAccion =
-      this.filtrosBitacora.accion !== 'TODOS'
-        ? `_${this.filtrosBitacora.accion}`
+      this.filtrosBitacora().accion !== 'TODOS'
+        ? `_${this.filtrosBitacora().accion}`
         : '';
 
     XLSX.writeFile(

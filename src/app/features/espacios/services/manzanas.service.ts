@@ -1,16 +1,17 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Manzana } from '../models/manzana.model';
 import { environment } from '../../../../environments/environment';
+import { RespuestaApi } from '../../../core/models/respuesta.model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ManzanasService {
-  private apiUrl = environment.apiUrl + '/manzanas'; // Usamos la URL del entorno
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private apiUrl = environment.apiUrl + '/manzanas';
   /**
    * Obtener todas las manzanas
    */
@@ -18,12 +19,12 @@ export class ManzanasService {
     return this.http.get<Manzana[]>(this.apiUrl);
   }
   //este lo uso para el modal de añadir difunto
-  getManzanasid(idSector?: number): Observable<any[]> {
-    const params: any = {};
+  getManzanasid(idSector?: number): Observable<Manzana[]> {
+    const params: Record<string, number> = {};
     if (idSector) {
-      params.id_sector = idSector;
+      params['id_sector'] = idSector;
     }
-    return this.http.get<any[]>(this.apiUrl, { params });
+    return this.http.get<Manzana[]>(this.apiUrl, { params });
   }
   /**
    * Obtener manzanas por sector
@@ -45,7 +46,7 @@ export class ManzanasService {
     id_sector: number;
     numero_manzana: number;
     descripcion?: string;
-  }): Observable<any> {
-    return this.http.post<any>(this.apiUrl, data);
+  }): Observable<RespuestaApi> {
+    return this.http.post<RespuestaApi>(this.apiUrl, data);
   }
 }

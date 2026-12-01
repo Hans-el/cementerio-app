@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
@@ -7,9 +7,9 @@ import { environment } from '../../../../environments/environment';
   providedIn: 'root',
 })
 export class SuperadminService {
-  private apiUrl = environment.apiUrl + '/superadmin';
+  private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) { }
+  private apiUrl = environment.apiUrl + '/superadmin';
 
   // Cementerios
   getCementerios(): Observable<any[]> {

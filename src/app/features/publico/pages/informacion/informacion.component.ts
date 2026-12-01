@@ -1,5 +1,7 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subject, debounceTime, distinctUntilChanged, switchMap, of, catchError } from 'rxjs';
+
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { CementerioService } from '../../../auth/services/cementerio.service';
@@ -7,34 +9,38 @@ import { FallecidoService } from '../../../fallecidos/services/fallecido.service
 import { Cementerio } from '../../models/cementerio.model';
 
 @Component({
-  selector: 'app-informacion',
-  standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
-  templateUrl: './informacion.component.html',
-  styleUrl: './informacion.component.css',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-informacion',
+    imports: [FormsModule, RouterLink],
+    templateUrl: './informacion.component.html',
+    styleUrl: './informacion.component.css'
 })
 export class InformacionComponent implements OnInit {
+  private fallecidoService = inject(FallecidoService);
+  private cementerioService = inject(CementerioService);
+  private router = inject(Router);
+
   anioActual = new Date().getFullYear();
-  cementerioActivo: Cementerio | null = null;
+  cementerioActivo = signal<Cementerio | null>(null);
 
   // Buscador
-  terminoBusqueda = '';
-  sugerencias: string[] = [];
-  mostrarSugerencias = false;
-  mostrarResultadoBloqueado = false;
+  terminoBusqueda = signal('');
+  sugerencias = signal<string[]>([]);
+  mostrarSugerencias = signal(false);
+  mostrarResultadoBloqueado = signal(false);
   buscando = false;
 
   // Modal
-  modalVisible = false;
-  modalConfig = {
+  modalVisible = signal(false);
+  modalConfig = signal({
     icono: '',
     titulo: '',
     descripcion: '',
     esLibre: false,
-  };
+  });
 
   // FAQ
-  faqAbierto: number | null = null;
+  faqAbierto = signal<number | null>(null);
 
   faqs = [
     {
@@ -216,54 +222,58 @@ export class InformacionComponent implements OnInit {
     },
   };
 
-  constructor(
-    private fallecidoService: FallecidoService,
-    private cementerioService: CementerioService,
-    private router: Router,
-  ) {}
+  constructor() {
+    // Autocompletado con debounce + switchMap: una petición por pausa al escribir
+    // y solo cuenta la respuesta de la última búsqueda
+    this.busqueda$
+      .pipe(
+        debounceTime(300),
+        distinctUntilChanged(),
+        switchMap((termino) =>
+          this.fallecidoService
+            .obtenerSugerenciasNombres(termino)
+            .pipe(catchError(() => of([] as string[]))),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe((nombres) => {
+        this.sugerencias.set(nombres);
+        this.mostrarSugerencias.set(nombres.length > 0);
+      });
+  }
+
+  private busqueda$ = new Subject<string>();
 
   ngOnInit(): void {
-    this.cementerioActivo =
-      this.cementerioService.getCementerioActivoSnapshot();
+    this.cementerioActivo.set(this.cementerioService.getCementerioActivoSnapshot());
   }
 
   // ── Buscador ────────────────────────────────────────────────────────
 
   onBusquedaChange(): void {
-    this.mostrarResultadoBloqueado = false;
+    this.mostrarResultadoBloqueado.set(false);
 
-    if (this.terminoBusqueda.length < 2) {
-      this.sugerencias = [];
-      this.mostrarSugerencias = false;
+    if (this.terminoBusqueda().trim().length < 3) {
+      this.sugerencias.set([]);
+      this.mostrarSugerencias.set(false);
       return;
     }
 
     // Usa el endpoint público de sugerencias — no requiere token
-    this.fallecidoService
-      .obtenerSugerenciasNombres(this.terminoBusqueda)
-      .subscribe({
-        next: (nombres) => {
-          this.sugerencias = nombres;
-          this.mostrarSugerencias = nombres.length > 0;
-        },
-        error: () => {
-          this.sugerencias = [];
-          this.mostrarSugerencias = false;
-        },
-      });
+    this.busqueda$.next(this.terminoBusqueda().trim());
   }
 
   seleccionarSugerencia(nombre: string): void {
-    this.terminoBusqueda = nombre;
-    this.sugerencias = [];
-    this.mostrarSugerencias = false;
-    this.mostrarResultadoBloqueado = true;
+    this.terminoBusqueda.set(nombre);
+    this.sugerencias.set([]);
+    this.mostrarSugerencias.set(false);
+    this.mostrarResultadoBloqueado.set(true);
   }
 
   buscar(): void {
-    if (!this.terminoBusqueda.trim()) return;
-    this.mostrarSugerencias = false;
-    this.mostrarResultadoBloqueado = true;
+    if (!this.terminoBusqueda().trim()) return;
+    this.mostrarSugerencias.set(false);
+    this.mostrarResultadoBloqueado.set(true);
   }
 
   // ── Modal ───────────────────────────────────────────────────────────
@@ -271,18 +281,18 @@ export class InformacionComponent implements OnInit {
   abrirModal(key: string): void {
     const config = this.modalConfigs[key];
     if (!config) return;
-    this.modalConfig = config;
-    this.modalVisible = true;
+    this.modalConfig.set(config);
+    this.modalVisible.set(true);
   }
 
   cerrarModal(): void {
-    this.modalVisible = false;
+    this.modalVisible.set(false);
   }
 
   irALogin(): void {
     this.cerrarModal();
     // Si hay cementerio activo va al login, si no va a seleccionar cementerio
-    if (this.cementerioActivo) {
+    if (this.cementerioActivo()) {
       this.router.navigate(['/login']);
     } else {
       this.router.navigate(['/cementerios']);
@@ -292,6 +302,6 @@ export class InformacionComponent implements OnInit {
   // ── FAQ ─────────────────────────────────────────────────────────────
 
   toggleFaq(index: number): void {
-    this.faqAbierto = this.faqAbierto === index ? null : index;
+    this.faqAbierto.set(this.faqAbierto() === index ? null : index);
   }
 }
