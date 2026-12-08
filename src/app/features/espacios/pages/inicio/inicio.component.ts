@@ -261,11 +261,16 @@ export class InicioComponent implements OnInit {
     const m = String(this.filtros().manzana).padStart(2, '0');
     const b = String(this.filtros().bloque).padStart(2, '0');
 
+    // Mientras carga no se muestra la foto del bloque anterior
+    this.imagenBloqueUrl.set('');
+    this.imagenError.set(false);
+    // El QR no depende de la foto: se genera aunque el bloque no tenga imagen
+    this.generarQR();
+
     this.bloquesService.getFotoBloque(s, m, b).subscribe({
       next: (response) => {
         this.imagenBloqueUrl.set(response.foto_url ?? '');
         this.imagenError.set(!response.foto_url);
-        this.generarQR(); // <-- generar QR al cargar la foto
       },
       error: () => {
         this.imagenBloqueUrl.set('');

@@ -73,8 +73,8 @@
     </div>
   </section>
 
-  <!-- Imagen y QR del bloque -->
-  @if (imagenBloqueUrl()) {
+  <!-- Imagen y QR del bloque: se muestra siempre que haya un bloque seleccionado (tenga o no foto) -->
+  @if (filtros().bloque) {
     <section class="card mb-6">
       <div class="card-header">
         <h2 class="card-title">
@@ -82,7 +82,9 @@
           <span class="badge badge-brand">{{ filtros().bloque }}</span>
         </h2>
         <div class="flex gap-2">
-          <button type="button" class="btn btn-secondary btn-sm" (click)="verImagenBloque()"><i class="bi bi-arrows-fullscreen"></i> Ampliar</button>
+          @if (imagenBloqueUrl() && !imagenError()) {
+            <button type="button" class="btn btn-secondary btn-sm" (click)="verImagenBloque()"><i class="bi bi-arrows-fullscreen"></i> Ampliar</button>
+          }
           <label class="btn btn-outline btn-sm">
             <i class="bi bi-cloud-upload"></i> Actualizar
             <input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" (change)="actualizarImagenBloque($event)" />
@@ -90,7 +92,9 @@
         </div>
       </div>
       <div class="card-body grid gap-5 md:grid-cols-[1fr_auto] md:items-center">
-        @if (!imagenError()) {
+        @if (!imagenError() && !imagenBloqueUrl()) {
+          <div class="skeleton h-48 w-full"></div>
+        } @else if (!imagenError()) {
           <img [src]="imagenBloqueUrl()" class="max-h-64 w-full cursor-zoom-in rounded-xl bg-stone-100 object-cover" alt="Imagen del bloque" (click)="verImagenBloque()" (error)="imagenError.set(true)" />
         } @else {
           <div class="flex h-48 flex-col items-center justify-center gap-2 rounded-xl bg-stone-50 text-sm text-stone-400">
