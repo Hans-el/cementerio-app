@@ -19,3 +19,12 @@ export interface BloqueEnVenta {
     tipo_espacio: string;
     tipo_descripcion: string | null;
 }
+
+// GET /api/bloques/bloques-en-venta?page=N&limit=15&q=texto
+export interface PaginaBloquesEnVenta {
+    data: BloqueEnVenta[];
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+}

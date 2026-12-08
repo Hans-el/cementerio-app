@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { Bloque, BloqueEnVenta } from '../models/bloque.model';
+import { Bloque, BloqueEnVenta, PaginaBloquesEnVenta } from '../models/bloque.model';
 import { RespuestaApi } from '../../../core/models/respuesta.model';
 
 @Injectable({
@@ -62,6 +62,12 @@ export class BloquesService {
 
   getBloquesEnVenta(): Observable<BloqueEnVenta[]> {
     return this.http.get<BloqueEnVenta[]>(`${this.apiUrl}/bloques-en-venta`);
+  }
+  /** Bloques en venta paginados en el servidor, con búsqueda por código o descripción. */
+  getBloquesEnVentaPaginados(page: number, limit: number, q = ''): Observable<PaginaBloquesEnVenta> {
+    const params: Record<string, string | number> = { page, limit };
+    if (q.trim()) params['q'] = q.trim();
+    return this.http.get<PaginaBloquesEnVenta>(`${this.apiUrl}/bloques-en-venta`, { params });
   }
   borrarBloqueEnVenta(id_bloque_venta: number): Observable<RespuestaApi> {
     return this.http.delete<RespuestaApi>(

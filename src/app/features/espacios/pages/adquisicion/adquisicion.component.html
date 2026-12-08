@@ -55,10 +55,15 @@
     </section>
   }
 
-  @if (!cargando() && espaciosDisponibles().length) {
-    <div class="input-icon mb-6 max-w-md">
-      <i class="bi bi-search"></i>
-      <input type="text" class="input" [(ngModel)]="filtroTexto" placeholder="Buscar por código o descripción…" />
+  @if (filtroTexto || total()) {
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div class="input-icon w-full max-w-md">
+        <i class="bi bi-search"></i>
+        <input type="text" class="input" [(ngModel)]="filtroTexto" (ngModelChange)="onBusquedaInput()" placeholder="Buscar por código (01.02.03) o descripción…" aria-label="Buscar espacios" />
+      </div>
+      @if (total()) {
+        <p class="text-sm text-stone-500">{{ total() }} {{ total() === 1 ? 'espacio disponible' : 'espacios disponibles' }}</p>
+      }
     </div>
   }
 
@@ -70,13 +75,13 @@
     </div>
   }
 
-  @if (!cargando() && !espaciosDisponibles().length) {
+  @if (!cargando() && !espaciosDisponibles().length && !filtroTexto) {
     <div class="card empty-state"><i class="bi bi-inbox"></i>No hay espacios disponibles para la venta en este momento.</div>
   }
 
-  @if (!cargando() && espaciosFiltrados.length) {
+  @if (!cargando() && espaciosDisponibles().length) {
     <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-      @for (espacio of espaciosFiltrados; track espacio.id_bloque_venta) {
+      @for (espacio of espaciosDisponibles(); track espacio.id_bloque_venta) {
         <article class="card group flex flex-col overflow-hidden">
           <div class="relative aspect-video overflow-hidden bg-stone-100">
             @if (espacio.imagenUrl) {
@@ -111,7 +116,27 @@
     </div>
   }
 
-  @if (!cargando() && espaciosDisponibles().length && !espaciosFiltrados.length) {
-    <div class="card empty-state"><i class="bi bi-search"></i>No hay espacios que coincidan con tu búsqueda.</div>
+  @if (!cargando() && !espaciosDisponibles().length && filtroTexto) {
+    <div class="card empty-state">
+      <i class="bi bi-search"></i>No hay espacios que coincidan con tu búsqueda.
+      <button type="button" class="btn btn-secondary btn-sm mt-3" (click)="limpiarBusqueda()"><i class="bi bi-x-lg"></i> Limpiar búsqueda</button>
+    </div>
+  }
+
+  @if (totalPaginas() > 1) {
+    <nav class="mt-8 flex flex-col items-center justify-between gap-3 sm:flex-row" aria-label="Paginación de espacios">
+      <p class="text-sm text-stone-500">Página {{ pagina() }} de {{ totalPaginas() }}</p>
+      <div class="pagination">
+        <button type="button" class="page-btn" [disabled]="pagina() === 1 || cargando()" (click)="irAPagina(pagina() - 1)" aria-label="Página anterior"><i class="bi bi-chevron-left"></i></button>
+        @for (p of paginasVisibles(); track $index) {
+          @if (p === null) {
+            <span class="px-1 text-stone-400">…</span>
+          } @else {
+            <button type="button" class="page-btn" [class.page-btn-activo]="p === pagina()" [disabled]="cargando()" [attr.aria-current]="p === pagina() ? 'page' : null" (click)="irAPagina(p)">{{ p }}</button>
+          }
+        }
+        <button type="button" class="page-btn" [disabled]="pagina() >= totalPaginas() || cargando()" (click)="irAPagina(pagina() + 1)" aria-label="Página siguiente"><i class="bi bi-chevron-right"></i></button>
+      </div>
+    </nav>
   }
 </div>

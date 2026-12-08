@@ -1,4 +1,6 @@
 import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subject, Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
 
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -14,6 +16,7 @@ import { Manzana } from '../../models/manzana.model';
 import { Bloque } from '../../models/bloque.model';
 
 const CORREO_INSTITUCION = 'coloncementerio@gmail.com';
+const BLOQUES_POR_PAGINA = 15;
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,10 +47,53 @@ export class AdquisicionComponent implements OnInit {
 
   mostrarFormAdmin = signal(false);
 
-  // Filtro de búsqueda en la grilla
+  // Búsqueda (en el servidor, con debounce)
   filtroTexto = '';
+  private busqueda$ = new Subject<string>();
+  private peticion?: Subscription;
+
+  // Paginación (en el servidor)
+  pagina = signal(1);
+  totalPaginas = signal(0);
+  total = signal(0);
 
   espaciosDisponibles = signal<any[]>([]);
+
+  constructor() {
+    this.busqueda$
+      .pipe(debounceTime(350), distinctUntilChanged(), takeUntilDestroyed())
+      .subscribe(() => this.cargarBloquesEnVenta(1));
+  }
+
+  onBusquedaInput(): void {
+    this.busqueda$.next(this.filtroTexto.trim());
+  }
+
+  limpiarBusqueda(): void {
+    this.filtroTexto = '';
+    this.onBusquedaInput();
+  }
+
+  irAPagina(pagina: number): void {
+    if (pagina < 1 || pagina > this.totalPaginas() || pagina === this.pagina()) return;
+    this.cargarBloquesEnVenta(pagina);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /** Números de página a mostrar: 1 … 4 5 [6] 7 8 … 20 */
+  paginasVisibles(): (number | null)[] {
+    const total = this.totalPaginas();
+    const actual = this.pagina();
+    if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+    const desde = Math.max(2, actual - 1);
+    const hasta = Math.min(total - 1, actual + 1);
+    const paginas: (number | null)[] = [1];
+    if (desde > 2) paginas.push(null);
+    for (let i = desde; i <= hasta; i++) paginas.push(i);
+    if (hasta < total - 1) paginas.push(null);
+    paginas.push(total);
+    return paginas;
+  }
 
   ngOnInit(): void {
     this.userRole = this.authService.getUserRole();
@@ -60,16 +106,6 @@ export class AdquisicionComponent implements OnInit {
 
   get esAdmin(): boolean {
     return this.userRole === 'admin' || this.userRole === 'superadmin';
-  }
-
-  get espaciosFiltrados(): any[] {
-    if (!this.filtroTexto.trim()) return this.espaciosDisponibles();
-    const t = this.filtroTexto.toLowerCase();
-    return this.espaciosDisponibles().filter(
-      (e) =>
-        e.codigo.toLowerCase().includes(t) ||
-        e.descripcion?.toLowerCase().includes(t),
-    );
   }
 
   // ── Admin — formulario para poner en venta ────────────────
@@ -170,10 +206,20 @@ export class AdquisicionComponent implements OnInit {
 
   // ── Listado de espacios disponibles ────────────────────────
 
-  cargarBloquesEnVenta(): void {
+  cargarBloquesEnVenta(pagina = this.pagina()): void {
     this.cargando.set(true);
-    this.bloquesService.getBloquesEnVenta().subscribe({
-      next: (bloques) => {
+    // Si llega otra petición (búsqueda o cambio de página), se descarta la anterior
+    this.peticion?.unsubscribe();
+    this.peticion = this.bloquesService.getBloquesEnVentaPaginados(pagina, BLOQUES_POR_PAGINA, this.filtroTexto).subscribe({
+      next: ({ data: bloques, total, totalPages }) => {
+        // Página vacía fuera de rango (p. ej. se retiró el último bloque de la última página)
+        if (!bloques.length && pagina > 1 && totalPages > 0) {
+          this.cargarBloquesEnVenta(totalPages);
+          return;
+        }
+        this.pagina.set(pagina);
+        this.total.set(total);
+        this.totalPaginas.set(totalPages);
         this.espaciosDisponibles.set(bloques.map((bloque) => ({
           id_bloque_venta: bloque.id_bloque_venta,
           sector: bloque.sector,
