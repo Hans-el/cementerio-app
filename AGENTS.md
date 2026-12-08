@@ -17,6 +17,7 @@
 - Long-lived subscriptions use `takeUntilDestroyed()` or `toSignal()`. Search inputs use `debounceTime` + cancel the previous request.
 - **Auth:** the backend sets httpOnly cookies (`accessToken`, `refreshToken`). The frontend never stores or reads tokens; `localStorage['sesion']` only holds UI data (id, rol, id_cementerio). The interceptor sends `withCredentials` and the anti-CSRF header `X-Requested-With`.
 - Heavy libraries used on demand are imported dynamically (e.g. `await import('xlsx')`).
+- **Auditoría:** every data change is logged by PostgreSQL triggers (backend `migrations/2026-12-08-auditoria.sql`); the frontend page is `/auditoria` (`features/admin/pages/auditoria`). Nothing to do in new code, except: backend routes that use multer must wrap it with `preservarContexto()` so the change keeps its user.
 
 ## Commands
 - `npm install`

@@ -72,6 +72,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
     { ruta: '/fallecidos', icono: 'bi-person-heart', texto: 'Fallecidos' },
     { ruta: '/admin/solicitudes', icono: 'bi-folder2-open', texto: 'Solicitudes', contador: true },
     { ruta: '/reportes', icono: 'bi-file-earmark-spreadsheet', texto: 'Reportes' },
+    { ruta: '/auditoria', icono: 'bi-shield-lock', texto: 'Auditoría' },
   ];
 
   // Este HostListener escucha los cambios en el tamaño de la ventana para adaptar el sidebar a dispositivos móviles

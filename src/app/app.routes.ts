@@ -115,6 +115,14 @@ export const routes: Routes = [
         canActivate: [authGuard, adminGuard],
       },
       {
+        path: 'auditoria',
+        loadComponent: () =>
+          import('./features/admin/pages/auditoria/auditoria.component').then(
+            (m) => m.AuditoriaComponent,
+          ),
+        canActivate: [authGuard, adminGuard],
+      },
+      {
         path: 'dashboard',
         loadComponent: () =>
           import('./features/admin/pages/dashboard/dashboard.component').then(
