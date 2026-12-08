@@ -11,6 +11,7 @@ import {
 
 import { SwUpdate, VersionReadyEvent } from '@angular/service-worker';
 import { filter } from 'rxjs/operators';
+import { debeMostrarAyudaIOS, entornoActual, recordarCierreAyudaIOS } from './core/services/instalacion-ios';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -30,6 +31,8 @@ export class AppComponent implements OnInit {
   navegando = signal(false);
   mostrarBannerInstalar = signal(false);
   mostrarBannerUpdate = signal(false);
+  // iPhone/iPad: instrucciones para instalar (Safari no tiene botón "Instalar")
+  mostrarAyudaIOS = signal(false);
 
   private deferredPrompt: any = null;
 
@@ -63,6 +66,11 @@ export class AppComponent implements OnInit {
       this.mostrarBannerInstalar.set(true);
     });
 
+    // En iPhone/iPad se muestran las instrucciones unos segundos después de abrir la web
+    if (debeMostrarAyudaIOS(entornoActual())) {
+      setTimeout(() => this.mostrarAyudaIOS.set(true), 3000);
+    }
+
     // Detectar nueva versión del Service Worker
     if (this.swUpdate.isEnabled) {
       this.swUpdate.versionUpdates
@@ -88,6 +96,10 @@ export class AppComponent implements OnInit {
 
   cerrarBannerInstalar(): void {
     this.mostrarBannerInstalar.set(false);
+  }
+  cerrarAyudaIOS(): void {
+    this.mostrarAyudaIOS.set(false);
+    recordarCierreAyudaIOS();
   }
   cerrarBannerUpdate(): void {
     this.mostrarBannerUpdate.set(false);
