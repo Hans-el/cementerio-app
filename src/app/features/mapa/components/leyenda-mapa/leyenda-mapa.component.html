@@ -1,0 +1,58 @@
+<div class="leyenda-panel pointer-events-auto w-[min(18rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl bg-white/95 shadow-xl ring-1 ring-stone-900/10 backdrop-blur">
+  <button
+    type="button"
+    class="flex w-full cursor-pointer items-center gap-2 px-4 py-3 text-left text-sm font-semibold text-stone-800 hover:bg-stone-50"
+    [attr.aria-expanded]="abierta()"
+    aria-controls="leyenda-contenido"
+    (click)="alternar()"
+  >
+    <i class="bi bi-map text-cementerio" aria-hidden="true"></i>
+    <span class="flex-1">Leyenda</span>
+    @if (!abierta() && elementos().length) {
+      <span class="badge badge-neutral">{{ elementos().length }}</span>
+    }
+    <i class="bi text-stone-400" [class.bi-chevron-up]="abierta()" [class.bi-chevron-down]="!abierta()" aria-hidden="true"></i>
+  </button>
+
+  @if (abierta()) {
+    <div id="leyenda-contenido" class="max-h-[min(55vh,26rem)] overflow-y-auto border-t border-stone-100">
+      @if (cargando()) {
+        <div class="space-y-3 p-4" aria-busy="true">
+          @for (n of [1, 2, 3]; track n) {
+            <div class="flex items-center gap-3"><div class="skeleton size-6 rounded-full"></div><div class="skeleton h-3.5 flex-1"></div></div>
+          }
+        </div>
+      } @else if (error()) {
+        <div class="p-4 text-sm text-stone-500">
+          <p>No se pudo cargar la leyenda.</p>
+          <button type="button" class="btn btn-secondary btn-sm mt-2" (click)="reintentar.emit()">
+            <i class="bi bi-arrow-clockwise"></i> Reintentar
+          </button>
+        </div>
+      } @else {
+        <ul class="divide-y divide-stone-100" aria-label="Significado de los símbolos del mapa">
+          @for (e of elementos(); track $index) {
+            <li class="flex items-start gap-3 px-4 py-2.5">
+              <app-simbolo-leyenda class="mt-0.5" [forma]="e.forma" [color]="e.color" [icono]="e.icono" />
+              <div class="min-w-0">
+                <p class="text-sm font-medium text-stone-800">{{ e.etiqueta }}</p>
+                @if (e.descripcion) {
+                  <p class="text-xs leading-snug text-stone-500">{{ e.descripcion }}</p>
+                }
+              </div>
+            </li>
+          } @empty {
+            <li class="px-4 py-3 text-sm text-stone-500">Este mapa todavía no tiene leyenda.</li>
+          }
+        </ul>
+        @if (puedeEditar()) {
+          <div class="border-t border-stone-100 p-3">
+            <button type="button" class="btn btn-outline btn-sm w-full" (click)="editar.emit()">
+              <i class="bi bi-pencil-square"></i> Editar leyenda
+            </button>
+          </div>
+        }
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,159 @@
+<div class="modal-header">
+  <div>
+    <h2 class="modal-title"><i class="bi bi-map text-cementerio"></i> Editar leyenda del mapa</h2>
+    <p class="mt-0.5 text-sm text-stone-500">
+      Explica qué significa cada símbolo del plano. Los cambios se ven al guardar.
+      @if (predeterminada()) {
+        <span class="badge badge-neutral ml-1">Usando la leyenda predeterminada</span>
+      }
+    </p>
+  </div>
+  <button type="button" class="btn-close" aria-label="Cerrar" (click)="cancelar()"><i class="bi bi-x-lg"></i></button>
+</div>
+
+<div class="modal-body grid gap-5 lg:grid-cols-[19rem_1fr]">
+  <!-- Lista de símbolos: también es la vista previa -->
+  <section aria-labelledby="ley-lista-titulo">
+    <div class="mb-2 flex items-center justify-between">
+      <h3 id="ley-lista-titulo" class="text-sm font-semibold text-stone-800">Símbolos ({{ elementos().length }}/{{ maximo }})</h3>
+    </div>
+    <ul class="space-y-1.5" role="listbox" aria-label="Símbolos de la leyenda">
+      @for (e of elementos(); track $index; let i = $index) {
+        <li
+          role="option"
+          tabindex="0"
+          [attr.aria-selected]="i === seleccionado()"
+          class="group flex cursor-pointer items-center gap-2.5 rounded-xl border px-2.5 py-2 transition"
+          [class.border-cementerio]="i === seleccionado()"
+          [class.bg-stone-50]="i === seleccionado()"
+          [class.border-stone-200]="i !== seleccionado()"
+          [class.border-red-300]="intentoGuardar() && incompletos().includes(i)"
+          (click)="seleccionar(i)"
+          (keydown.enter)="seleccionar(i)"
+        >
+          <app-simbolo-leyenda [forma]="e.forma" [color]="e.color" [icono]="e.icono" />
+          <span class="min-w-0 flex-1 truncate text-sm" [class.text-stone-400]="!e.etiqueta.trim()" [class.italic]="!e.etiqueta.trim()">
+            {{ e.etiqueta.trim() || 'Sin nombre' }}
+          </span>
+          <span class="flex shrink-0">
+            <button type="button" class="btn-close size-7" [disabled]="i === 0" aria-label="Subir" title="Subir" (click)="$event.stopPropagation(); mover(i, -1)">
+              <i class="bi bi-arrow-up"></i>
+            </button>
+            <button type="button" class="btn-close size-7" [disabled]="i === elementos().length - 1" aria-label="Bajar" title="Bajar" (click)="$event.stopPropagation(); mover(i, 1)">
+              <i class="bi bi-arrow-down"></i>
+            </button>
+            <button type="button" class="btn-close size-7 hover:text-red-600" [attr.aria-label]="'Quitar ' + (e.etiqueta || 'símbolo')" title="Quitar" (click)="$event.stopPropagation(); eliminar(i)">
+              <i class="bi bi-trash3"></i>
+            </button>
+          </span>
+        </li>
+      } @empty {
+        <li class="rounded-xl border border-dashed border-stone-300 p-4 text-center text-sm text-stone-500">
+          No hay símbolos. Agrega uno o restablece la leyenda predeterminada.
+        </li>
+      }
+    </ul>
+    <button type="button" class="btn btn-secondary btn-sm mt-3 w-full" [disabled]="elementos().length >= maximo" (click)="agregar()">
+      <i class="bi bi-plus-lg"></i> Agregar símbolo
+    </button>
+    @if (elementos().length >= maximo) {
+      <p class="mt-1 text-xs text-stone-500">Llegaste al máximo de {{ maximo }} símbolos.</p>
+    }
+  </section>
+
+  <!-- Formulario del símbolo seleccionado -->
+  <section class="rounded-2xl border border-stone-200 p-4" aria-labelledby="ley-form-titulo">
+    @if (actual(); as e) {
+      <div class="mb-4 flex items-center gap-3">
+        <app-simbolo-leyenda [forma]="e.forma" [color]="e.color" [icono]="e.icono" />
+        <h3 id="ley-form-titulo" class="text-sm font-semibold text-stone-800">Símbolo {{ seleccionado() + 1 }}</h3>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="label" for="ley-etiqueta">Nombre *</label>
+          <input id="ley-etiqueta" class="input" maxlength="60" placeholder="Ej.: Entrada principal"
+            [ngModel]="e.etiqueta" (ngModelChange)="cambiar('etiqueta', $event)"
+            [attr.aria-invalid]="intentoGuardar() && !e.etiqueta.trim()" aria-describedby="ley-etiqueta-ayuda" />
+          @if (intentoGuardar() && !e.etiqueta.trim()) {
+            <p id="ley-etiqueta-ayuda" class="help-error">Escribe un nombre para este símbolo.</p>
+          } @else {
+            <p id="ley-etiqueta-ayuda" class="mt-1 text-xs text-stone-400">{{ e.etiqueta.length }}/60</p>
+          }
+        </div>
+        <div>
+          <label class="label" for="ley-descripcion">Descripción <span class="font-normal text-stone-400">(opcional)</span></label>
+          <input id="ley-descripcion" class="input" maxlength="140" placeholder="Ej.: Abierta de 7:00 a 17:00"
+            [ngModel]="e.descripcion ?? ''" (ngModelChange)="cambiar('descripcion', $event || null)" />
+          <p class="mt-1 text-xs text-stone-400">{{ (e.descripcion ?? '').length }}/140</p>
+        </div>
+      </div>
+
+      <fieldset class="mt-4">
+        <legend class="label">Forma</legend>
+        <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          @for (f of formas; track f.valor) {
+            <button type="button" class="flex flex-col items-center gap-1 rounded-xl border p-2.5 text-center transition hover:bg-stone-50"
+              [class.border-cementerio]="e.forma === f.valor" [class.ring-2]="e.forma === f.valor" [class.ring-cementerio]="e.forma === f.valor"
+              [class.border-stone-200]="e.forma !== f.valor"
+              [attr.aria-pressed]="e.forma === f.valor" [title]="f.ayuda" (click)="cambiarForma(f.valor)">
+              <app-simbolo-leyenda [forma]="f.valor" [color]="e.color" [icono]="f.valor === 'circulo' ? (e.icono ?? 'bi-geo-alt') : null" />
+              <span class="text-xs font-medium text-stone-700">{{ f.nombre }}</span>
+            </button>
+          }
+        </div>
+        <p class="mt-1 text-xs text-stone-500">{{ formas.find(f => f.valor === e.forma)?.ayuda }}</p>
+      </fieldset>
+
+      <fieldset class="mt-4">
+        <legend class="label">Color</legend>
+        <div class="flex flex-wrap items-center gap-2">
+          @for (c of colores; track c) {
+            <button type="button" class="size-8 rounded-full ring-offset-2 transition hover:scale-110"
+              [style.background-color]="c" [class.ring-2]="e.color === c" [class.ring-stone-800]="e.color === c"
+              [attr.aria-label]="'Color ' + c" [attr.aria-pressed]="e.color === c" (click)="cambiar('color', c)"></button>
+          }
+          <label class="ml-1 flex cursor-pointer items-center gap-2 text-xs text-stone-600" title="Elegir otro color">
+            <input type="color" class="size-8 cursor-pointer rounded-full border-0 bg-transparent p-0" [ngModel]="e.color" (ngModelChange)="cambiar('color', $event)" aria-label="Otro color" />
+            Otro
+          </label>
+        </div>
+      </fieldset>
+
+      @if (e.forma === 'circulo') {
+        <fieldset class="mt-4">
+          <legend class="label">Ícono del marcador <span class="font-normal text-stone-400">· {{ nombreIcono(e.icono) }}</span></legend>
+          <div class="flex flex-wrap gap-1.5">
+            @for (ic of iconos; track ic.clase) {
+              <button type="button" class="flex size-10 items-center justify-center rounded-lg border text-lg transition hover:bg-stone-50"
+                [class.border-cementerio]="e.icono === ic.clase" [class.bg-stone-100]="e.icono === ic.clase" [class.border-stone-200]="e.icono !== ic.clase"
+                [title]="ic.nombre" [attr.aria-label]="ic.nombre" [attr.aria-pressed]="e.icono === ic.clase" (click)="cambiar('icono', ic.clase)">
+                <i class="bi" [class]="ic.clase"></i>
+              </button>
+            }
+          </div>
+        </fieldset>
+      }
+    } @else {
+      <div class="empty-state"><i class="bi bi-hand-index"></i>Selecciona o agrega un símbolo para editarlo.</div>
+    }
+  </section>
+</div>
+
+<div class="modal-footer flex-wrap">
+  @if (errorServidor()) {
+    <p class="mr-auto flex items-center gap-1.5 text-sm text-red-600" role="alert"><i class="bi bi-exclamation-circle"></i> {{ errorServidor() }}</p>
+  } @else if (intentoGuardar() && incompletos().length) {
+    <p class="mr-auto text-sm text-red-600" role="alert">
+      {{ incompletos().length === 1 ? 'Un símbolo no tiene nombre.' : incompletos().length + ' símbolos no tienen nombre.' }}
+    </p>
+  } @else if (!predeterminada()) {
+    <button type="button" class="btn btn-ghost btn-sm mr-auto text-stone-500" [disabled]="guardando()" (click)="restablecer()">
+      <i class="bi bi-arrow-counterclockwise"></i> Restablecer predeterminada
+    </button>
+  }
+  <button type="button" class="btn btn-secondary" [disabled]="guardando()" (click)="cancelar()">Cancelar</button>
+  <button type="button" class="btn btn-primary" [disabled]="guardando() || (!hayCambios() && !predeterminada())" (click)="guardar()">
+    @if (guardando()) { <span class="spinner size-4"></span> Guardando… } @else { <i class="bi bi-check-lg"></i> Guardar }
+  </button>
+</div>

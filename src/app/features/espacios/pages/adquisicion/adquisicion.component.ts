@@ -3,13 +3,14 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
 
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ModalService } from '../../../../core/modal/modal.service';
 import { SectoresService } from '../../services/sectores.service';
 import { ManzanasService } from '../../services/manzanas.service';
 import { BloquesService } from '../../services/bloques.service';
 import { ImageModalComponent } from '../../../../shared/components/image-modal/image-modal.component';
 import { AuthService } from '../../../auth/services/auth.service';
+import { CementerioService } from '../../../auth/services/cementerio.service';
 import Swal from 'sweetalert2';
 import { Sector } from '../../models/sector.model';
 import { Manzana } from '../../models/manzana.model';
@@ -21,7 +22,7 @@ const BLOQUES_POR_PAGINA = 15;
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'app-adquisicion',
-    imports: [FormsModule],
+    imports: [FormsModule, RouterLink],
     templateUrl: './adquisicion.component.html',
     styleUrl: './adquisicion.component.css'
 })
@@ -32,6 +33,11 @@ export class AdquisicionComponent implements OnInit {
   private manzanasService = inject(ManzanasService);
   private bloquesService = inject(BloquesService);
   private authService = inject(AuthService);
+  private cementerioService = inject(CementerioService);
+
+  /** Cementerio elegido por el visitante (no hace falta iniciar sesión). */
+  cementerio = this.cementerioService.getCementerioActivoSnapshot();
+  errorCarga = signal(false);
 
   userRole = 'Invitado';
   cargando = signal(true);
@@ -210,7 +216,15 @@ export class AdquisicionComponent implements OnInit {
     this.cargando.set(true);
     // Si llega otra petición (búsqueda o cambio de página), se descarta la anterior
     this.peticion?.unsubscribe();
-    this.peticion = this.bloquesService.getBloquesEnVentaPaginados(pagina, BLOQUES_POR_PAGINA, this.filtroTexto).subscribe({
+    this.errorCarga.set(false);
+    const slug = this.cementerio?.slug;
+    if (!slug) {
+      // Sin cementerio elegido no hay nada que mostrar: la vista ofrece elegir uno
+      this.cargando.set(false);
+      return;
+    }
+    // Ruta pública: cualquier persona ve los espacios en venta sin iniciar sesión
+    this.peticion = this.bloquesService.getBloquesEnVentaPublicos(slug, pagina, BLOQUES_POR_PAGINA, this.filtroTexto).subscribe({
       next: ({ data: bloques, total, totalPages }) => {
         // Página vacía fuera de rango (p. ej. se retiró el último bloque de la última página)
         if (!bloques.length && pagina > 1 && totalPages > 0) {
@@ -235,17 +249,15 @@ export class AdquisicionComponent implements OnInit {
         this.cargando.set(false);
       },
       error: () => {
+        // Se muestra en la página con un botón para reintentar (no un aviso que desaparece)
         this.cargando.set(false);
-        Swal.fire({
-          toast: true,
-          position: 'top-end',
-          icon: 'error',
-          title: 'No se pudieron cargar los espacios disponibles',
-          timer: 3000,
-          showConfirmButton: false,
-        });
+        this.errorCarga.set(true);
       },
     });
+  }
+
+  irASeleccionCementerio(): void {
+    this.router.navigate(['/cementerios']);
   }
 
   formatoDosDigitos(value: number | string): string {

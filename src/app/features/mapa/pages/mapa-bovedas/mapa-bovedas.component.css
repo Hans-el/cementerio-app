@@ -45,6 +45,14 @@
   width: 100%;
   height: 100%;
 }
+/* Leyenda flotante: esquina superior izquierda (el botón de capas está a la derecha) */
+.leyenda-flotante {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 500;
+}
+
 .mapa-error {
   position: absolute;
   inset: 0;
@@ -97,6 +105,12 @@
 
   .btn-toggle-capa span {
     display: none; /* solo el ícono en móvil, ahorra espacio */
+  }
+
+  .leyenda-flotante {
+    top: 12px;
+    left: 12px;
+    right: 64px; /* no tapa el botón de capas */
   }
 }
 /* ── Pulso — se activa solo cuando llega desde el localizador ──────── */

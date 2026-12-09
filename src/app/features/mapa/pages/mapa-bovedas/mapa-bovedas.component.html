@@ -14,6 +14,20 @@
     </div>
   }
 
+  <!-- Leyenda: qué significa cada símbolo del plano -->
+  @if (!errorCarga()) {
+    <div class="leyenda-flotante" (click)="$event.stopPropagation()">
+      <app-leyenda-mapa
+        [elementos]="leyenda().elementos"
+        [cargando]="cargandoLeyenda()"
+        [error]="errorLeyenda()"
+        [puedeEditar]="puedeEditarLeyenda"
+        (editar)="editarLeyenda()"
+        (reintentar)="cargarLeyenda()"
+      />
+    </div>
+  }
+
   <!-- Botón de capas — estilo Google Maps -->
   @if (!cargando() && !errorCarga()) {
     <button
@@ -24,7 +38,7 @@
     "
       >
       <i class="bi" [class]="vistaNatural() ? 'bi-map' : 'bi-image'"></i>
-      <span>{{ vistaNatural() ? "Ver manzanas()" : "Vista real" }}</span>
+      <span>{{ vistaNatural() ? "Ver manzanas" : "Vista real" }}</span>
     </button>
   }
 

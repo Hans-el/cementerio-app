@@ -63,6 +63,19 @@ export class BloquesService {
   getBloquesEnVenta(): Observable<BloqueEnVenta[]> {
     return this.http.get<BloqueEnVenta[]>(`${this.apiUrl}/bloques-en-venta`);
   }
+  /**
+   * Bloques en venta del cementerio (público: no requiere iniciar sesión).
+   * Paginados en el servidor, con búsqueda por código o descripción.
+   */
+  getBloquesEnVentaPublicos(slug: string, page: number, limit: number, q = ''): Observable<PaginaBloquesEnVenta> {
+    const params: Record<string, string | number> = { page, limit };
+    if (q.trim()) params['q'] = q.trim();
+    return this.http.get<PaginaBloquesEnVenta>(
+      `${environment.apiUrl}/publico/bloques-en-venta/${encodeURIComponent(slug)}`,
+      { params },
+    );
+  }
+
   /** Bloques en venta paginados en el servidor, con búsqueda por código o descripción. */
   getBloquesEnVentaPaginados(page: number, limit: number, q = ''): Observable<PaginaBloquesEnVenta> {
     const params: Record<string, string | number> = { page, limit };

@@ -9,11 +9,17 @@ import {
   MapaConfigJson,
 } from '../../models/mapas';
 import { CementerioService } from '../../../auth/services/cementerio.service';
+import { AuthService } from '../../../auth/services/auth.service';
+import { ModalService } from '../../../../core/modal/modal.service';
+import { LeyendaService } from '../../services/leyenda.service';
+import { Leyenda } from '../../models/leyenda.model';
+import { LeyendaMapaComponent } from '../../components/leyenda-mapa/leyenda-mapa.component';
+import { EditarLeyendaComponent } from '../../components/editar-leyenda/editar-leyenda.component';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'app-mapa-bovedas',
-    imports: [],
+    imports: [LeyendaMapaComponent],
     templateUrl: './mapa-bovedas.component.html',
     styleUrl: './mapa-bovedas.component.css'
 })
@@ -25,6 +31,15 @@ export class MapaBovedasComponent implements OnInit {
   private cementerioService = inject(CementerioService);
   private destroyRef = inject(DestroyRef);
   private injector = inject(Injector);
+  private authService = inject(AuthService);
+  private modalService = inject(ModalService);
+  private leyendaService = inject(LeyendaService);
+
+  // Leyenda del mapa (pública; editable por administradores)
+  leyenda = signal<Leyenda>({ elementos: [], predeterminada: true });
+  cargandoLeyenda = signal(true);
+  errorLeyenda = signal(false);
+  puedeEditarLeyenda = ['admin', 'superadmin'].includes(this.authService.getUserRole());
 
   cargando = signal(true);
   errorCarga = signal(false);
@@ -51,6 +66,7 @@ export class MapaBovedasComponent implements OnInit {
 
   ngOnInit(): void {
     this.cargarMapaDelCementerio();
+    this.cargarLeyenda();
 
     this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       if (params['sector'] && params['manzana']) {
@@ -121,6 +137,28 @@ export class MapaBovedasComponent implements OnInit {
       },
     });
   }
+  cargarLeyenda(): void {
+    const slug = this.cementerioService.getSlugActivo() ?? 'colon';
+    this.cargandoLeyenda.set(true);
+    this.errorLeyenda.set(false);
+    this.leyendaService.obtener(slug).subscribe({
+      next: (leyenda) => {
+        this.leyenda.set(leyenda);
+        this.cargandoLeyenda.set(false);
+      },
+      error: () => {
+        this.errorLeyenda.set(true);
+        this.cargandoLeyenda.set(false);
+      },
+    });
+  }
+
+  editarLeyenda(): void {
+    const ref = this.modalService.open(EditarLeyendaComponent, { size: 'xl' });
+    ref.componentInstance.iniciar(this.leyenda());
+    ref.result.then((nueva: Leyenda | undefined) => nueva && this.leyenda.set(nueva)).catch(() => {});
+  }
+
   //alternar entre la imagen del mapa con coordenadas y la imagen del mapa natural
   toggleVista(): void {
     this.vistaNatural.set(!this.vistaNatural());
