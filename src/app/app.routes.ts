@@ -122,7 +122,7 @@ export const routes: Routes = [
           import('./features/admin/pages/auditoria/auditoria.component').then(
             (m) => m.AuditoriaComponent,
           ),
-        canActivate: [authGuard, adminGuard],
+        canActivate: [authGuard, superadminGuard],
       },
       {
         path: 'dashboard',

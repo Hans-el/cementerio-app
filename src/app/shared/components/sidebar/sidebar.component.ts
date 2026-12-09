@@ -1,4 +1,14 @@
-import { Component, HostListener, ElementRef, OnInit, OnDestroy, inject, signal, ChangeDetectionStrategy, DestroyRef } from '@angular/core';
+import {
+  Component,
+  HostListener,
+  ElementRef,
+  OnInit,
+  OnDestroy,
+  inject,
+  signal,
+  ChangeDetectionStrategy,
+  DestroyRef,
+} from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   NavigationEnd,
@@ -30,11 +40,11 @@ interface ItemNav {
 }
 
 @Component({
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    selector: 'app-sidebar',
-    imports: [RouterLink, RouterLinkActive],
-    templateUrl: './sidebar.component.html',
-    styleUrls: ['./sidebar.component.css']
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-sidebar',
+  imports: [RouterLink, RouterLinkActive],
+  templateUrl: './sidebar.component.html',
+  styleUrls: ['./sidebar.component.css'],
 })
 export class SidebarComponent implements OnInit, OnDestroy {
   private authService = inject(AuthService);
@@ -53,7 +63,9 @@ export class SidebarComponent implements OnInit, OnDestroy {
   isMobile = signal(false); // Estado para dispositivos móviles
   hover: boolean = false;
   // Cementerio activo como signal: se actualiza solo y se desuscribe al destruir el componente
-  cementerioActivo = toSignal(inject(CementerioService).getCementerioActivo(), { initialValue: null });
+  cementerioActivo = toSignal(inject(CementerioService).getCementerioActivo(), {
+    initialValue: null,
+  });
 
   private intervaloPendientes: ReturnType<typeof setInterval> | null = null;
 
@@ -63,17 +75,40 @@ export class SidebarComponent implements OnInit, OnDestroy {
   // Navegación: se pinta con @for para no repetir el mismo bloque de HTML
   readonly navPrincipal: ItemNav[] = [
     { ruta: '/mapa', icono: 'bi-map', texto: 'Mapa' },
-    { accion: 'localizar', icono: 'bi-pin-map', texto: 'Localizar', requiereSesion: true },
+    {
+      ruta: '/tramites',
+      icono: 'bi-file-earmark-text',
+      texto: 'Trámites',
+      requiereSesion: true,
+    },
+    {
+      accion: 'localizar',
+      icono: 'bi-pin-map',
+      texto: 'Localizar',
+      requiereSesion: true,
+    },
     { ruta: '/adquisicion', icono: 'bi-tag', texto: 'Espacios en venta' },
-    { ruta: '/tramites', icono: 'bi-file-earmark-text', texto: 'Trámites', requiereSesion: true },
     { ruta: '/contacto', icono: 'bi-telephone', texto: 'Contacto' },
   ];
   readonly navGestion: ItemNav[] = [
     { ruta: '/dashboard', icono: 'bi-speedometer2', texto: 'Dashboard' },
     { ruta: '/bloques', icono: 'bi-grid-3x3-gap', texto: 'Bloques' },
     { ruta: '/fallecidos', icono: 'bi-person-heart', texto: 'Fallecidos' },
-    { ruta: '/admin/solicitudes', icono: 'bi-folder2-open', texto: 'Solicitudes', contador: true },
-    { ruta: '/reportes', icono: 'bi-file-earmark-spreadsheet', texto: 'Reportes' },
+    {
+      ruta: '/admin/solicitudes',
+      icono: 'bi-folder2-open',
+      texto: 'Solicitudes',
+      contador: true,
+    },
+    {
+      ruta: '/reportes',
+      icono: 'bi-file-earmark-spreadsheet',
+      texto: 'Reportes',
+    },
+  ];
+  // Solo superadministración (sección "Administración", al final del menú)
+  readonly navAdministracion: ItemNav[] = [
+    { ruta: '/superadmin', icono: 'bi-shield-check', texto: 'Cementerios' },
     { ruta: '/auditoria', icono: 'bi-shield-lock', texto: 'Auditoría' },
   ];
 
@@ -90,7 +125,10 @@ export class SidebarComponent implements OnInit, OnDestroy {
   // Cierra el sidebar al tocar fuera de él en móvil
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
-    if (this.menuPerfilAbierto() && !(event.target as HTMLElement).closest('.menu-perfil')) {
+    if (
+      this.menuPerfilAbierto() &&
+      !(event.target as HTMLElement).closest('.menu-perfil')
+    ) {
       this.menuPerfilAbierto.set(false);
     }
     if (!this.isMobile() || this.isCollapsed()) return;
@@ -184,8 +222,11 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
   get etiquetaRol(): string {
     return (
-      { admin: 'Administración', superadmin: 'Gestión administrativa', usuario: 'Consultas y servicios' }[this.userRole] ??
-      'Visitante'
+      {
+        admin: 'Administración',
+        superadmin: 'Gestión administrativa',
+        usuario: 'Consultas y servicios',
+      }[this.userRole] ?? 'Visitante'
     );
   }
 
