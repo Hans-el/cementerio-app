@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CementerioService } from './features/auth/services/cementerio.service';
 import {
   Router,
@@ -33,6 +33,9 @@ export class AppComponent implements OnInit {
   mostrarBannerUpdate = signal(false);
   // iPhone/iPad: instrucciones para instalar (Safari no tiene botón "Instalar")
   mostrarAyudaIOS = signal(false);
+  // En login y registro no se muestra: taparía el formulario y el botón de "Ver espacios en venta"
+  private enPantallaDeAcceso = signal(false);
+  ayudaIOSVisible = computed(() => this.mostrarAyudaIOS() && !this.enPantallaDeAcceso());
 
   private deferredPrompt: any = null;
 
@@ -47,6 +50,9 @@ export class AppComponent implements OnInit {
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationStart) {
         this.navegando.set(true);
+      }
+      if (event instanceof NavigationEnd) {
+        this.enPantallaDeAcceso.set(/^\/(login|registro)(\/|\?|$)/.test(event.urlAfterRedirects));
       }
       if (
         event instanceof NavigationEnd ||
