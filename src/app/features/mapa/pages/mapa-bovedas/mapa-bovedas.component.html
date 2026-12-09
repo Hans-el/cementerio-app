@@ -1,140 +1,111 @@
 <div class="mapa-wrapper" (click)="cerrarPopup()">
   @if (cargando()) {
-    <div class="mapa-loading">
-      <div class="spinner size-8 text-cementerio"></div>
-    </div>
+  <div class="mapa-loading">
+    <div class="spinner size-8 text-cementerio"></div>
+  </div>
   }
 
   @if (errorCarga()) {
-    <div class="mapa-error">
-      <i class="bi bi-exclamation-triangle mb-2 block text-3xl text-amber-500"></i>
-      <p class="text-sm text-stone-500">
-        No se pudo cargar el mapa de este cementerio.
-      </p>
-    </div>
+  <div class="mapa-error">
+    <i class="bi bi-exclamation-triangle mb-2 block text-3xl text-amber-500"></i>
+    <p class="text-sm text-stone-500">
+      No se pudo cargar el mapa de este cementerio.
+    </p>
+  </div>
   }
 
   <!-- Barra de herramientas del mapa: botones grandes, con texto, siempre en el mismo sitio -->
   @if (!cargando() && !errorCarga()) {
-    <div class="herramientas-mapa" (click)="$event.stopPropagation()">
-      <div class="flex flex-col items-end gap-2">
-        <button type="button" class="boton-mapa" [class.boton-mapa-activo]="leyendaAbierta()"
-          [attr.aria-expanded]="leyendaAbierta()" aria-controls="panel-leyenda" (click)="alternarLeyenda()">
-          <i class="bi bi-list-ul" aria-hidden="true"></i>
-          <span>Leyenda</span>
-        </button>
-        <button type="button" class="boton-mapa" (click)="toggleVista()"
+  <div class="herramientas-mapa" (click)="$event.stopPropagation()">
+    <div class="flex flex-col items-end gap-2">
+      <button type="button" class="boton-mapa" [class.boton-mapa-activo]="leyendaAbierta()"
+        [attr.aria-expanded]="leyendaAbierta()" aria-controls="panel-leyenda" (click)="alternarLeyenda()">
+        <i class="bi bi-list-ul" aria-hidden="true"></i>
+        <span>Leyenda</span>
+      </button>
+      <!-- <button type="button" class="boton-mapa" (click)="toggleVista()"
           [attr.aria-label]="vistaNatural() ? 'Ver el mapa con las manzanas' : 'Ver la foto real del cementerio'">
           <i class="bi" [class.bi-grid-3x3-gap]="vistaNatural()" [class.bi-image]="!vistaNatural()" aria-hidden="true"></i>
           <span>{{ vistaNatural() ? 'Ver manzanas' : 'Vista real' }}</span>
-        </button>
-        <button type="button" class="boton-mapa" (click)="irAEspaciosEnVenta()" aria-label="Ver los espacios en venta">
-          <i class="bi bi-tag" aria-hidden="true"></i>
-          <span>En venta</span>
-          @if (totalEnVenta() !== null) {
-            <span class="ml-0.5 rounded-full bg-cementerio px-1.5 py-0.5 text-[0.7rem] leading-none font-semibold text-white">{{ totalEnVenta() }}</span>
-          }
-        </button>
-      </div>
-
-      @if (leyendaAbierta()) {
-        <div class="mt-2">
-          <app-leyenda-mapa
-            [elementos]="leyenda().elementos"
-            [cargando]="cargandoLeyenda()"
-            [error]="errorLeyenda()"
-            [puedeEditar]="puedeEditarLeyenda"
-            (editar)="editarLeyenda()"
-            (reintentar)="cargarLeyenda()"
-            (cerrar)="alternarLeyenda()"
-          />
-        </div>
-      }
+        </button> -->
+      <button type="button" class="boton-mapa" (click)="irAEspaciosEnVenta()" aria-label="Ver los espacios en venta">
+        <i class="bi bi-tag" aria-hidden="true"></i>
+        <span>En venta</span>
+        @if (totalEnVenta() !== null) {
+        <span
+          class="ml-0.5 rounded-full bg-cementerio px-1.5 py-0.5 text-[0.7rem] leading-none font-semibold text-white">{{
+          totalEnVenta() }}</span>
+        }
+      </button>
     </div>
+
+    @if (leyendaAbierta()) {
+    <div class="mt-2">
+      <app-leyenda-mapa [elementos]="leyenda().elementos" [cargando]="cargandoLeyenda()" [error]="errorLeyenda()"
+        [puedeEditar]="puedeEditarLeyenda" (editar)="editarLeyenda()" (reintentar)="cargarLeyenda()"
+        (cerrar)="alternarLeyenda()" />
+    </div>
+    }
+  </div>
   }
 
   @if (!cargando() && !errorCarga()) {
-    <div class="mapa-scroll">
-      <div class="mapa-contenedor">
-        <!-- Imagen — cambia según la capa activa -->
-        <img
-          [src]="vistaNatural() ? urlMapaNatural() : urlMapa()"
-          alt="Mapa del cementerio real"
-          class="mapa-imagen"
-          />
-        <!-- SVG con polígonos — solo visible en la vista mapeada -->
-        @if (!vistaNatural()) {
-          <svg
-            class="mapa-svg"
-            [attr.viewBox]="'0 0 ' + anchoImg() + ' ' + altoImg()"
-            preserveAspectRatio="xMidYMid meet"
-            >
-            <polyline
-              [attr.points]="caminoPoints()"
-              class="camino-borde"
-              pointer-events="none"
-              />
-            <polyline
-              [attr.points]="caminoPoints()"
-              class="camino"
-              (click)="$event.stopPropagation(); seleccionarCamino()"
-              >
-              <title>Camino del cementerio</title>
-            </polyline>
-            @for (m of manzanas(); track m.codigo) {
-              <polygon
-                [attr.points]="m.points"
-                [attr.data-codigo]="m.codigo"
-                class="manzana-poligono"
-                [class.activa]="manzanaActiva()?.codigo === m.codigo"
-          [class.pulsando]="
+  <div class="mapa-scroll">
+    <div class="mapa-contenedor">
+      <!-- Imagen — cambia según la capa activa -->
+      <img [src]="vistaNatural() ? urlMapaNatural() : urlMapa()" alt="Mapa del cementerio real" class="mapa-imagen" />
+      <!-- SVG con polígonos — solo visible en la vista mapeada -->
+      @if (!vistaNatural()) {
+      <svg class="mapa-svg" [attr.viewBox]="'0 0 ' + anchoImg() + ' ' + altoImg()" preserveAspectRatio="xMidYMid meet">
+        <polyline [attr.points]="caminoPoints()" class="camino-borde" pointer-events="none" />
+        <polyline [attr.points]="caminoPoints()" class="camino" (click)="$event.stopPropagation(); seleccionarCamino()">
+          <title>Camino del cementerio</title>
+        </polyline>
+        @for (m of manzanas(); track m.codigo) {
+        <polygon [attr.points]="m.points" [attr.data-codigo]="m.codigo" class="manzana-poligono"
+          [class.activa]="manzanaActiva()?.codigo === m.codigo" [class.pulsando]="
             manzanaActiva()?.codigo === m.codigo && manzanaPulsando()
-          "
-                (click)="$event.stopPropagation(); seleccionarManzana(m)"
-                >
-                <title>Manzana {{ m.codigo }}</title>
-              </polygon>
-            }
-          </svg>
+          " (click)="$event.stopPropagation(); seleccionarManzana(m)">
+          <title>Manzana {{ m.codigo }}</title>
+        </polygon>
         }
-      </div>
+      </svg>
+      }
     </div>
+  </div>
   }
 
   @if ((manzanaActiva() || caminoActivo()) && !vistaNatural()) {
-    <div
-      class="popup-manzana"
-      (click)="$event.stopPropagation()"
-      >
-      <button class="popup-cerrar" (click)="cerrarPopup()">
-        <i class="bi bi-x"></i>
-      </button>
-      @if (manzanaActiva()) {
-        @if (fallecidoLocalizado()) {
-          <div class="popup-fallecido">
-            <div class="popup-fallecido-icono">
-              <i class="bi bi-person-check-fill"></i>
-            </div>
-            <div>
-              <div class="popup-fallecido-nombre">
-                {{ fallecidoLocalizado()!.nombre }}
-              </div>
-              <div class="popup-fallecido-codigo">
-                Código: <strong>{{ fallecidoLocalizado()!.codigo }}</strong>
-              </div>
-            </div>
-          </div>
-        }
-        <div class="popup-titulo">
-          Manzana {{ manzanaActiva()!.manzana }} del
-          {{ nombreSector(manzanaActiva()!.sector) }}
+  <div class="popup-manzana" (click)="$event.stopPropagation()">
+    <button class="popup-cerrar" (click)="cerrarPopup()">
+      <i class="bi bi-x"></i>
+    </button>
+    @if (manzanaActiva()) {
+    @if (fallecidoLocalizado()) {
+    <div class="popup-fallecido">
+      <div class="popup-fallecido-icono">
+        <i class="bi bi-person-check-fill"></i>
+      </div>
+      <div>
+        <div class="popup-fallecido-nombre">
+          {{ fallecidoLocalizado()!.nombre }}
         </div>
-        <div class="popup-sub">{{ nombreSector(manzanaActiva()!.sector) }}</div>
-      }
-      @if (caminoActivo()) {
-        <div class="popup-titulo">Camino del cementerio</div>
-        <div class="popup-sub">Vía de circulación peatonal</div>
-      }
+        <div class="popup-fallecido-codigo">
+          Código: <strong>{{ fallecidoLocalizado()!.codigo }}</strong>
+        </div>
+      </div>
     </div>
+    }
+    <div class="popup-titulo">
+      Manzana {{ manzanaActiva()!.manzana }} del
+      {{ nombreSector(manzanaActiva()!.sector) }}
+    </div>
+    <div class="popup-sub">{{ nombreSector(manzanaActiva()!.sector) }}</div>
+    }
+    @if (caminoActivo()) {
+    <div class="popup-titulo">Camino del cementerio</div>
+    <div class="popup-sub">Vía de circulación peatonal</div>
+    }
+  </div>
   }
 </div>
