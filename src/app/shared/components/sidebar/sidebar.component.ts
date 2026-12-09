@@ -25,6 +25,8 @@ interface ItemNav {
   icono: string;
   texto: string;
   contador?: boolean;
+  /** Necesita iniciar sesión: a los visitantes se les muestra un candado */
+  requiereSesion?: boolean;
 }
 
 @Component({
@@ -61,9 +63,9 @@ export class SidebarComponent implements OnInit, OnDestroy {
   // Navegación: se pinta con @for para no repetir el mismo bloque de HTML
   readonly navPrincipal: ItemNav[] = [
     { ruta: '/mapa', icono: 'bi-map', texto: 'Mapa' },
-    { accion: 'localizar', icono: 'bi-pin-map', texto: 'Localizar' },
+    { accion: 'localizar', icono: 'bi-pin-map', texto: 'Localizar', requiereSesion: true },
     { ruta: '/adquisicion', icono: 'bi-tag', texto: 'Espacios en venta' },
-    { ruta: '/tramites', icono: 'bi-file-earmark-text', texto: 'Trámites' },
+    { ruta: '/tramites', icono: 'bi-file-earmark-text', texto: 'Trámites', requiereSesion: true },
     { ruta: '/contacto', icono: 'bi-telephone', texto: 'Contacto' },
   ];
   readonly navGestion: ItemNav[] = [

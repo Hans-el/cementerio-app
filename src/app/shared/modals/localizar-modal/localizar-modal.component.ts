@@ -12,11 +12,13 @@ import { Subject } from 'rxjs';
 import Swal from 'sweetalert2';
 import { environment } from '../../../../environments/environment';
 import { BloquesService } from '../../../features/espacios/services/bloques.service';
+import { AuthService } from '../../../features/auth/services/auth.service';
+import { RequiereSesionComponent } from '../../components/requiere-sesion/requiere-sesion.component';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'app-localizar-modal',
-    imports: [FormsModule],
+    imports: [FormsModule, RequiereSesionComponent],
     templateUrl: './localizar-modal.component.html',
     styleUrls: ['./localizar-modal.component.css']
 })
@@ -26,6 +28,10 @@ export class LocalizarModalComponent implements OnInit {
   private fallecidoService = inject(FallecidoService);
   private bloquesService = inject(BloquesService);
   private router = inject(Router);
+  private authService = inject(AuthService);
+
+  /** Sin sesión, las sugerencias funcionan pero el resultado (ubicación exacta) pide iniciar sesión. */
+  requiereSesion = signal(false);
 
   nombreFallecido = signal<string>(''); // Nombre del fallecido a buscar
   cargando = signal<boolean>(false); // Indicador de carga
@@ -62,6 +68,11 @@ export class LocalizarModalComponent implements OnInit {
   // Llama a este método cada vez que cambia el input
   onInputChange(): void {
     this.searchTerms.next(this.nombreFallecido());
+  }
+
+  /** Al ir a iniciar sesión o registrarse desde el aviso, se cierra el modal. */
+  irAIniciarSesion(): void {
+    this.activeModal.dismiss();
   }
 
   // Selecciona una sugerencia del autocompletado
@@ -115,6 +126,16 @@ export class LocalizarModalComponent implements OnInit {
     this.cargando.set(true);
     this.mensajeError.set('');
     this.resultadoBusqueda.set([]);
+    this.requiereSesion.set(false);
+
+    if (!this.authService.isAuthenticated()) {
+      // Breve efecto de carga y, en el mismo lugar del resultado, el aviso para iniciar sesión
+      setTimeout(() => {
+        this.cargando.set(false);
+        this.requiereSesion.set(true);
+      }, 600);
+      return;
+    }
 
     this.fallecidoService
       .buscarBovedaPorNombre(this.nombreFallecido())
@@ -142,6 +163,15 @@ export class LocalizarModalComponent implements OnInit {
           }
 
           this.cargando.set(false);
+        },
+        error: (err) => {
+          // Antes no había manejo de error y la búsqueda se quedaba cargando para siempre
+          this.cargando.set(false);
+          if (err?.status === 401) {
+            this.requiereSesion.set(true);
+          } else {
+            this.mensajeError.set('No se pudo completar la búsqueda. Inténtalo de nuevo.');
+          }
         },
       });
   }

@@ -6,6 +6,14 @@
     </div>
   </header>
 
+  @if (!haySesion) {
+    <section class="card">
+      <app-requiere-sesion
+        titulo="Para usar los trámites debes iniciar sesión"
+        descripcion="Con tu cuenta puedes solicitar inhumaciones, exhumaciones y otros trámites, y seguir su estado. Crear una cuenta es gratis."
+      />
+    </section>
+  } @else {
   <div class="tabs mb-6">
     <button type="button" class="tab" [class.tab-activo]="tabActivo() === 'tramites'" (click)="cambiarTab('tramites')">
       <i class="bi bi-grid"></i> Trámites disponibles
@@ -182,5 +190,6 @@
         }
       </ul>
     }
+  }
   }
 </div>

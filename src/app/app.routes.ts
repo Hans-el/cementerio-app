@@ -5,6 +5,7 @@ import { cementerioGuard } from './core/guards/cementerio.guard';
 import { adminGuard } from './core/guards/admin.guard';
 import { superadminGuard } from './core/guards/superadmin.guard';
 import { unsavedChangesGuard } from './core/guards/unsaved-changes.guard';
+import { sesionGuard } from './core/guards/sesion.guard';
 import { LayoutComponent } from './shared/components/layout/layout.component';
 
 //Lazy Loading
@@ -105,6 +106,7 @@ export const routes: Routes = [
           import('./features/publico/pages/perfil/perfil.component').then(
             (m) => m.PerfilComponent,
           ),
+        canActivate: [sesionGuard],
       },
       {
         path: 'reportes',
@@ -143,6 +145,7 @@ export const routes: Routes = [
           import('./features/tramites/pages/solicitud-tramite/solicitud-tramite.component').then(
             (m) => m.SolicitudTramiteComponent,
           ),
+        canActivate: [sesionGuard],
         canDeactivate: [unsavedChangesGuard],
       },
       {
@@ -151,6 +154,7 @@ export const routes: Routes = [
           import('./features/tramites/pages/solicitud-exhumacion/solicitud-exhumacion.component').then(
             (m) => m.SolicitudExhumacionComponent,
           ),
+        canActivate: [sesionGuard],
         canDeactivate: [unsavedChangesGuard],
       },
       {
@@ -159,6 +163,7 @@ export const routes: Routes = [
           import('./features/tramites/pages/solicitud-inhumacion/solicitud-inhumacion.component').then(
             (m) => m.SolicitudInhumacionComponent,
           ),
+        canActivate: [sesionGuard],
         canDeactivate: [unsavedChangesGuard],
       },
       {

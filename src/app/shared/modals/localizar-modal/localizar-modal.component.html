@@ -94,6 +94,24 @@
     </div>
   }
 
+  <!-- Sin sesión: en el lugar del resultado, el aviso para iniciar sesión (sobre una vista previa difuminada) -->
+  @if (requiereSesion() && !cargando()) {
+    <!-- Ambas capas en la misma celda: el bloque crece con el contenido más alto (también en móvil) -->
+    <div class="grid overflow-hidden rounded-2xl border border-stone-200">
+      <div class="space-y-3 p-4 opacity-60 blur-[2px] [grid-area:1/1]" aria-hidden="true">
+        <div class="skeleton h-24"></div>
+        <div class="skeleton h-36"></div>
+      </div>
+      <div class="flex items-center justify-center bg-white/75 backdrop-blur-[1px] [grid-area:1/1]">
+        <app-requiere-sesion
+          titulo="Para ver dónde está, debes iniciar sesión"
+          descripcion="La ubicación exacta (sector, manzana, bloque y espacio) solo se muestra a usuarios registrados. Crear una cuenta es gratis."
+          (navegar)="irAIniciarSesion()"
+        />
+      </div>
+    </div>
+  }
+
   @if (mensajeError() && !cargando()) {
     <div class="alert alert-danger">
       <i class="bi bi-exclamation-triangle-fill"></i>
@@ -101,7 +119,7 @@
     </div>
   }
 
-  @if (!cargando() && !resultadoBusqueda().length && !mensajeError()) {
+  @if (!cargando() && !resultadoBusqueda().length && !mensajeError() && !requiereSesion()) {
     <div class="rounded-2xl bg-stone-50 px-6 py-8 text-center">
       <i class="bi bi-search text-2xl text-stone-300"></i>
       <p class="mt-2 text-sm font-medium text-stone-600">¿No encuentras al fallecido?</p>

@@ -9,17 +9,21 @@ import {
   DocumentoSolicitud,
 } from '../../models/tramite.model';
 import Swal from 'sweetalert2';
+import { AuthService } from '../../../auth/services/auth.service';
+import { RequiereSesionComponent } from '../../../../shared/components/requiere-sesion/requiere-sesion.component';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'app-tramites',
-    imports: [CommonModule, FormsModule, DatePipe],
+    imports: [CommonModule, FormsModule, DatePipe, RequiereSesionComponent],
     templateUrl: './tramites.component.html',
     styleUrl: './tramites.component.css'
 })
 export class TramitesComponent implements OnInit {
   private tramiteService = inject(TramiteService);
   private router = inject(Router);
+  /** Sin sesión se explica cómo iniciarla en vez de cargar datos que el servidor rechazaría. */
+  readonly haySesion = inject(AuthService).isAuthenticated();
 
   tipos = signal<TipoTramite[]>([]);
   cargando = signal(true);
@@ -35,6 +39,10 @@ export class TramitesComponent implements OnInit {
   cargandoDocumento = signal<{ [id: number]: boolean }>({});
 
   ngOnInit(): void {
+    if (!this.haySesion) {
+      this.cargando.set(false);
+      return;
+    }
     this.tramiteService.getTipos().subscribe({
       next: (data) => {
         this.tipos.set(data);

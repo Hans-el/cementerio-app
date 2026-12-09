@@ -45,6 +45,9 @@
               >
                 <i class="bi {{ item.icono }} text-base text-white/50 transition group-hover:text-white"></i>
                 {{ item.texto }}
+                @if (item.requiereSesion && userRole === 'Invitado') {
+                  <i class="bi bi-lock ml-auto text-xs text-white/40" title="Requiere iniciar sesión" aria-label="Requiere iniciar sesión"></i>
+                }
               </a>
             } @else {
               <button
@@ -54,6 +57,9 @@
               >
                 <i class="bi {{ item.icono }} text-base text-white/50 transition group-hover:text-white"></i>
                 {{ item.texto }}
+                @if (item.requiereSesion && userRole === 'Invitado') {
+                  <i class="bi bi-lock ml-auto text-xs text-white/40" title="Requiere iniciar sesión" aria-label="Requiere iniciar sesión"></i>
+                }
               </button>
             }
           </li>
