@@ -62,7 +62,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
   readonly navPrincipal: ItemNav[] = [
     { ruta: '/mapa', icono: 'bi-map', texto: 'Mapa' },
     { accion: 'localizar', icono: 'bi-pin-map', texto: 'Localizar' },
-    { ruta: '/adquisicion', icono: 'bi-cart3', texto: 'Adquisición' },
+    { ruta: '/adquisicion', icono: 'bi-tag', texto: 'Espacios en venta' },
     { ruta: '/tramites', icono: 'bi-file-earmark-text', texto: 'Trámites' },
     { ruta: '/contacto', icono: 'bi-telephone', texto: 'Contacto' },
   ];

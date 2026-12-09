@@ -14,32 +14,43 @@
     </div>
   }
 
-  <!-- Leyenda: qué significa cada símbolo del plano -->
-  @if (!errorCarga()) {
-    <div class="leyenda-flotante" (click)="$event.stopPropagation()">
-      <app-leyenda-mapa
-        [elementos]="leyenda().elementos"
-        [cargando]="cargandoLeyenda()"
-        [error]="errorLeyenda()"
-        [puedeEditar]="puedeEditarLeyenda"
-        (editar)="editarLeyenda()"
-        (reintentar)="cargarLeyenda()"
-      />
-    </div>
-  }
-
-  <!-- Botón de capas — estilo Google Maps -->
+  <!-- Barra de herramientas del mapa: botones grandes, con texto, siempre en el mismo sitio -->
   @if (!cargando() && !errorCarga()) {
-    <button
-      class="btn-toggle-capa btn btn-secondary shadow-md"
-      (click)="$event.stopPropagation(); toggleVista()"
-    [title]="
-      vistaNatural() ? 'Ver mapa con manzanas' : 'Ver imagen real del cementerio'
-    "
-      >
-      <i class="bi" [class]="vistaNatural() ? 'bi-map' : 'bi-image'"></i>
-      <span>{{ vistaNatural() ? "Ver manzanas" : "Vista real" }}</span>
-    </button>
+    <div class="herramientas-mapa" (click)="$event.stopPropagation()">
+      <div class="flex flex-col items-end gap-2">
+        <button type="button" class="boton-mapa" [class.boton-mapa-activo]="leyendaAbierta()"
+          [attr.aria-expanded]="leyendaAbierta()" aria-controls="panel-leyenda" (click)="alternarLeyenda()">
+          <i class="bi bi-list-ul" aria-hidden="true"></i>
+          <span>Leyenda</span>
+        </button>
+        <button type="button" class="boton-mapa" (click)="toggleVista()"
+          [attr.aria-label]="vistaNatural() ? 'Ver el mapa con las manzanas' : 'Ver la foto real del cementerio'">
+          <i class="bi" [class.bi-grid-3x3-gap]="vistaNatural()" [class.bi-image]="!vistaNatural()" aria-hidden="true"></i>
+          <span>{{ vistaNatural() ? 'Ver manzanas' : 'Vista real' }}</span>
+        </button>
+        <button type="button" class="boton-mapa" (click)="irAEspaciosEnVenta()" aria-label="Ver los espacios en venta">
+          <i class="bi bi-tag" aria-hidden="true"></i>
+          <span>En venta</span>
+          @if (totalEnVenta() !== null) {
+            <span class="ml-0.5 rounded-full bg-cementerio px-1.5 py-0.5 text-[0.7rem] leading-none font-semibold text-white">{{ totalEnVenta() }}</span>
+          }
+        </button>
+      </div>
+
+      @if (leyendaAbierta()) {
+        <div class="mt-2">
+          <app-leyenda-mapa
+            [elementos]="leyenda().elementos"
+            [cargando]="cargandoLeyenda()"
+            [error]="errorLeyenda()"
+            [puedeEditar]="puedeEditarLeyenda"
+            (editar)="editarLeyenda()"
+            (reintentar)="cargarLeyenda()"
+            (cerrar)="alternarLeyenda()"
+          />
+        </div>
+      }
+    </div>
   }
 
   @if (!cargando() && !errorCarga()) {

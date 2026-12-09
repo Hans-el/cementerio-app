@@ -12,6 +12,7 @@ import { CementerioService } from '../../../auth/services/cementerio.service';
 import { AuthService } from '../../../auth/services/auth.service';
 import { ModalService } from '../../../../core/modal/modal.service';
 import { LeyendaService } from '../../services/leyenda.service';
+import { BloquesService } from '../../../espacios/services/bloques.service';
 import { Leyenda } from '../../models/leyenda.model';
 import { LeyendaMapaComponent } from '../../components/leyenda-mapa/leyenda-mapa.component';
 import { EditarLeyendaComponent } from '../../components/editar-leyenda/editar-leyenda.component';
@@ -40,6 +41,11 @@ export class MapaBovedasComponent implements OnInit {
   cargandoLeyenda = signal(true);
   errorLeyenda = signal(false);
   puedeEditarLeyenda = ['admin', 'superadmin'].includes(this.authService.getUserRole());
+  leyendaAbierta = signal(this.leyendaAbiertaInicial());
+
+  // Acceso directo a los espacios en venta (con cuántos hay)
+  private bloquesService = inject(BloquesService);
+  totalEnVenta = signal<number | null>(null);
 
   cargando = signal(true);
   errorCarga = signal(false);
@@ -67,6 +73,7 @@ export class MapaBovedasComponent implements OnInit {
   ngOnInit(): void {
     this.cargarMapaDelCementerio();
     this.cargarLeyenda();
+    this.contarEnVenta();
 
     this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       if (params['sector'] && params['manzana']) {
@@ -151,6 +158,39 @@ export class MapaBovedasComponent implements OnInit {
         this.cargandoLeyenda.set(false);
       },
     });
+  }
+
+  alternarLeyenda(): void {
+    this.leyendaAbierta.update((v) => !v);
+    try {
+      localStorage.setItem('mapaLeyendaAbierta', this.leyendaAbierta() ? '1' : '0');
+    } catch {
+      /* sin almacenamiento: solo dura esta visita */
+    }
+  }
+
+  /** Abierta la primera vez en pantallas grandes; en móvil cerrada para no tapar el plano. Luego, lo último que eligió el usuario. */
+  private leyendaAbiertaInicial(): boolean {
+    try {
+      const guardado = localStorage.getItem('mapaLeyendaAbierta');
+      if (guardado !== null) return guardado === '1';
+    } catch {
+      /* sin almacenamiento */
+    }
+    return window.matchMedia?.('(min-width: 1024px)').matches === true;
+  }
+
+  private contarEnVenta(): void {
+    const slug = this.cementerioService.getSlugActivo();
+    if (!slug) return;
+    this.bloquesService.getBloquesEnVentaPublicos(slug, 1, 1).subscribe({
+      next: (r) => this.totalEnVenta.set(r.total),
+      error: () => this.totalEnVenta.set(null), // el botón sigue funcionando, solo sin número
+    });
+  }
+
+  irAEspaciosEnVenta(): void {
+    this.router.navigate(['/adquisicion']);
   }
 
   editarLeyenda(): void {
