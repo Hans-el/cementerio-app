@@ -6,6 +6,7 @@ import { ModalActivo } from '../../../../core/modal/modal.service';
 import { FallecidoService } from '../../services/fallecido.service';
 import Swal from 'sweetalert2';
 import { FallecidoBusqueda } from '../../models/fallecido.models';
+import { escaparHtml } from '../../../../shared/utils/escapar-html';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -69,7 +70,7 @@ export class TrasladoFallecidoComponent implements OnInit {
 
     Swal.fire({
       title: '¿Confirmar traslado?',
-      html: `Se registrará el traslado de <strong>${this.fallecidoSeleccionado().nombre_completo}</strong> hacia:<br><strong>${this.destino()}</strong>`,
+      html: `Se registrará el traslado de <strong>${escaparHtml(this.fallecidoSeleccionado().nombre_completo)}</strong> hacia:<br><strong>${escaparHtml(this.destino())}</strong>`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Sí, registrar',
@@ -98,7 +99,7 @@ export class TrasladoFallecidoComponent implements OnInit {
             this.guardando.set(false);
             Swal.fire(
               'Error',
-              err.error?.message || 'No se pudo registrar el traslado.',
+              err.error?.mensaje || err.error?.message || 'No se pudo registrar el traslado.',
               'error',
             );
           },

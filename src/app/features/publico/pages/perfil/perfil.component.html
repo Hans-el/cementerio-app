@@ -55,12 +55,10 @@
         }
       </div>
       <div>
-        <label class="label" for="p-cedula">Cédula *</label>
-        <input id="p-cedula" type="text" formControlName="cedula" class="input" placeholder="0000000000"
-          maxlength="10" />
-        @if (campo('cedula')?.invalid && campo('cedula')?.touched) {
-        <p class="help-error">Ingresa una cédula válida de 10 dígitos.</p>
-        }
+        <label class="label" for="p-cedula">Cédula</label>
+        <input id="p-cedula" type="text" formControlName="cedula" class="input bg-stone-50 text-stone-500" placeholder="0000000000"
+          maxlength="10" readonly aria-describedby="p-cedula-ayuda" />
+        <p id="p-cedula-ayuda" class="mt-1 text-xs text-stone-400">La cédula no se puede cambiar. Si es incorrecta, contacta a la administración.</p>
       </div>
       <div>
         <label class="label" for="p-correo">Correo electrónico *</label>

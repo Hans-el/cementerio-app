@@ -10,6 +10,7 @@ import {
 } from '@angular/forms';
 import { SuperadminService } from '../../services/superadmin.service';
 import Swal from 'sweetalert2';
+import { escaparHtml } from '../../../../shared/utils/escapar-html';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -175,7 +176,7 @@ export class SuperadminComponent implements OnInit {
   toggleActivo(c: any): void {
     const accion = c.activo ? 'desactivar' : 'activar';
     Swal.fire({
-      title: `¿${accion.charAt(0).toUpperCase() + accion.slice(1)} "${c.nombre}"?`,
+      titleText: `¿${accion.charAt(0).toUpperCase() + accion.slice(1)} "${c.nombre}"?`,
       icon: 'question',
       showCancelButton: true,
       confirmButtonText: `Sí, ${accion}`,
@@ -264,7 +265,7 @@ export class SuperadminComponent implements OnInit {
 
   eliminarAdmin(admin: any): void {
     Swal.fire({
-      title: `¿Eliminar a "${admin.nombre}"?`,
+      titleText: `¿Eliminar a "${admin.nombre}"?`,
       text: 'Esta acción no se puede deshacer.',
       icon: 'warning',
       showCancelButton: true,
@@ -298,7 +299,7 @@ export class SuperadminComponent implements OnInit {
   resetContrasena(admin: any): void {
     Swal.fire({
       title: `Restablecer contraseña`,
-      html: `Nueva contraseña para <strong>${admin.nombre}</strong>`,
+      html: `Nueva contraseña para <strong>${escaparHtml(admin.nombre)}</strong>`,
       input: 'password',
       inputPlaceholder: 'Mínimo 6 caracteres',
       showCancelButton: true,

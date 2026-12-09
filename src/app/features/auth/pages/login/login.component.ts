@@ -73,8 +73,13 @@ export class LoginComponent implements OnInit {
   }
 
   onSubmit() {
+    if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
+      this.errorMessage.set('Por favor, completa todos los campos.');
+      return;
+    }
     this.loading.set(true);
-    if (this.loginForm.valid) {
+    {
       const { cedula, contrasena, rememberMe } = this.loginForm.value;
 
       this.authService.login(cedula, contrasena).subscribe(
@@ -103,11 +108,16 @@ export class LoginComponent implements OnInit {
           });
         },
         (error) => {
+          // 429: demasiados intentos (protección contra fuerza bruta)
+          const texto =
+            error?.status === 429
+              ? error.error?.mensaje || 'Demasiados intentos. Intenta de nuevo en 15 minutos.'
+              : 'Usuario o contraseña incorrecta.';
           Swal.fire({
             toast: true,
             position: 'top-end',
             title: 'Ups!',
-            text: 'Usuario o contraseña incorrecta.',
+            text: texto,
             timerProgressBar: true,
             timer: 2200,
             icon: 'error',
@@ -116,8 +126,6 @@ export class LoginComponent implements OnInit {
           this.loading.set(false);
         },
       );
-    } else {
-      this.errorMessage.set('Por favor, completa todos los campos.');
     }
   }
 }

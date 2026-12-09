@@ -178,7 +178,7 @@ export class SolicitudExhumacionComponent implements OnInit, PuedeSalir {
           this.enviando.set(false);
           Swal.fire(
             'Ups!',
-            err.error?.message || 'No se pudo enviar la solicitud.',
+            err.error?.mensaje || err.error?.message || 'No se pudo enviar la solicitud.',
             'error',
           );
         },
@@ -227,7 +227,7 @@ export class SolicitudExhumacionComponent implements OnInit, PuedeSalir {
           error: (err) => {
             Swal.fire(
               'Ups!',
-              err.error?.message || 'No se pudo reemplazar el documento.',
+              err.error?.mensaje || err.error?.message || 'No se pudo reemplazar el documento.',
               'error',
             );
             input.value = '';

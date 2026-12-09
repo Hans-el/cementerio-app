@@ -8,6 +8,7 @@ import {
   DocumentoSolicitud,
 } from '../../../tramites/models/tramite.model';
 import Swal from 'sweetalert2';
+import { escaparHtml } from '../../../../shared/utils/escapar-html';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -179,8 +180,8 @@ export class AdminSolicitudesComponent implements OnInit {
     Swal.fire({
       title: '¿Aprobar solicitud?',
       html: esPago
-        ? `Confirmas que <strong>${solicitud.nombre_usuario}</strong> realizó el pago de <strong>$${this.tipoActivo()?.costo}</strong>.`
-        : `¿Confirmas la aprobación de la solicitud de <strong>${solicitud.nombre_usuario}</strong>?`,
+        ? `Confirmas que <strong>${escaparHtml(solicitud.nombre_usuario)}</strong> realizó el pago de <strong>$${escaparHtml(this.tipoActivo()?.costo)}</strong>.`
+        : `¿Confirmas la aprobación de la solicitud de <strong>${escaparHtml(solicitud.nombre_usuario)}</strong>?`,
       icon: 'question',
       showCancelButton: true,
       confirmButtonText: 'Sí, aprobar',

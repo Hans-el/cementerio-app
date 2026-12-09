@@ -17,6 +17,7 @@ import { GestionBovedasComponent } from '../../components/gestion-bloques/gestio
 import { Sector } from '../../models/sector.model';
 import { Manzana } from '../../models/manzana.model';
 import { Bloque } from '../../models/bloque.model';
+import { escaparHtml } from '../../../../shared/utils/escapar-html';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -464,7 +465,7 @@ export class InicioComponent implements OnInit {
   eliminar(ocupacion: any): void {
     Swal.fire({
       title: '¿Eliminar espacio?',
-      html: `¿Deseas eliminar el espacio <b>${ocupacion.numero}</b> del bloque <b>${ocupacion.codigo_bloque}</b>?<br>
+      html: `¿Deseas eliminar el espacio <b>${escaparHtml(ocupacion.numero)}</b> del bloque <b>${escaparHtml(ocupacion.codigo_bloque)}</b>?<br>
            <small style="color:#78716c">Esta acción no se puede deshacer.</small>`,
       icon: 'warning',
       showCancelButton: true,
@@ -495,7 +496,7 @@ export class InicioComponent implements OnInit {
           },
           error: (err) => {
             const mensaje =
-              err.error?.message || 'No se pudo eliminar el espacio.';
+              err.error?.mensaje || err.error?.message || 'No se pudo eliminar el espacio.';
             Swal.fire('Error', mensaje, 'error');
           },
         });

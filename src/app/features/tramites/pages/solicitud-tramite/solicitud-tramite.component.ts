@@ -12,6 +12,7 @@ import {
 } from '../../models/tramite.model';
 import { PuedeSalir } from '../../../../core/guards/unsaved-changes.guard';
 import Swal from 'sweetalert2';
+import { escaparHtml } from '../../../../shared/utils/escapar-html';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -254,7 +255,7 @@ export class SolicitudTramiteComponent implements OnInit, PuedeSalir {
 
     Swal.fire({
       title: '¿Enviar solicitud?',
-      html: `Solicitud de <strong>${this.tipoTramite()?.nombre}</strong><br>${precio}`,
+      html: `Solicitud de <strong>${escaparHtml(this.tipoTramite()?.nombre)}</strong><br>${precio}`,
       icon: 'question',
       showCancelButton: true,
       confirmButtonText: 'Sí, enviar',
@@ -274,7 +275,7 @@ export class SolicitudTramiteComponent implements OnInit, PuedeSalir {
             this.modoNuevaSolicitud.set(false);
             Swal.fire({
               title: '¡Solicitud enviada!',
-              html: `Tu solicitud de <strong>${this.tipoTramite()?.nombre}</strong> fue registrada.`,
+              html: `Tu solicitud de <strong>${escaparHtml(this.tipoTramite()?.nombre)}</strong> fue registrada.`,
               icon: 'success',
               confirmButtonColor: '#2d5a27',
             }).then(() =>
@@ -308,7 +309,7 @@ export class SolicitudTramiteComponent implements OnInit, PuedeSalir {
       html:
         this.solicitudActiva()?.estado === 'RECHAZADA'
           ? 'Tu solicitud anterior fue rechazada. Puedes enviar una nueva con los documentos corregidos.'
-          : `¿Deseas iniciar una nueva solicitud de <strong>${this.tipoTramite()?.nombre}</strong>?`,
+          : `¿Deseas iniciar una nueva solicitud de <strong>${escaparHtml(this.tipoTramite()?.nombre)}</strong>?`,
       icon: 'question',
       showCancelButton: true,
       confirmButtonText: 'Sí, nueva solicitud',

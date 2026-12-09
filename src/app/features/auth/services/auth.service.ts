@@ -5,6 +5,7 @@ import { tap, catchError, finalize, shareReplay } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { CementerioService } from '../services/cementerio.service';
+import { PushService } from '../../../core/services/push.service';
 
 /**
  * Datos de la sesión que el frontend usa para pintar la interfaz.
@@ -41,6 +42,7 @@ export interface DatosRegistro {
 })
 export class AuthService {
   private http = inject(HttpClient);
+  private pushService = inject(PushService);
   private cementerioService = inject(CementerioService);
   private router = inject(Router);
 
@@ -109,10 +111,19 @@ export class AuthService {
   }
 
   logout(): void {
-    // El backend invalida el refresh token y borra las cookies httpOnly
-    this.http
-      .post(`${this.apiUrl}/auth/logout`, {})
-      .subscribe({ error: () => {} }); // silencioso si falla
+    // Dispositivo compartido: este navegador deja de recibir las notificaciones de la cuenta
+    // (debe ir ANTES de cerrar la sesión en el backend, porque necesita las cookies).
+    // Como mucho se espera 1,5 s para no retrasar el cierre de sesión.
+    const quitarPush = Promise.race([
+      this.pushService.desuscribir(),
+      new Promise((resolver) => setTimeout(resolver, 1500)),
+    ]);
+    quitarPush.finally(() => {
+      // El backend invalida el refresh token y borra las cookies httpOnly
+      this.http
+        .post(`${this.apiUrl}/auth/logout`, {})
+        .subscribe({ error: () => {} }); // silencioso si falla
+    });
 
     localStorage.removeItem(CLAVE_SESION);
     this.cementerioService.limpiar();

@@ -63,8 +63,9 @@ export class PushService {
 
   async desuscribir(): Promise<void> {
     try {
-      const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.getSubscription();
+      // getRegistration (no .ready): si no hay service worker, resuelve al instante en vez de esperar para siempre
+      const registration = await navigator.serviceWorker?.getRegistration();
+      const subscription = await registration?.pushManager?.getSubscription();
       if (subscription) {
         await this.http
           .post(
